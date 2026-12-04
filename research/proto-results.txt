@@ -1,0 +1,4 @@
+iced-wgpu round=1 start_ms=550 rss_idle_mb=193.5 rss_scroll_mb=210.9 rss_end_mb=210.8 rss_hidden_mb=210.8 pss_idle_mb=126.9 pss_scroll_mb=144.4 cpu_visible_pct=0.033 cpu_hidden_pct=0.033 threads=41 threads_after=28 procs=1 hidden_ws=special:protohide geom="100,100 1000x700" dri="renderD128 renderD129 " nvsmi="listed type=C+G 116706, 37 MiB"
+iced-tiny-skia round=1 start_ms=108 rss_idle_mb=35.4 rss_scroll_mb=52.0 rss_end_mb=51.9 rss_hidden_mb=51.9 pss_idle_mb=26.4 pss_scroll_mb=43.1 cpu_visible_pct=0.017 cpu_hidden_pct=0.000 threads=34 threads_after=21 procs=1 hidden_ws=special:protohide geom="100,100 1000x700" dri="" nvsmi=" "
+slint-femtovg round=1 start_ms=334 rss_idle_mb=125.1 rss_scroll_mb=154.2 rss_end_mb=150.0 rss_hidden_mb=119.3 pss_idle_mb=77.8 pss_scroll_mb=100.9 cpu_visible_pct=0.683 cpu_hidden_pct=0.017 threads=8 threads_after=8 procs=1 hidden_ws=special:protohide geom="100,100 1000x700" dri="renderD128 " nvsmi="listed type=G "
+slint-software round=1 

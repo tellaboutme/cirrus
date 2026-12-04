@@ -1,0 +1,15 @@
+[package]
+name = "proto-iced"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+iced = { version = "0.14", features = ["image", "tokio"] }
+tokio = { version = "1", features = ["time", "rt"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 4
