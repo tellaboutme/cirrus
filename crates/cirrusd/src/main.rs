@@ -30,6 +30,39 @@ async fn main() {
         ["whoami"] => whoami().await,
         ["likes"] => likes().await,
         ["ctl", rest @ ..] => ctl(rest).await,
+        // Developer aids. `get` is read-only; `probe-write` sends a like for track id 0, which does
+        // not exist, so nothing in the account can change; it only shows how the API answers writes.
+        ["get", path] => async {
+            let api = signed_in().await?;
+            let v: serde_json::Value = api.get_json(path).await?;
+            println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
+            Ok(())
+        }
+        .await,
+        ["probe-write"] => async {
+            let api = signed_in().await?;
+            let me = api.me().await?;
+            let db = bsc_import::default_cookie_db().expect("bsc db");
+            let dd = bsc_import::import_bsc_cookie(&db, "datadome").await?;
+            for major in [std::env::var("UA_MAJOR").unwrap_or("148".into())] {
+                let ua = format!("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36");
+                api.set_web_session(Some(cirrus_core::api::WebSession { datadome: dd.clone(), user_agent: ua })).await;
+                let r = api.like_track(me.id, 0, true).await;
+                println!("chrome {major}: {r:?}");
+            }
+            let r = api.like_track(me.id, 0, true).await;
+            println!("PUT like track 0 -> {r:?}");
+            for (m, u) in [
+                (reqwest::Method::POST, "https://api.soundcloud.com/likes/tracks/0"),
+                (reqwest::Method::POST, "https://api.soundcloud.com/reposts/tracks/0"),
+                (reqwest::Method::PUT, "https://api-mobile.soundcloud.com/users/0/track_likes/0"),
+            ] {
+                let r = api.write_url(m.clone(), u, None).await;
+                println!("{m} {u} -> {r:?}");
+            }
+            Ok(())
+        }
+        .await,
         _ => usage(),
     };
     if let Err(e) = r {

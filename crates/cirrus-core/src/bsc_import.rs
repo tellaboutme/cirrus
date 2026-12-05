@@ -26,6 +26,11 @@ pub struct RawCookie {
 
 /// Reads the `oauth_token` cookie row without decrypting it. Opens the DB immutable (no lock, no writes).
 pub fn read_oauth_cookie(db: &Path) -> Result<Option<RawCookie>> {
+    read_cookie(db, "oauth_token")
+}
+
+/// Reads one soundcloud.com cookie row (newest) without decrypting it.
+pub fn read_cookie(db: &Path, name: &str) -> Result<Option<RawCookie>> {
     let uri = format!("file:{}?immutable=1", db.display());
     let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI;
     let conn = rusqlite::Connection::open_with_flags(uri, flags).map_err(|e| Error::Import(e.to_string()))?;
@@ -39,11 +44,11 @@ pub fn read_oauth_cookie(db: &Path) -> Result<Option<RawCookie>> {
     let mut st = conn
         .prepare(
             "SELECT host_key, value, encrypted_value FROM cookies \
-             WHERE name = 'oauth_token' AND host_key LIKE '%soundcloud.com' \
+             WHERE name = ?1 AND host_key LIKE '%soundcloud.com' \
              ORDER BY expires_utc DESC LIMIT 1",
         )
         .map_err(|e| Error::Import(e.to_string()))?;
-    let mut rows = st.query([]).map_err(|e| Error::Import(e.to_string()))?;
+    let mut rows = st.query([name]).map_err(|e| Error::Import(e.to_string()))?;
     let Some(row) = rows.next().map_err(|e| Error::Import(e.to_string()))? else {
         return Ok(None);
     };
@@ -92,7 +97,12 @@ pub fn decrypt_value(
 
 /// Full import: read the cookie, get the Safe Storage password from the keyring, decrypt.
 pub async fn import_bsc_token(db: &Path) -> Result<Secret> {
-    let c = read_oauth_cookie(db)?.ok_or_else(|| Error::Import("no oauth_token cookie in BetterSoundCloud".into()))?;
+    import_bsc_cookie(db, "oauth_token").await
+}
+
+/// Decrypted value of one BetterSoundCloud soundcloud.com cookie.
+pub async fn import_bsc_cookie(db: &Path, name: &str) -> Result<Secret> {
+    let c = read_cookie(db, name)?.ok_or_else(|| Error::Import(format!("no {name} cookie in BetterSoundCloud")))?;
     if c.encrypted.is_empty() {
         return Ok(Secret::new(c.plain));
     }

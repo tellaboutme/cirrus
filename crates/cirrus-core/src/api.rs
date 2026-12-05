@@ -18,6 +18,8 @@ pub struct Api {
     client_id: Arc<RwLock<Option<String>>>,
     token: Arc<RwLock<Option<Secret>>>,
     limit: Arc<Semaphore>,
+    /// Browser session for writes (anti-bot cookie + the browser's User-Agent), when available.
+    web: Arc<RwLock<Option<WebSession>>>,
 }
 
 /// Adds or replaces `client_id` in a URL (`next_href` comes back without it).
@@ -72,12 +74,17 @@ impl Api {
             http,
             client_id: Arc::new(RwLock::new(client_id::load_cached())),
             token: Arc::new(RwLock::new(None)),
+            web: Arc::new(RwLock::new(None)),
             limit: Arc::new(Semaphore::new(4)),
         }
     }
 
     pub fn http(&self) -> &reqwest::Client {
         &self.http
+    }
+
+    pub async fn set_web_session(&self, w: Option<WebSession>) {
+        *self.web.write().await = w;
     }
 
     pub async fn set_token(&self, token: Option<Secret>) {
@@ -148,23 +155,34 @@ impl Api {
     /// A write request (PUT/POST/DELETE). Never retried automatically except for a rotated client_id:
     /// writes happen only on the user's click and must not be duplicated.
     pub async fn write(&self, method: reqwest::Method, path: &str, body: Option<serde_json::Value>) -> Result<serde_json::Value> {
-        let url = format!("{API}{path}");
+        self.write_url(method, &format!("{API}{path}"), body).await
+    }
+
+    pub async fn write_url(&self, method: reqwest::Method, url: &str, body: Option<serde_json::Value>) -> Result<serde_json::Value> {
+        let path = url;
         let _permit = self.limit.acquire().await.map_err(|_| Error::Closed)?;
         for refresh in [false, true] {
             let id = self.client_id(refresh).await?;
-            let mut rq = self.http.request(method.clone(), with_client_id(&url, &id));
+            let mut rq = self.http.request(method.clone(), with_client_id(url, &id));
+            if let Some(w) = self.web.read().await.as_ref() {
+                rq = rq.header(header::USER_AGENT, w.user_agent.as_str()).header(header::COOKIE, format!("datadome={}", w.datadome.expose()));
+            }
             if let Some(t) = self.token.read().await.as_ref() {
                 rq = rq.header(header::AUTHORIZATION, format!("OAuth {}", t.expose()));
             }
-            if let Some(b) = &body {
-                rq = rq.json(b);
-            }
+            rq = match &body {
+                Some(b) => rq.json(b),
+                // An explicit empty body: without Content-Length some front ends answer 411.
+                None => rq.header(header::CONTENT_LENGTH, "0").body(Vec::<u8>::new()),
+            };
             let resp = rq.send().await?;
             let status = resp.status();
             if status.is_success() {
                 let bytes = resp.bytes().await?;
                 return Ok(serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null));
             }
+            let text = resp.text().await.unwrap_or_default();
+            tracing::warn!("{method} {path}: HTTP {status}: {}", text.chars().take(300).collect::<String>());
             if status == StatusCode::FORBIDDEN && !refresh {
                 continue;
             }
@@ -175,6 +193,11 @@ impl Api {
             });
         }
         Err(Error::Http(403))
+    }
+
+    /// Any GET as raw JSON (developer aid).
+    pub async fn get_json(&self, path_or_url: &str) -> Result<serde_json::Value> {
+        self.get(path_or_url).await
     }
 
     pub async fn page<T: DeserializeOwned>(&self, path_or_url: &str) -> Result<Page<T>> {
@@ -356,6 +379,14 @@ impl Api {
         }
         Ok(out)
     }
+}
+
+/// The user's own browser session (BetterSoundCloud): SoundCloud's anti-bot layer accepts writes
+/// only with its `datadome` cookie, sent with the User-Agent of the browser that earned it.
+#[derive(Clone)]
+pub struct WebSession {
+    pub datadome: Secret,
+    pub user_agent: String,
 }
 
 /// Lowercase letters and digits only, without "(feat. …)", "[…]" and the artist prefix.

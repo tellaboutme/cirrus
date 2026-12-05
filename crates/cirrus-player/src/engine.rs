@@ -50,7 +50,10 @@ impl Engine {
                 ("demuxer-max-bytes", "4MiB"),
                 ("demuxer-max-back-bytes", "1MiB"),
                 ("demuxer-readahead-secs", "20"),
-                ("gapless-audio", "weak"),
+                // Keep the audio stream open between tracks and while paused: Bluetooth/HDMI sinks
+                // otherwise suspend and take seconds to wake up (the "starts 5 s late" bug).
+                ("gapless-audio", "yes"),
+                ("audio-stream-silence", "yes"),
                 ("audio-client-name", "cirrus"),
                 ("volume-max", "100"),
                 ("user-agent", "Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0"),
@@ -93,6 +96,13 @@ impl Engine {
     pub fn seek(&self, ms: u64) {
         let s = format!("{:.3}", ms as f64 / 1000.0);
         let _ = self.mpv.command("seek", &[&s, "absolute"]);
+    }
+
+    /// Whether a paused stream keeps the audio device busy with silence (so it does not sleep).
+    /// Costs ~2 % CPU while paused, so it is switched off after a grace period.
+    pub fn set_keep_alive(&self, on: bool) {
+        let _ = self.mpv.set_property("audio-stream-silence", on);
+        let _ = self.mpv.command("ao-reload", &[]);
     }
 
     pub fn set_volume(&self, v: u8) {

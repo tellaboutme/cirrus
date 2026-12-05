@@ -20,6 +20,8 @@ use tokio::sync::{broadcast, mpsc};
 const URL_TTL: Duration = Duration::from_secs(90 * 60);
 const MAX_SKIPS: u32 = 8;
 /// A track that has not started playing this long after we asked is re-resolved once, then skipped.
+/// How long a paused stream keeps the audio device awake.
+const AUDIO_GRACE: Duration = Duration::from_secs(45);
 const LOAD_TIMEOUT: Duration = Duration::from_secs(12);
 
 pub enum Msg {
@@ -34,6 +36,8 @@ pub enum Msg {
     UiGone,
     /// The track of this generation did not start in time.
     LoadTimeout(u64),
+    /// Paused long enough: let the audio device sleep (pause serial).
+    ReleaseAudio(u64),
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -77,6 +81,9 @@ pub struct Daemon {
     discord: Option<mpsc::UnboundedSender<discord::Cmd>>,
     tray: Option<Handle<Tray>>,
     tray_shown: (Option<u64>, bool),
+    t_req: Instant,
+    pause_serial: u64,
+    keep_alive: bool,
     ui_clients: u32,
     notified: (Option<u64>, u32),
     pub quit: bool,
@@ -129,6 +136,9 @@ impl Daemon {
             discord: None,
             tray: None,
             tray_shown: (None, false),
+            t_req: Instant::now(),
+            pause_serial: 0,
+            keep_alive: true,
             ui_clients: 0,
             notified: (None, 0),
             quit: false,
@@ -203,6 +213,7 @@ impl Daemon {
                 }
                 match url {
                     Ok(u) => {
+                        tracing::info!("resolved after {:?}", self.t_req.elapsed());
                         self.urls.insert(id, (u.clone(), Instant::now()));
                         if let Err(e) = self.engine.load(&u, self.start_ms, !self.status.playing) {
                             self.skip(&format!("mpv: {e}")).await;
@@ -212,6 +223,13 @@ impl Daemon {
                 }
             }
             Msg::Skip(why) => self.skip(&why).await,
+            Msg::ReleaseAudio(serial) => {
+                if serial == self.pause_serial && !self.status.playing && self.keep_alive {
+                    tracing::info!("paused for a while: releasing the audio device");
+                    self.keep_alive = false;
+                    self.engine.set_keep_alive(false);
+                }
+            }
             Msg::UiGone => self.ui_clients = self.ui_clients.saturating_sub(1),
             Msg::LoadTimeout(generation) => {
                 if generation == self.generation && (!self.loaded || self.status.buffering) && self.status.playing {
@@ -352,6 +370,10 @@ impl Daemon {
             }
             return;
         }
+        if !paused && !self.keep_alive {
+            self.keep_alive = true;
+            self.engine.set_keep_alive(true);
+        }
         self.engine.set_paused(paused);
         // mpv reports the change back as EngineEvent::Paused; publish then.
     }
@@ -416,7 +438,13 @@ impl Daemon {
             self.stop().await;
             return;
         };
+        if !paused && !self.keep_alive {
+            self.keep_alive = true;
+            self.engine.set_keep_alive(true);
+        }
         self.generation += 1;
+        self.t_req = Instant::now();
+        tracing::info!("play {} «{}»", t.id, t.title);
         self.start_ms = start_ms;
         self.loaded = false;
         self.retried = self.retried.filter(|id| *id == t.id);
@@ -467,6 +495,7 @@ impl Daemon {
     async fn engine_event(&mut self, e: EngineEvent) {
         match e {
             EngineEvent::Loaded => {
+                tracing::info!("loaded after {:?}", self.t_req.elapsed());
                 self.loaded = true;
                 self.skips = 0;
                 self.status.position_ms = self.start_ms;
@@ -474,6 +503,7 @@ impl Daemon {
                 self.prefetch_next();
             }
             EngineEvent::Restarted => {
+                tracing::info!("audio after {:?}", self.t_req.elapsed());
                 self.status.buffering = false;
                 let seeked = std::mem::take(&mut self.seeking);
                 self.publish(seeked).await;
@@ -482,8 +512,14 @@ impl Daemon {
                 if self.loaded {
                     self.status.playing = !p;
                     self.publish(false).await;
+                    self.pause_serial += 1;
                     if p {
                         self.save();
+                        let (tx, serial) = (self.tx.clone(), self.pause_serial);
+                        tokio::task::spawn_local(async move {
+                            tokio::time::sleep(AUDIO_GRACE).await;
+                            let _ = tx.send(Msg::ReleaseAudio(serial));
+                        });
                     }
                 }
             }

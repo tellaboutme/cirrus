@@ -11,7 +11,9 @@ use tokio::net::UnixStream;
 use tokio::sync::mpsc;
 
 pub const APP_ID: &str = "1578447383786946630";
-const MIN_INTERVAL: Duration = Duration::from_secs(4);
+/// Discord accepts 5 SET_ACTIVITY per 20 s; within that, updates go out at once.
+const RATE_N: usize = 5;
+const RATE_WINDOW: Duration = Duration::from_secs(20);
 const RECONNECT: [u64; 4] = [5, 15, 30, 60];
 const TS_TOLERANCE_MS: i64 = 2500;
 
@@ -29,8 +31,9 @@ pub enum Cmd {
     Update(Option<NowPlaying>),
 }
 
+/// "Playing" for Discord means audio is actually coming out (not loading, not buffering).
 pub fn now_playing(track: Option<&TrackRef>, s: &Status) -> Option<NowPlaying> {
-    Some(NowPlaying { track: track?.clone(), playing: s.playing, position_ms: s.position_now(unix_ms()) })
+    Some(NowPlaying { track: track?.clone(), playing: s.playing && !s.buffering, position_ms: s.position_now(unix_ms()) })
 }
 
 fn fit(s: &str) -> String {
@@ -48,7 +51,10 @@ fn fit(s: &str) -> String {
 /// The activity JSON, or None to clear.
 pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, now_ms: u64) -> Option<Value> {
     let np = np?;
-    if !np.playing && !show_paused {
+    // Discord has no "paused" state: any listening activity shows a running timer. So a paused
+    // track is cleared rather than shown with a clock that keeps going.
+    let _ = show_paused;
+    if !np.playing {
         return None;
     }
     let t = &np.track;
@@ -171,7 +177,7 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
     let mut np_at = unix_ms();
     let mut sock: Option<UnixStream> = None;
     let mut shown: Option<Value> = None;
-    let mut last_sent = tokio::time::Instant::now() - MIN_INTERVAL;
+    let mut sent: std::collections::VecDeque<tokio::time::Instant> = std::collections::VecDeque::new();
     let mut failures = 0usize;
     let mut retry_at: Option<tokio::time::Instant> = None;
     let mut send_at: Option<tokio::time::Instant> = None;
@@ -195,7 +201,11 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                     Cmd::Update(n) => { np = n; np_at = unix_ms(); }
                 }
                 if enabled && sock.is_some() && send_at.is_none() {
-                    send_at = Some((last_sent + MIN_INTERVAL).max(tokio::time::Instant::now()));
+                    let now = tokio::time::Instant::now();
+                    while sent.front().is_some_and(|t| now.duration_since(*t) >= RATE_WINDOW) { sent.pop_front(); }
+                    // Coalesce bursts (track change = several updates) for a moment, then send.
+                    let earliest = now + Duration::from_millis(250);
+                    send_at = Some(if sent.len() < RATE_N { earliest } else { (sent[0] + RATE_WINDOW).max(earliest) });
                 }
             }
             // Discord may send PING frames or close; drain so we notice a dead socket.
@@ -228,7 +238,7 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                         nonce += 1;
                         if s.write_all(&set_activity(&want, nonce)).await.is_ok() {
                             shown = want;
-                            last_sent = now;
+                            sent.push_back(now);
                         } else {
                             sock = None; shown = None;
                             retry_at = Some(now + Duration::from_secs(RECONNECT[0]));
@@ -272,10 +282,9 @@ mod tests {
 
     #[test]
     fn paused_rules() {
+        // Paused (or still loading) never shows: Discord would keep a clock running.
         assert!(build_activity(Some(&np(false)), false, "en", 0).is_none());
-        let a = build_activity(Some(&np(false)), true, "en", 0).unwrap();
-        assert_eq!(a["state"], "Kaeru · Paused");
-        assert!(a.get("timestamps").is_none());
+        assert!(build_activity(Some(&np(false)), true, "en", 0).is_none());
     }
 
     #[test]

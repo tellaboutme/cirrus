@@ -285,6 +285,19 @@ impl Net {
     }
 }
 
+/// Writes (likes, reposts, playlists) pass SoundCloud's anti-bot layer only with the user's browser
+/// session cookie; take it from BetterSoundCloud if it is there. Never logged.
+async fn load_web_session(api: &Api) {
+    let Some(db) = bsc_import::default_cookie_db() else { return };
+    match bsc_import::import_bsc_cookie(&db, "datadome").await {
+        Ok(dd) => {
+            let ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36".to_string();
+            api.set_web_session(Some(cirrus_core::api::WebSession { datadome: dd, user_agent: ua })).await;
+        }
+        Err(e) => tracing::warn!("no browser session for writes: {e}"),
+    }
+}
+
 pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'static, lang: &'static str) {
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
     let local = tokio::task::LocalSet::new();
@@ -305,6 +318,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
         if !signed {
             post(UiMsg::SignedOut);
         }
+        load_web_session(&api).await;
         let http = media::reqwest_like::Client(api.clone());
         let limit = cirrus_core::settings::load().cache_limit_mb as u64;
         tokio::task::spawn_blocking(move || media::prune(limit));
@@ -504,6 +518,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             let db = bsc_import::default_cookie_db().ok_or_else(|| cirrus_core::Error::Import("BetterSoundCloud cookies not found".into()))?;
                             let t = bsc_import::import_bsc_token(&db).await?;
                             n.api.set_token(Some(t.clone())).await;
+                            load_web_session(&n.api).await;
                             *n.me.borrow_mut() = None;
                             *n.likes.borrow_mut() = None;
                             n.me().await?;
