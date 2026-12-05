@@ -43,8 +43,6 @@ msgstr "Вы подписаны"
 msgid "Import from BetterSoundCloud"
 msgstr "Импорт из BetterSoundCloud"
 
-msgid "Keep the status while paused"
-msgstr "Показывать статус на паузе"
 
 msgid "Language"
 msgstr "Язык"
@@ -85,8 +83,6 @@ msgstr "Поиск"
 msgid "Settings"
 msgstr "Настройки"
 
-msgid "Show the current track on your Discord profile"
-msgstr "Текущий трек в профиле Discord"
 
 msgid "Shuffle"
 msgstr "Перемешать"
@@ -97,8 +93,6 @@ msgstr "Выйти"
 msgid "SoundCloud account"
 msgstr "Аккаунт SoundCloud"
 
-msgid "Space — play/pause · ← → — seek · ↑ ↓ — volume · / — search · Esc — back"
-msgstr "Пробел — пауза · ← → — перемотка · ↑ ↓ — громкость · / — поиск · Esc — назад"
 
 msgid "System"
 msgstr "Системный"
@@ -118,3 +112,59 @@ msgstr "300 МБ"
 msgid "600 MB"
 msgstr "600 МБ"
 
+msgid "1. Open the apps page and create an app (any name).\n2. Set its Redirect URI to the address below.\n3. Paste Client ID and Client Secret, press Connect and sign in in the browser."
+msgstr "1. Откройте страницу приложений и создайте приложение (имя любое).\n2. В поле Redirect URI укажите адрес ниже.\n3. Вставьте Client ID и Client Secret, нажмите «Подключить» и войдите в браузере."
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "Connect"
+msgstr "Подключить"
+
+msgid "Connected as {}"
+msgstr "Подключено: {}"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Disconnect"
+msgstr "Отключить"
+
+msgid "Interface"
+msgstr "Интерфейс"
+
+msgid "Library"
+msgstr "Библиотека"
+
+msgid "Likes, reposts and playlists"
+msgstr "Лайки, репосты и плейлисты"
+
+msgid "Open the apps page"
+msgstr "Открыть страницу приложений"
+
+msgid "Playback"
+msgstr "Воспроизведение"
+
+msgid "Re-import"
+msgstr "Импортировать заново"
+
+msgid "Reposts"
+msgstr "Репосты"
+
+msgid "Shows the track while it plays"
+msgstr "Показывает трек, пока он играет"
+
+msgid "SoundCloud only accepts likes and reposts from registered apps. Once: create your own app on SoundCloud, paste its keys here and sign in."
+msgstr "SoundCloud принимает лайки и репосты только от зарегистрированных приложений. Один раз: создайте своё приложение на SoundCloud, вставьте сюда его ключи и войдите."
+
+msgid "Space — play/pause · ← → — seek · ↑ ↓ — volume · / — search · Esc, mouse back button or a swipe from the left edge — back"
+msgstr "Пробел — пауза · ← → — перемотка · ↑ ↓ — громкость · / — поиск · Esc, боковая кнопка мыши или свайп от левого края — назад"
+
+msgid "Waiting for the browser…"
+msgstr "Жду браузер…"
+
+msgid "Who to follow"
+msgstr "Кого послушать"
+
+msgid "cirrus can like, repost, follow and edit playlists when you click"
+msgstr "cirrus ставит лайки, репосты, подписки и правит плейлисты только по вашему клику"

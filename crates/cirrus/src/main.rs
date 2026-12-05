@@ -10,7 +10,7 @@ mod net;
 
 use cirrus_proto::{Event, QueueView, Repeat, Request, Settings, Status, TrackRef, unix_ms};
 use model::*;
-use net::{Content, NetCmd, Sugg, UiMsg};
+use net::{Content, NetCmd, Story, Sugg, UiMsg};
 use slint::{ComponentHandle, Model, ModelRc, SharedPixelBuffer, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -28,7 +28,8 @@ const CARD_PX: u32 = 240;
 #[derive(Clone, Copy, PartialEq)]
 enum Slot {
     Track(usize),
-    Divider(usize),
+    /// First item of the group, group size.
+    Divider(usize, usize),
 }
 
 enum MenuTarget {
@@ -46,6 +47,7 @@ const A_REPOST: i32 = 6;
 const A_ARTIST: i32 = 7;
 const A_OPEN: i32 = 8;
 const A_COPY: i32 = 9;
+const A_STATION: i32 = 10;
 const A_PL_PLAY: i32 = 11;
 const A_PL_SHUFFLE: i32 = 12;
 const A_PL_ENQUEUE: i32 = 13;
@@ -59,6 +61,7 @@ struct State {
     page: Page,
     tab: i32,
     history: Vec<(Page, i32)>,
+    forward: Vec<(Page, i32)>,
     generation: u64,
     header_key: String,
     header_own: bool,
@@ -90,6 +93,14 @@ struct State {
     picker_model: Rc<VecModel<Card>>,
     picker_track: u64,
     track_users: HashMap<u64, u64>,
+    /// Start playing the list of this load generation when it arrives (stations).
+    autoplay_gen: Option<u64>,
+    reposted: HashSet<u64>,
+    stories: Vec<Story>,
+    story_model: Rc<VecModel<Card>>,
+    side: Vec<CardItem>,
+    side_model: Rc<VecModel<Card>>,
+    banner_key: String,
 }
 
 thread_local! {
@@ -97,6 +108,9 @@ thread_local! {
     static TICK: slint::Timer = slint::Timer::default();
     static TOAST: slint::Timer = slint::Timer::default();
     static DEBOUNCE: slint::Timer = slint::Timer::default();
+    static ENTER: slint::Timer = slint::Timer::default();
+    static LIST_ENTER: slint::Timer = slint::Timer::default();
+    static SWIPE: slint::Timer = slint::Timer::default();
 }
 
 fn state() -> Option<Rc<RefCell<State>>> {
@@ -133,32 +147,40 @@ impl State {
         tr(self.lang, en, ru)
     }
 
-    /// Groups consecutive unavailable tracks behind one divider.
+    /// Whether an item is listed (the feed can hide reposts).
+    fn visible(&self, it: &Item) -> bool {
+        !(it.repost && self.page == Page::Feed && !self.settings.feed_reposts)
+    }
+
+    /// Groups consecutive unavailable tracks behind one divider (hidden items do not count).
     fn rebuild_slots(&mut self) {
         self.slots.clear();
-        let mut i = 0;
-        while i < self.items.len() {
+        let vis: Vec<usize> = (0..self.items.len()).filter(|i| self.visible(&self.items[*i])).collect();
+        let mut k = 0;
+        while k < vis.len() {
+            let i = vis[k];
             if self.items[i].playable() {
                 self.slots.push(Slot::Track(i));
-                i += 1;
+                k += 1;
                 continue;
             }
-            let start = i;
-            while i < self.items.len() && !self.items[i].playable() {
-                i += 1;
+            let start = k;
+            while k < vis.len() && !self.items[vis[k]].playable() {
+                k += 1;
             }
-            self.slots.push(Slot::Divider(start));
-            if self.expanded.contains(&start) {
-                self.slots.extend((start..i).map(Slot::Track));
+            let first = vis[start];
+            self.slots.push(Slot::Divider(first, k - start));
+            if self.expanded.contains(&first) {
+                self.slots.extend(vis[start..k].iter().map(|i| Slot::Track(*i)));
             }
         }
     }
 
     fn row(&self, slot: Slot, num: usize) -> Row {
         match slot {
-            Slot::Divider(start) => Row {
+            Slot::Divider(start, count) => Row {
                 kind: 1,
-                count: self.items[start..].iter().take_while(|it| !it.playable()).count() as i32,
+                count: count as i32,
                 expanded: self.expanded.contains(&start),
                 ..Default::default()
             },
@@ -235,6 +257,16 @@ impl State {
             c1,
             c2,
             round: c.kind == CardKind::User,
+            on: c.on,
+        }
+    }
+
+    /// Follow state of a person in the "who to follow" list.
+    fn set_side_follow(&mut self, id: u64, on: bool) {
+        if let Some(i) = self.side.iter().position(|c| c.id == id) {
+            self.side[i].on = on;
+            let card = self.card(&self.side[i]);
+            self.side_model.set_row_data(i, card);
         }
     }
 
@@ -273,7 +305,7 @@ impl State {
 
     /// Playable tracks of the current list, as the daemon should play them.
     fn play_list(&self) -> Vec<TrackRef> {
-        self.items.iter().filter_map(|i| i.play.clone().map(|mut p| {
+        self.items.iter().filter(|i| self.visible(i)).filter_map(|i| i.play.clone().map(|mut p| {
             // Show the original's name and art even when another upload plays.
             p.title = i.track.title.clone();
             p.artist = i.track.artist.clone();
@@ -289,6 +321,7 @@ impl State {
             Page::Likes => "likes".into(),
             Page::Feed => "feed".into(),
             Page::Search(q) => format!("search: {q}"),
+            Page::Station { title, .. } => format!("station: {title}"),
             _ => ui.get_page_title().to_string(),
         }
     }
@@ -320,6 +353,10 @@ fn main() {
     let sugg_model = Rc::new(VecModel::<Suggestion>::default());
     let menu_model = Rc::new(VecModel::<MenuEntry>::default());
     let picker_model = Rc::new(VecModel::<Card>::default());
+    let story_model = Rc::new(VecModel::<Card>::default());
+    let side_model = Rc::new(VecModel::<Card>::default());
+    ui.set_stories(ModelRc::from(story_model.clone()));
+    ui.set_side(ModelRc::from(side_model.clone()));
     ui.set_rows(ModelRc::from(rows.clone()));
     ui.set_cards(ModelRc::from(card_model.clone()));
     ui.set_suggestions(ModelRc::from(sugg_model.clone()));
@@ -335,6 +372,7 @@ fn main() {
         page: Page::Likes,
         tab: 0,
         history: Vec::new(),
+        forward: Vec::new(),
         generation: 0,
         header_key: String::new(),
         header_own: false,
@@ -366,6 +404,13 @@ fn main() {
         picker_model,
         picker_track: 0,
         track_users: HashMap::new(),
+        autoplay_gen: None,
+        reposted: HashSet::new(),
+        stories: Vec::new(),
+        story_model: story_model.clone(),
+        side: Vec::new(),
+        side_model: side_model.clone(),
+        banner_key: String::new(),
     }));
     STATE.with(|c| *c.borrow_mut() = Some(st.clone()));
 
@@ -389,6 +434,7 @@ fn main() {
         .expect("net thread");
 
     wire(&ui);
+    hook_winit(&ui);
     // CIRRUS_START opens another first page (used for screenshots/tests): feed, library, settings, queue, search:<q>.
     let start = match std::env::var("CIRRUS_START").unwrap_or_default().as_str() {
         "feed" => Page::Feed,
@@ -398,9 +444,11 @@ fn main() {
         s if s.starts_with("search:") => Page::Search(s[7..].to_string()),
         s if s.starts_with("user:") => Page::User(s[5..].parse().unwrap_or(0)),
         s if s.starts_with("playlist:") => Page::Playlist(s[9..].parse().unwrap_or(0)),
+        s if s.starts_with("station:") => Page::Station { urn: format!("soundcloud:track-stations:{}", &s[8..]), title: "Station".into() },
         _ => Page::Likes,
     };
-    show(&ui, start, 0, false);
+    let tab = std::env::var("CIRRUS_TAB").ok().and_then(|t| t.parse().ok()).unwrap_or(0);
+    show(&ui, start, tab, false);
     ui.run().expect("event loop");
     // Window closed: the UI process ends; cirrusd keeps playing.
     std::process::exit(0);
@@ -414,10 +462,11 @@ fn set_prefs(ui: &AppWindow, s: &Settings) {
         _ => 0,
     });
     p.set_discord(s.discord);
-    p.set_discord_paused(s.discord_when_paused);
     p.set_notifications(s.notifications);
     p.set_autoplay(s.autoplay);
     p.set_close_to_tray(s.close_to_tray);
+    p.set_redirect_uri(cirrus_core::official::REDIRECT.into());
+    ui.set_feed_reposts(s.feed_reposts);
     p.set_cache(match s.cache_limit_mb {
         0..=200 => 0,
         201..=400 => 1,
@@ -427,15 +476,23 @@ fn set_prefs(ui: &AppWindow, s: &Settings) {
 
 /// Opens a page. `push` keeps the current one for Back.
 fn show(ui: &AppWindow, page: Page, tab: i32, push: bool) {
+    show_dir(ui, page, tab, push, false);
+}
+
+/// Like `show`; `from_left` slides the new page in from the left (going back).
+fn show_dir(ui: &AppWindow, page: Page, tab: i32, push: bool, from_left: bool) {
     let Some(st) = state() else { return };
     let mut s = st.borrow_mut();
-    if push && (s.page != page || s.tab != tab) {
+    let same_page = s.page == page;
+    if push && !(same_page && s.tab == tab) {
         let cur = (s.page.clone(), s.tab);
         s.history.push(cur);
-        if s.history.len() > 30 {
+        if s.history.len() > 40 {
             s.history.remove(0);
         }
+        s.forward.clear();
     }
+    let own = matches!(page, Page::User(id) if id == s.me_id);
     s.page = page.clone();
     s.tab = tab;
     s.generation += 1;
@@ -444,22 +501,79 @@ fn show(ui: &AppWindow, page: Page, tab: i32, push: bool) {
     s.expanded.clear();
     s.refresh_rows();
     s.card_model.set_vec(Vec::new());
-    s.header_key.clear();
-    s.header_action = 0;
     ui.set_page(page.index());
-    ui.set_can_back(!s.history.is_empty() && !matches!(page, Page::Feed | Page::Likes | Page::Library));
-    ui.set_page_title(SharedString::new());
-    ui.set_sub(SharedString::new());
+    ui.set_can_back(!s.history.is_empty());
     ui.set_error(SharedString::new());
-    ui.set_show_header_art(false);
-    ui.set_has_header_art(false);
-    ui.set_action(0);
     ui.set_chip(tab);
-    if !matches!(page, Page::User(_) | Page::Search(_)) {
-        ui.set_chips(ModelRc::default());
-    }
     ui.set_menu_open(false);
     ui.set_suggest_open(false);
+    // The list fades in when its content arrives.
+    ui.set_list_entered(false);
+    if !same_page {
+        // A new page: reset the header to what is known now, so it does not jump when data comes.
+        s.header_key.clear();
+        s.banner_key.clear();
+        s.header_action = 0;
+        ui.set_page_title(match &page {
+            Page::Search(q) => q.clone().into(),
+            Page::Station { title, .. } => title.clone().into(),
+            _ => SharedString::new(),
+        });
+        ui.set_sub(match &page {
+            Page::Station { .. } => s.tr("Station", "Станция").into(),
+            _ => SharedString::new(),
+        });
+        ui.set_action(match &page {
+            Page::User(_) if !own => 2,
+            _ => 0,
+        });
+        ui.set_action_on(false);
+        ui.set_desc(SharedString::new());
+        ui.set_stats(ModelRc::default());
+        ui.set_has_banner(false);
+        ui.set_banner(slint::Image::default());
+        let id = match page {
+            Page::Playlist(i) | Page::User(i) => i,
+            _ => 0,
+        };
+        let (c1, c2) = tints(id);
+        ui.set_header_c1(c1);
+        ui.set_header_c2(c2);
+        ui.set_header_round(matches!(page, Page::User(_)));
+        ui.set_show_header_art(matches!(page, Page::Playlist(_) | Page::User(_)));
+        let key = match page {
+            Page::Playlist(i) => format!("p{i}"),
+            Page::User(i) => format!("u{i}"),
+            _ => String::new(),
+        };
+        match s.images.get(&key).cloned() {
+            Some(img) => {
+                ui.set_header_art(img);
+                ui.set_has_header_art(true);
+            }
+            None => {
+                ui.set_header_art(slint::Image::default());
+                ui.set_has_header_art(false);
+            }
+        }
+        s.header_key = key;
+        let chips: Vec<SharedString> = page_tabs(&page, own, s.lang).into_iter().map(Into::into).collect();
+        ui.set_chips(if chips.is_empty() { ModelRc::default() } else { ModelRc::new(VecModel::from(chips)) });
+        ui.set_stories_loading(page == Page::Feed && s.stories.is_empty());
+        // Page transition: jump to the start position without animation, then glide in.
+        ui.set_swiping(false);
+        ui.set_swipe(0.0);
+        ui.set_enter_back(from_left);
+        ui.set_entered(false);
+        let w = ui.as_weak();
+        ENTER.with(|t| {
+            t.start(slint::TimerMode::SingleShot, Duration::from_millis(16), move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.set_entered(true);
+                }
+            })
+        });
+    }
     match &page {
         Page::Settings => {
             ui.set_view(2);
@@ -469,27 +583,30 @@ fn show(ui: &AppWindow, page: Page, tab: i32, push: bool) {
             ui.set_view(0);
             ui.set_loading(false);
             fill_queue(&mut s);
-        }
-        Page::Library => {
-            ui.set_view(1);
-            ui.set_loading(true);
-        }
-        Page::User(_) | Page::Search(_) => {
-            ui.set_view(if tab == 1 || (matches!(page, Page::User(_)) && tab == 3) || (matches!(page, Page::Search(_)) && tab == 2) { 1 } else { 0 });
-            ui.set_loading(true);
+            list_enter(ui);
         }
         _ => {
-            ui.set_view(0);
+            ui.set_view(if tab_is_cards(&page, own, tab) { 1 } else { 0 });
             ui.set_loading(true);
         }
-    }
-    if let Page::Search(q) = &page {
-        ui.set_page_title(q.clone().into());
     }
     if !matches!(page, Page::Settings | Page::Queue) {
         let generation = s.generation;
         s.send(NetCmd::Load { generation, page, tab });
     }
+}
+
+/// Fades the list in (content arrived).
+fn list_enter(ui: &AppWindow) {
+    ui.set_list_entered(false);
+    let w = ui.as_weak();
+    LIST_ENTER.with(|t| {
+        t.start(slint::TimerMode::SingleShot, Duration::from_millis(16), move || {
+            if let Some(ui) = w.upgrade() {
+                ui.set_list_entered(true);
+            }
+        })
+    });
 }
 
 /// The queue page shows what is playing now and what comes next.
@@ -507,6 +624,7 @@ fn fill_queue(s: &mut State) {
             art_url: small_art(&t.artwork),
             wave_url: String::new(),
             user_id: s.track_users.get(&t.id).copied().unwrap_or(0),
+            repost: false,
         })
         .collect();
     s.refresh_rows();
@@ -514,10 +632,130 @@ fn fill_queue(s: &mut State) {
 
 fn back(ui: &AppWindow) {
     let Some(st) = state() else { return };
-    let prev = st.borrow_mut().history.pop();
-    if let Some((p, t)) = prev {
-        show(ui, p, t, false);
+    let prev = {
+        let mut s = st.borrow_mut();
+        let prev = s.history.pop();
+        if prev.is_some() {
+            let cur = (s.page.clone(), s.tab);
+            s.forward.push(cur);
+        }
+        prev
+    };
+    match prev {
+        Some((p, t)) => show_dir(ui, p, t, false, true),
+        None => {
+            ui.set_swiping(false);
+            ui.set_swipe(0.0);
+        }
     }
+}
+
+fn forward(ui: &AppWindow) {
+    let Some(st) = state() else { return };
+    let next = {
+        let mut s = st.borrow_mut();
+        let next = s.forward.pop();
+        if next.is_some() {
+            let cur = (s.page.clone(), s.tab);
+            s.history.push(cur);
+        }
+        next
+    };
+    if let Some((p, t)) = next {
+        show_dir(ui, p, t, false, false);
+    }
+}
+
+/// Mouse side buttons and layout-independent hotkeys (by physical key, so they work on any
+/// keyboard layout). Runs before Slint sees the event.
+fn hook_winit(ui: &AppWindow) {
+    use slint::winit_030::winit::event::{ElementState, MouseButton, WindowEvent};
+    use slint::winit_030::winit::keyboard::{KeyCode, ModifiersState, PhysicalKey};
+    use slint::winit_030::{EventResult, WinitWindowAccessor};
+    let w = ui.as_weak();
+    let mods = std::cell::Cell::new(ModifiersState::empty());
+    ui.window().on_winit_window_event(move |_win, ev| {
+        let Some(ui) = w.upgrade() else { return EventResult::Propagate };
+        match ev {
+            WindowEvent::ModifiersChanged(m) => mods.set(m.state()),
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Back, .. } => {
+                back(&ui);
+                return EventResult::PreventDefault;
+            }
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Forward, .. } => {
+                forward(&ui);
+                return EventResult::PreventDefault;
+            }
+            WindowEvent::KeyboardInput { event, is_synthetic: false, .. } if event.state == ElementState::Pressed => {
+                let PhysicalKey::Code(code) = event.physical_key else { return EventResult::Propagate };
+                let m = mods.get();
+                if ui.global::<Edit>().get_typing() {
+                    // Text fields match Ctrl shortcuts by the produced letter, so on the Russian
+                    // layout Ctrl+A arrives as Ctrl+ф. Re-send it as the Latin letter of that key.
+                    let latin = match code {
+                        KeyCode::KeyA => "a",
+                        KeyCode::KeyC => "c",
+                        KeyCode::KeyV => "v",
+                        KeyCode::KeyX => "x",
+                        KeyCode::KeyZ => "z",
+                        KeyCode::KeyY => "y",
+                        _ => return EventResult::Propagate,
+                    };
+                    let produced = event.logical_key.to_text().unwrap_or("").to_lowercase();
+                    if m.control_key() && !m.alt_key() && produced != latin {
+                        let text: SharedString = latin.into();
+                        let win = ui.window();
+                        win.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+                        win.dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+                        return EventResult::PreventDefault;
+                    }
+                    return EventResult::Propagate;
+                }
+                if m.alt_key() || m.super_key() {
+                    return EventResult::Propagate;
+                }
+                let ctrl = m.control_key();
+                let p = ui.global::<Player>();
+                let handled = match (code, ctrl) {
+                    (KeyCode::Slash | KeyCode::Period, false) | (KeyCode::KeyF | KeyCode::KeyK, true) => {
+                        ui.invoke_focus_search();
+                        true
+                    }
+                    (KeyCode::KeyN, true) => {
+                        p.invoke_next();
+                        true
+                    }
+                    (KeyCode::KeyP, true) => {
+                        p.invoke_prev();
+                        true
+                    }
+                    _ if event.repeat || ctrl => false,
+                    (KeyCode::KeyL, _) => {
+                        p.invoke_toggle_like();
+                        true
+                    }
+                    (KeyCode::KeyS, _) => {
+                        p.invoke_toggle_shuffle();
+                        true
+                    }
+                    (KeyCode::KeyR, _) => {
+                        p.invoke_cycle_repeat();
+                        true
+                    }
+                    (KeyCode::KeyQ, _) => {
+                        p.invoke_open_queue();
+                        true
+                    }
+                    _ => false,
+                };
+                if handled {
+                    return EventResult::PreventDefault;
+                }
+            }
+            _ => {}
+        }
+        EventResult::Propagate
+    });
 }
 
 fn wire(ui: &AppWindow) {
@@ -537,7 +775,9 @@ fn wire(ui: &AppWindow) {
             };
             let top = matches!(page, Page::Feed | Page::Likes | Page::Library);
             if top {
-                st.borrow_mut().history.clear();
+                let mut s = st.borrow_mut();
+                s.history.clear();
+                s.forward.clear();
             }
             if st.borrow().page == page && top {
                 return;
@@ -551,6 +791,22 @@ fn wire(ui: &AppWindow) {
             if let Some(ui) = w.upgrade() {
                 back(&ui);
             }
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.on_swipe_back(move || {
+            let Some(ui) = w.upgrade() else { return };
+            // Let the page slide off to the right, then show the previous one sliding in.
+            ui.set_swipe(ui.window().size().width as f32 / ui.window().scale_factor());
+            let w2 = ui.as_weak();
+            SWIPE.with(|t| {
+                t.start(slint::TimerMode::SingleShot, Duration::from_millis(170), move || {
+                    if let Some(ui) = w2.upgrade() {
+                        back(&ui);
+                    }
+                })
+            });
         });
     }
     {
@@ -636,7 +892,7 @@ fn wire(ui: &AppWindow) {
             let Some(st) = state() else { return };
             let mut s = st.borrow_mut();
             match s.slots.get(i as usize).copied() {
-                Some(Slot::Divider(start)) => {
+                Some(Slot::Divider(start, _)) => {
                     if !s.expanded.remove(&start) {
                         s.expanded.insert(start);
                     }
@@ -692,6 +948,7 @@ fn wire(ui: &AppWindow) {
             let c = st.borrow().cards.get(i as usize).cloned();
             match c {
                 Some(c) if c.kind == CardKind::Playlist => show(&ui, Page::Playlist(c.id), 0, true),
+                Some(c) if c.kind == CardKind::Station => open_station(&ui, c.url.clone(), c.title.clone(), false),
                 Some(c) => show(&ui, Page::User(c.id), 0, true),
                 None => {}
             }
@@ -747,11 +1004,84 @@ fn wire(ui: &AppWindow) {
             let on = !s.header_action_on;
             match (s.header_action, s.page.clone()) {
                 (1, Page::Playlist(id)) => s.send(NetCmd::LikePlaylist { id, on }),
-                (2, Page::User(id)) => s.send(NetCmd::Follow { id, on }),
+                (2, Page::User(id)) => {
+                    s.send(NetCmd::Follow { id, on });
+                    s.set_side_follow(id, on);
+                }
                 _ => return,
             }
             s.header_action_on = on;
             ui.set_action_on(on);
+        });
+    }
+    {
+        let w = ui.as_weak();
+        ui.on_hero_station(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(st) = state() else { return };
+            if let Page::User(id) = st.borrow().page {
+                let name = ui.get_page_title().to_string();
+                open_station(&ui, format!("soundcloud:artist-stations:{id}"), name, true);
+            }
+        });
+    }
+    {
+        ui.on_story_clicked(move |i| {
+            let Some(st) = state() else { return };
+            let mut s = st.borrow_mut();
+            let Some(story) = s.stories.get_mut(i as usize) else { return };
+            story.user.on = false;
+            let (name, user) = (story.user.title.clone(), story.user.id);
+            let card = s.card(&s.stories[i as usize].user);
+            s.story_model.set_row_data(i as usize, card);
+            s.send(NetCmd::PlayStory { user, name });
+        });
+    }
+    ui.on_story_needs_art(move |i| {
+        let Some(st) = state() else { return };
+        let mut s = st.borrow_mut();
+        if let Some(c) = s.stories.get(i as usize).map(|x| x.user.clone()) {
+            s.want(c.key(), &c.art_url, COVER_PX * 2);
+        }
+    });
+    ui.on_side_needs_art(move |i| {
+        let Some(st) = state() else { return };
+        let mut s = st.borrow_mut();
+        if let Some(c) = s.side.get(i as usize).cloned() {
+            s.want(c.key(), &c.art_url, COVER_PX * 2);
+        }
+    });
+    {
+        let w = ui.as_weak();
+        ui.on_side_clicked(move |i| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(st) = state() else { return };
+            let id = st.borrow().side.get(i as usize).map(|c| c.id);
+            if let Some(id) = id {
+                show(&ui, Page::User(id), 0, true);
+            }
+        });
+    }
+    ui.on_side_follow(move |i| {
+        let Some(st) = state() else { return };
+        let mut s = st.borrow_mut();
+        let Some(c) = s.side.get(i as usize).cloned() else { return };
+        s.send(NetCmd::Follow { id: c.id, on: !c.on });
+        s.set_side_follow(c.id, !c.on);
+    });
+    {
+        let w = ui.as_weak();
+        ui.on_toggle_reposts(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(st) = state() else { return };
+            let mut s = st.borrow_mut();
+            let mut set = s.settings.clone();
+            set.feed_reposts = !set.feed_reposts;
+            ui.set_feed_reposts(set.feed_reposts);
+            s.settings = set.clone();
+            s.daemon(Request::SetSettings(set));
+            s.refresh_rows();
+            list_enter(&ui);
         });
     }
     {
@@ -870,7 +1200,6 @@ fn wire(ui: &AppWindow) {
             let mut set = s.settings.clone();
             set.language = ["auto", "en", "ru"][p.get_language().clamp(0, 2) as usize].into();
             set.discord = p.get_discord();
-            set.discord_when_paused = p.get_discord_paused();
             set.notifications = p.get_notifications();
             set.autoplay = p.get_autoplay();
             set.close_to_tray = p.get_close_to_tray();
@@ -895,6 +1224,33 @@ fn wire(ui: &AppWindow) {
             st.borrow().send(NetCmd::Logout);
         }
     });
+    {
+        let w = ui.as_weak();
+        prefs.on_connect_app(move |id, secret| {
+            let Some(ui) = w.upgrade() else { return };
+            if let Some(st) = state() {
+                ui.global::<Prefs>().set_app_busy(true);
+                st.borrow().send(NetCmd::ConnectApp { client_id: id.trim().to_string(), secret: secret.trim().to_string() });
+            }
+        });
+    }
+    prefs.on_disconnect_app(move || {
+        if let Some(st) = state() {
+            st.borrow().send(NetCmd::DisconnectApp);
+        }
+    });
+    prefs.on_open_apps(move || open_url("https://soundcloud.com/you/apps"));
+    {
+        let w = ui.as_weak();
+        prefs.on_copy_redirect(move || {
+            let Some(ui) = w.upgrade() else { return };
+            if copy_text(cirrus_core::official::REDIRECT)
+                && let Some(st) = state()
+            {
+                toast(&ui, st.borrow().tr("Copied", "Скопировано"));
+            }
+        });
+    }
 
     {
         let w = ui.as_weak();
@@ -992,6 +1348,15 @@ fn choose_suggestion(ui: &AppWindow, i: usize) {
     }
 }
 
+/// Opens a station page; `play` starts it as soon as its tracks are loaded.
+fn open_station(ui: &AppWindow, urn: String, title: String, play: bool) {
+    show(ui, Page::Station { urn, title }, 0, true);
+    if play && let Some(st) = state() {
+        let mut s = st.borrow_mut();
+        s.autoplay_gen = Some(s.generation);
+    }
+}
+
 fn entry(icon: slint::Image, text: &str, action: i32, danger: bool) -> MenuEntry {
     MenuEntry { icon, text: text.into(), action, danger }
 }
@@ -1011,6 +1376,7 @@ fn icon(name: &str) -> slint::Image {
         "link" => include_bytes!("../ui/icons/link.svg"),
         "play" => include_bytes!("../ui/icons/play.svg"),
         "shuffle" => include_bytes!("../ui/icons/shuffle.svg"),
+        "station" => include_bytes!("../ui/icons/station.svg"),
         _ => include_bytes!("../ui/icons/more.svg"),
     };
     slint::Image::load_from_svg_data(svg).unwrap_or_default()
@@ -1030,11 +1396,12 @@ fn open_track_menu(ui: &AppWindow, it: Item, x: f32, y: f32) {
     if s.header_own && matches!(s.page, Page::Playlist(_)) {
         m.push(entry(icon("trash"), s.tr("Remove from this playlist", "Убрать из плейлиста"), A_REMOVE_FROM, true));
     }
-    m.push(entry(icon("repost"), s.tr("Repost", "Репост"), A_REPOST, false));
+    let reposted = s.reposted.contains(&it.track.id);
+    m.push(entry(icon("repost"), if reposted { s.tr("Remove repost", "Убрать репост") } else { s.tr("Repost", "Репост") }, A_REPOST, false));
+    m.push(entry(icon("station"), s.tr("Track station", "Станция по треку"), A_STATION, false));
     if it.user_id != 0 {
         m.push(entry(icon("user"), s.tr("Go to artist", "Перейти к автору"), A_ARTIST, false));
     }
-    m.push(entry(icon("external"), s.tr("Open on SoundCloud", "Открыть на SoundCloud"), A_OPEN, false));
     m.push(entry(icon("link"), s.tr("Copy link", "Скопировать ссылку"), A_COPY, false));
     s.menu_model.set_vec(m);
     s.menu_target = Some(MenuTarget::Track(it));
@@ -1058,6 +1425,9 @@ fn open_card_menu(ui: &AppWindow, c: CardItem, x: f32, y: f32) {
         }
         CardKind::User => {
             m.push(entry(icon("user"), s.tr("Follow / unfollow", "Подписаться / отписаться"), A_FOLLOW, false));
+        }
+        CardKind::Station => {
+            m.push(entry(icon("play"), s.tr("Play", "Слушать"), A_PL_PLAY, false));
         }
     }
     m.push(entry(icon("external"), s.tr("Open on SoundCloud", "Открыть на SoundCloud"), A_OPEN, false));
@@ -1097,7 +1467,20 @@ fn menu_action(ui: &AppWindow, a: i32) {
                     s.send(NetCmd::RemoveFromPlaylist { playlist: pl, track: it.track.id });
                 }
             }
-            A_REPOST => s.send(NetCmd::Repost(it.track.id)),
+            A_REPOST => {
+                let id = it.track.id;
+                let on = !s.reposted.contains(&id);
+                if on {
+                    s.reposted.insert(id);
+                } else {
+                    s.reposted.remove(&id);
+                }
+                s.send(NetCmd::Repost { id, on });
+            }
+            A_STATION => {
+                drop(s);
+                open_station(ui, format!("soundcloud:track-stations:{}", it.track.id), it.track.title.clone(), true);
+            }
             A_ARTIST => {
                 drop(s);
                 show(ui, Page::User(it.user_id), 0, true);
@@ -1107,6 +1490,10 @@ fn menu_action(ui: &AppWindow, a: i32) {
             _ => {}
         },
         MenuTarget::Card(c) => match a {
+            A_PL_PLAY if c.kind == CardKind::Station => {
+                drop(s);
+                open_station(ui, c.url.clone(), c.title.clone(), true);
+            }
             A_PL_PLAY => s.send(NetCmd::PlaylistTracks { id: c.id, mode: 0 }),
             A_PL_SHUFFLE => s.send(NetCmd::PlaylistTracks { id: c.id, mode: 1 }),
             A_PL_ENQUEUE => s.send(NetCmd::PlaylistTracks { id: c.id, mode: 2 }),
@@ -1157,40 +1544,35 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             if !header.title.is_empty() {
                 ui.set_page_title(header.title.into());
             }
-            ui.set_sub(header.sub.into());
+            if !header.sub.is_empty() || matches!(s.page, Page::Playlist(_) | Page::User(_)) {
+                ui.set_sub(header.sub.into());
+            }
             s.header_own = header.own;
             s.header_action = header.action;
             s.header_action_on = header.action_on;
             ui.set_action(header.action);
             ui.set_action_on(header.action_on);
-            if let Some(t) = header.tab {
-                s.tab = t;
-                ui.set_chip(t);
-                ui.set_view(if t == 1 || t == 3 { 1 } else { 0 });
-            }
-            if !header.chips.is_empty() {
-                let chips: Vec<SharedString> = header.chips.into_iter().map(Into::into).collect();
-                ui.set_chips(ModelRc::new(VecModel::from(chips)));
-            }
-            if matches!(s.page, Page::Playlist(_) | Page::User(_)) {
-                let id = match s.page {
-                    Page::Playlist(i) => i,
-                    Page::User(i) => i,
-                    _ => 0,
-                };
-                let key = if header.round { format!("u{id}") } else { format!("p{id}") };
-                let (c1, c2) = tints(id);
-                ui.set_header_c1(c1);
-                ui.set_header_c2(c2);
-                ui.set_header_round(header.round);
-                ui.set_show_header_art(true);
-                if let Some(img) = s.images.get(&key) {
-                    ui.set_header_art(img.clone());
-                    ui.set_has_header_art(true);
-                } else {
-                    s.want(key.clone(), &header.art_url, 192);
+            if let Page::User(id) = s.page {
+                // Own or someone else's profile decides the tabs (not known before the first load).
+                let chips: Vec<SharedString> = page_tabs(&s.page, header.own, s.lang).into_iter().map(Into::into).collect();
+                if ui.get_chips().row_count() != chips.len() {
+                    ui.set_chips(ModelRc::new(VecModel::from(chips)));
                 }
-                s.header_key = key;
+                let stats: Vec<Stat> = header.stats.into_iter().map(|(value, label)| Stat { value: value.into(), label: label.into() }).collect();
+                ui.set_stats(ModelRc::new(VecModel::from(stats)));
+                ui.set_desc(header.desc.into());
+                let bkey = format!("b{id}");
+                if let Some(img) = s.images.get(&bkey).cloned() {
+                    ui.set_banner(img);
+                    ui.set_has_banner(true);
+                } else if !header.banner_url.is_empty() {
+                    s.want(bkey.clone(), &header.banner_url, 0);
+                }
+                s.banner_key = bkey;
+            }
+            if !s.header_key.is_empty() && !s.images.contains_key(&s.header_key) {
+                let key = s.header_key.clone();
+                s.want(key, &header.art_url, 192);
             }
             match content {
                 Content::Tracks(items) => {
@@ -1207,6 +1589,14 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
                     s.card_model.set_vec(v);
                 }
             }
+            list_enter(ui);
+            if s.autoplay_gen.take() == Some(generation) {
+                let q = s.play_list();
+                if !q.is_empty() {
+                    let context = s.context(ui);
+                    s.daemon(Request::Play { tracks: q, start: 0, context, shuffle: false });
+                }
+            }
             refresh_player(ui, &s);
         }
         UiMsg::Alt { generation, id, play } => {
@@ -1221,6 +1611,7 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
         UiMsg::Error { generation, text } => {
             if generation == s.generation {
                 ui.set_loading(false);
+                ui.set_stories_loading(false);
                 ui.set_error(text.into());
             }
         }
@@ -1250,12 +1641,28 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
                 ui.set_header_art(img.clone());
                 ui.set_has_header_art(true);
             }
+            if key == s.banner_key {
+                ui.set_banner(img.clone());
+                ui.set_has_banner(true);
+            }
             if key.starts_with('a') && s.current_id == Some(id) {
                 let p = ui.global::<Player>();
                 p.set_art(img.clone());
                 p.set_has_art(true);
             }
             s.put_image(key.clone(), img);
+            for i in 0..s.stories.len() {
+                if s.stories[i].user.key() == key {
+                    let c = s.card(&s.stories[i].user);
+                    s.story_model.set_row_data(i, c);
+                }
+            }
+            for i in 0..s.side.len() {
+                if s.side[i].key() == key {
+                    let c = s.card(&s.side[i]);
+                    s.side_model.set_row_data(i, c);
+                }
+            }
             if key.starts_with('a') || key.starts_with('w') {
                 s.update_rows_for(id);
             }
@@ -1296,6 +1703,23 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             let cards: Vec<Card> = v.iter().map(|c| s.card(c)).collect();
             s.my_playlists = v;
             s.picker_model.set_vec(cards);
+        }
+        UiMsg::Reposted(set) => s.reposted = set,
+        UiMsg::Stories(_generation, v) => {
+            let cards: Vec<Card> = v.iter().map(|x| s.card(&x.user)).collect();
+            s.stories = v;
+            s.story_model.set_vec(cards);
+            ui.set_stories_loading(false);
+        }
+        UiMsg::Suggested(v) => {
+            let cards: Vec<Card> = v.iter().map(|c| s.card(c)).collect();
+            s.side = v;
+            s.side_model.set_vec(cards);
+        }
+        UiMsg::App(user) => {
+            let p = ui.global::<Prefs>();
+            p.set_app_busy(false);
+            p.set_app_user(user.unwrap_or_default().into());
         }
         UiMsg::RemovedFromPlaylist { playlist, track } => {
             if s.page == Page::Playlist(playlist) {

@@ -27,6 +27,10 @@ pub struct User {
     #[serde(default)]
     pub verified: bool,
     pub visuals: Option<Visuals>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub city: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
@@ -129,6 +133,11 @@ fn is_drm(protocol: &str) -> bool {
 }
 
 impl Track {
+    /// A placeholder with only the id (filled by `Api::fill_stubs`).
+    pub fn stub(id: Id) -> Track {
+        serde_json::from_value(serde_json::json!({ "id": id })).expect("stub track")
+    }
+
     pub fn is_stub(&self) -> bool {
         self.title.is_empty() && self.media.is_none()
     }

@@ -224,6 +224,46 @@ impl Api {
         Ok(())
     }
 
+    /// Full tracks for ids, in the given order (missing ones skipped).
+    pub async fn tracks_by_ids(&self, ids: &[Id]) -> Result<Vec<Track>> {
+        let mut stubs: Vec<Track> = ids.iter().map(|id| Track::stub(*id)).collect();
+        self.fill_stubs(&mut stubs).await?;
+        Ok(stubs.into_iter().filter(|t| !t.is_stub()).collect())
+    }
+
+    /// Followed artists with something new ("stories" above the feed on soundcloud.com).
+    pub async fn artist_shortcuts(&self) -> Result<Vec<(User, bool)>> {
+        #[derive(serde::Deserialize)]
+        struct S {
+            user: User,
+            #[serde(default)]
+            has_read: bool,
+        }
+        let p: Page<S> = self.page("/me/artist-shortcuts?limit=30&linked_partitioning=1").await?;
+        Ok(p.collection.into_iter().map(|s| (s.user, s.has_read)).collect())
+    }
+
+    /// Track ids of one artist's stories (their new uploads and reposts), oldest first.
+    pub async fn story_track_ids(&self, user: Id) -> Result<Vec<Id>> {
+        #[derive(serde::Deserialize)]
+        struct T {
+            id: Id,
+        }
+        #[derive(serde::Deserialize)]
+        struct Story {
+            snippeted_track: Option<T>,
+        }
+        #[derive(serde::Deserialize)]
+        struct R {
+            #[serde(default)]
+            stories: Vec<Story>,
+        }
+        let r: R = self.get(&format!("/me/artist-shortcuts/stories/soundcloud:users:{user}")).await?;
+        let mut ids: Vec<Id> = r.stories.into_iter().filter_map(|s| s.snippeted_track.map(|t| t.id)).collect();
+        ids.reverse();
+        Ok(ids)
+    }
+
     pub async fn track(&self, id: Id) -> Result<Track> {
         self.get(&format!("/tracks/{id}")).await
     }
@@ -254,6 +294,58 @@ impl Api {
         Ok(p.collection.into_iter().find(|c| c.id != t.id && same_recording(t, c) && c.playability() == crate::models::Playability::Playable))
     }
 
+    /// The user's most played tracks.
+    pub async fn top_tracks(&self, user: Id, limit: u32) -> Result<Page<Track>> {
+        self.page(&format!("/users/{user}/toptracks?limit={limit}&linked_partitioning=1")).await
+    }
+
+    pub async fn user_albums(&self, user: Id, limit: u32) -> Result<Page<Playlist>> {
+        self.page(&format!("/users/{user}/albums?limit={limit}&linked_partitioning=1")).await
+    }
+
+    pub async fn user_playlists_only(&self, user: Id, limit: u32) -> Result<Page<Playlist>> {
+        self.page(&format!("/users/{user}/playlists_without_albums?limit={limit}&linked_partitioning=1")).await
+    }
+
+    /// Everything the user posted and reposted, newest first.
+    pub async fn user_stream(&self, user: Id, limit: u32) -> Result<Page<StreamItem>> {
+        self.page(&format!("/stream/users/{user}?limit={limit}&linked_partitioning=1")).await
+    }
+
+    pub async fn user_reposts(&self, user: Id, limit: u32) -> Result<Page<StreamItem>> {
+        self.page(&format!("/stream/users/{user}/reposts?limit={limit}&linked_partitioning=1")).await
+    }
+
+    /// SoundCloud's "who to follow" suggestions for the signed-in user.
+    pub async fn who_to_follow(&self, limit: u32) -> Result<Vec<User>> {
+        #[derive(serde::Deserialize)]
+        struct S {
+            user: User,
+        }
+        let p: Page<S> = self.page(&format!("/me/suggested/users/who_to_follow?limit={limit}&linked_partitioning=1")).await?;
+        Ok(p.collection.into_iter().map(|s| s.user).collect())
+    }
+
+    /// Stations the user liked (Library → Stations).
+    pub async fn liked_stations(&self, limit: u32) -> Result<Page<LibraryItem>> {
+        self.page(&format!("/me/library/stations?limit={limit}&linked_partitioning=1")).await
+    }
+
+    /// Tracks of any station by its urn (`soundcloud:track-stations:ID`, `soundcloud:artist-stations:ID`).
+    pub async fn station_tracks(&self, urn: &str, limit: u32) -> Result<Page<Track>> {
+        self.page(&format!("/stations/{urn}/tracks?limit={limit}&linked_partitioning=1")).await
+    }
+
+    pub async fn reposted_track_ids(&self) -> Result<Vec<Id>> {
+        let p: Page<Id> = self.page("/me/track_reposts/ids?limit=5000&linked_partitioning=1").await?;
+        self.all(p, 20000).await
+    }
+
+    pub async fn following_ids(&self, me: Id) -> Result<Vec<Id>> {
+        let first = self.followings(me, 200).await?;
+        Ok(self.all(first, 10000).await?.into_iter().map(|u| u.id).collect())
+    }
+
     /// "Related tracks" station for autoplay when the queue ends.
     pub async fn station(&self, track: Id, limit: u32) -> Result<Page<Track>> {
         self.page(&format!("/stations/soundcloud:track-stations:{track}/tracks?limit={limit}&linked_partitioning=1")).await
@@ -278,8 +370,8 @@ impl Api {
         *self.official.write().await = o.map(Arc::new);
     }
 
-    pub async fn has_official(&self) -> bool {
-        self.official.read().await.is_some()
+    pub async fn official(&self) -> Option<Arc<crate::official::Official>> {
+        self.official.read().await.clone()
     }
 
     async fn writer(&self) -> Result<Arc<crate::official::Official>> {

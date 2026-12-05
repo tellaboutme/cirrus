@@ -70,6 +70,8 @@ pub struct Settings {
     /// "auto", "en" or "ru".
     pub language: String,
     pub cache_limit_mb: u32,
+    /// Feed shows reposts too.
+    pub feed_reposts: bool,
 }
 
 impl Default for Settings {
@@ -82,6 +84,7 @@ impl Default for Settings {
             close_to_tray: true,
             language: "auto".into(),
             cache_limit_mb: 300,
+            feed_reposts: true,
         }
     }
 }

@@ -20,30 +20,41 @@ pub enum NetCmd {
     LikeTrack { id: u64, on: bool },
     LikePlaylist { id: u64, on: bool },
     Follow { id: u64, on: bool },
-    Repost(u64),
+    Repost { id: u64, on: bool },
+    /// Connect the official-API app (opens the browser for sign-in).
+    ConnectApp { client_id: String, secret: String },
+    DisconnectApp,
     MyPlaylists,
     AddToPlaylist { playlist: u64, track: u64 },
     RemoveFromPlaylist { playlist: u64, track: u64 },
     CreatePlaylist { title: String, track: u64 },
     /// Tracks of a playlist, to play or enqueue (`mode`: 0 play, 1 shuffle, 2 enqueue).
     PlaylistTracks { id: u64, mode: u8 },
+    /// Play one artist's stories.
+    PlayStory { user: u64, name: String },
     ImportBsc,
     Logout,
     Lang(&'static str),
 }
 
+#[derive(Default)]
 pub struct Header {
     pub title: String,
     pub sub: String,
     pub art_url: String,
-    pub round: bool,
     /// 0 none, 1 like playlist, 2 follow user.
     pub action: i32,
     pub action_on: bool,
     pub own: bool,
-    pub chips: Vec<String>,
-    /// The tab actually shown, when it differs from the one asked for (empty profile → likes).
-    pub tab: Option<i32>,
+    /// Profiles: banner image, about text, (number, label) stats.
+    pub banner_url: String,
+    pub desc: String,
+    pub stats: Vec<(String, String)>,
+}
+
+/// A followed artist with something new (feed "stories"); `user.on` = not seen yet.
+pub struct Story {
+    pub user: CardItem,
 }
 
 pub enum Content {
@@ -79,6 +90,12 @@ pub enum UiMsg {
     PlaylistLikeFailed { on: bool },
     FollowFailed { on: bool },
     MyPlaylists(Vec<CardItem>),
+    Reposted(HashSet<u64>),
+    Stories(u64, Vec<Story>),
+    /// "Who to follow" for the feed sidebar.
+    Suggested(Vec<CardItem>),
+    /// The official-API connection: Some(username) when connected.
+    App(Option<String>),
     RemovedFromPlaylist { playlist: u64, track: u64 },
     PlayTracks { tracks: Vec<cirrus_proto::TrackRef>, mode: u8, context: String },
 }
@@ -91,6 +108,7 @@ struct Net {
     post: Post,
     me: RefCell<Option<User>>,
     likes: RefCell<Option<Rc<Vec<Track>>>>,
+    following: RefCell<Option<Rc<HashSet<u64>>>>,
     lang: RefCell<&'static str>,
 }
 
@@ -127,31 +145,80 @@ impl Net {
         *self.lang.borrow()
     }
 
+    async fn following(&self) -> cirrus_core::Result<Rc<HashSet<u64>>> {
+        if let Some(f) = self.following.borrow().clone() {
+            return Ok(f);
+        }
+        let me = self.me().await?;
+        let f = Rc::new(self.api.following_ids(me.id).await?.into_iter().collect::<HashSet<_>>());
+        *self.following.borrow_mut() = Some(f.clone());
+        Ok(f)
+    }
+
+    /// The user's own playlists and the ones they liked (Library), split into playlists and albums.
+    async fn library_playlists(&self, albums: bool) -> cirrus_core::Result<Vec<CardItem>> {
+        let me = self.me().await?;
+        let first = self.api.library(100).await?;
+        let all = self.api.all(first, 1000).await?;
+        Ok(all
+            .iter()
+            .filter_map(|i| i.playlist.as_ref().map(|p| (i, p)))
+            .filter(|(i, p)| (i.kind.starts_with("album") || p.is_album) == albums)
+            .map(|(_, p)| p)
+            .map(|p| playlist_card(p, me.id, self.lang()))
+            .collect())
+    }
+
     async fn load(&self, page: &Page, tab: i32) -> cirrus_core::Result<(Header, Content, Vec<Track>)> {
         let lang = self.lang();
         let me = self.me().await?;
-        let plain = |content| (Header { title: String::new(), sub: String::new(), art_url: String::new(), round: false, action: 0, action_on: false, own: false, chips: vec![], tab: None }, content);
         let tracks = |v: &[Track]| Content::Tracks(v.iter().map(item).collect());
+        let stream_tracks = |all: Vec<cirrus_core::models::StreamItem>| -> (Vec<Item>, Vec<Track>) {
+            let mut seen = HashSet::new();
+            let mut items = Vec::new();
+            let mut raw = Vec::new();
+            for s in all {
+                let repost = s.is_repost();
+                if let Some(t) = s.track
+                    && seen.insert(t.id)
+                {
+                    let mut it = item(&t);
+                    it.repost = repost;
+                    items.push(it);
+                    raw.push(t);
+                }
+            }
+            (items, raw)
+        };
+        let h = Header::default();
         Ok(match page {
             Page::Likes => {
                 let l = self.liked_tracks().await?;
-                let (h, c) = plain(tracks(&l));
-                (h, c, l.to_vec())
+                (h, tracks(&l), l.to_vec())
             }
             Page::Feed => {
                 let first = self.api.stream(100).await?;
                 let all = self.api.all(first, 300).await?;
-                let mut seen = HashSet::new();
-                let v: Vec<Track> = all.into_iter().filter_map(|s| s.track).filter(|t| seen.insert(t.id)).collect();
-                let (h, c) = plain(tracks(&v));
-                (h, c, v)
+                let (items, raw) = stream_tracks(all);
+                (h, Content::Tracks(items), raw)
             }
             Page::Library => {
-                let first = self.api.library(100).await?;
-                let all = self.api.all(first, 1000).await?;
-                let cards = all.iter().filter_map(|i| i.playlist.as_ref()).map(|p| playlist_card(p, me.id, lang)).collect();
-                let (h, c) = plain(Content::Cards(cards));
-                (h, c, vec![])
+                let cards = match tab {
+                    1 => self.library_playlists(true).await?,
+                    2 => {
+                        let first = self.api.liked_stations(50).await?;
+                        let all = self.api.all(first, 500).await?;
+                        all.iter().filter_map(|i| i.system_playlist.as_ref()).filter_map(|v| station_card(v, lang)).collect()
+                    }
+                    _ => self.library_playlists(false).await?,
+                };
+                (h, Content::Cards(cards), vec![])
+            }
+            Page::Station { urn, title } => {
+                let first = self.api.station_tracks(urn, 50).await?;
+                let v = self.api.all(first, 100).await?;
+                let header = Header { title: title.clone(), sub: tr(lang, "Station", "Станция").into(), ..Header::default() };
+                (header, tracks(&v), v)
             }
             Page::Playlist(id) => {
                 let p = self.api.playlist(*id).await?;
@@ -166,55 +233,67 @@ impl Net {
                     title: p.title.clone(),
                     sub: card.sub.clone(),
                     art_url: card.art_url.clone(),
-                    round: false,
                     action: if card.own { 0 } else { 1 },
                     action_on: liked,
                     own: card.own,
-                    chips: vec![],
-                    tab: None,
+                    ..Header::default()
                 };
                 (header, tracks(&p.tracks), p.tracks)
             }
             Page::User(id) => {
-                let u = if *id == me.id { me.clone() } else { self.api.user(*id).await? };
-                let chips = vec![
-                    tr(lang, "Tracks", "Треки").to_string(),
-                    tr(lang, "Playlists", "Плейлисты").to_string(),
-                    tr(lang, "Likes", "Лайки").to_string(),
-                    tr(lang, "Following", "Подписки").to_string(),
-                ];
-                let following = if *id == me.id {
-                    false
-                } else {
-                    let first = self.api.followings(me.id, 200).await?;
-                    self.api.all(first, 5000).await?.iter().any(|f| f.id == *id)
-                };
+                let own = *id == me.id;
+                let u = if own { me.clone() } else { self.api.user(*id).await? };
+                let following = if own { false } else { self.following().await?.contains(id) };
+                let mut stats = Vec::new();
+                if let Some(n) = u.followers_count {
+                    stats.push(stat(lang, n, ("follower", "followers"), ("подписчик", "подписчика", "подписчиков")));
+                }
+                if let Some(n) = u.followings_count {
+                    stats.push(stat(lang, n, ("following", "following"), ("подписка", "подписки", "подписок")));
+                }
+                if let Some(n) = u.track_count {
+                    stats.push(stat(lang, n, ("track", "tracks"), ("трек", "трека", "треков")));
+                }
                 let header = Header {
                     title: u.username.clone(),
-                    sub: u.followers_count.map(|n| followers(lang, n)).unwrap_or_default(),
+                    sub: u.city.clone().unwrap_or_default(),
                     art_url: real_art(u.avatar_url.as_deref()).map(|a| cirrus_core::models::art_url(a, cirrus_core::models::ArtSize::S200)).unwrap_or_default(),
-                    round: true,
-                    action: if *id == me.id { 0 } else { 2 },
+                    action: if own { 0 } else { 2 },
                     action_on: following,
-                    own: *id == me.id,
-                    chips,
-                    tab: None,
+                    own,
+                    banner_url: u.banner_url().unwrap_or_default().to_string(),
+                    desc: u.description.clone().unwrap_or_default().trim().to_string(),
+                    stats,
                 };
-                let mut header = header;
-                let tab = if tab == 0 && u.track_count == Some(0) {
-                    header.tab = Some(2);
-                    2
-                } else {
-                    tab
-                };
-                match tab {
-                    1 => {
-                        let first = self.api.user_playlists(u.id, 50).await?;
-                        let all = self.api.all(first, 500).await?;
-                        (header, Content::Cards(all.iter().map(|p| playlist_card(p, me.id, lang)).collect()), vec![])
+                let kind = UserTab::list(own).get(tab as usize).copied().unwrap_or(UserTab::Tracks);
+                let playlist_cards = |v: Vec<cirrus_core::models::Playlist>| Content::Cards(v.iter().map(|p| playlist_card(p, me.id, lang)).collect());
+                match kind {
+                    UserTab::All => {
+                        let first = self.api.user_stream(u.id, 100).await?;
+                        let (items, raw) = stream_tracks(self.api.all(first, 300).await?);
+                        (header, Content::Tracks(items), raw)
                     }
-                    2 => {
-                        let v: Vec<Track> = if u.id == me.id {
+                    UserTab::Popular => {
+                        let first = self.api.top_tracks(u.id, 50).await?;
+                        let v = self.api.all(first, 50).await?;
+                        (header, tracks(&v), v)
+                    }
+                    UserTab::Albums => {
+                        let first = self.api.user_albums(u.id, 50).await?;
+                        (header, playlist_cards(self.api.all(first, 500).await?), vec![])
+                    }
+                    UserTab::Playlists if own => (header, Content::Cards(self.library_playlists(false).await?), vec![]),
+                    UserTab::Playlists => {
+                        let first = self.api.user_playlists_only(u.id, 50).await?;
+                        (header, playlist_cards(self.api.all(first, 500).await?), vec![])
+                    }
+                    UserTab::Reposts => {
+                        let first = self.api.user_reposts(u.id, 100).await?;
+                        let (items, raw) = stream_tracks(self.api.all(first, 500).await?);
+                        (header, Content::Tracks(items), raw)
+                    }
+                    UserTab::Likes => {
+                        let v: Vec<Track> = if own {
                             self.liked_tracks().await?.to_vec()
                         } else {
                             let first = self.api.track_likes(u.id, 200).await?;
@@ -222,12 +301,13 @@ impl Net {
                         };
                         (header, tracks(&v), v)
                     }
-                    3 => {
+                    UserTab::Following => {
                         let first = self.api.followings(u.id, 200).await?;
                         let all = self.api.all(first, 2000).await?;
-                        (header, Content::Cards(all.iter().map(|f| user_card(f, lang)).collect()), vec![])
+                        let mine = self.following().await.unwrap_or_default();
+                        (header, Content::Cards(all.iter().map(|f| CardItem { on: mine.contains(&f.id), ..user_card(f, lang) }).collect()), vec![])
                     }
-                    _ => {
+                    UserTab::Tracks => {
                         let first = self.api.user_tracks(u.id, 200).await?;
                         let v = self.api.all(first, 2000).await?;
                         (header, tracks(&v), v)
@@ -235,12 +315,7 @@ impl Net {
                 }
             }
             Page::Search(q) => {
-                let chips = vec![
-                    tr(lang, "Tracks", "Треки").to_string(),
-                    tr(lang, "People", "Люди").to_string(),
-                    tr(lang, "Playlists", "Плейлисты").to_string(),
-                ];
-                let header = Header { title: q.clone(), sub: String::new(), art_url: String::new(), round: false, action: 0, action_on: false, own: false, chips, tab: None };
+                let header = Header { title: q.clone(), ..Header::default() };
                 match tab {
                     1 => {
                         let first = self.api.search_users(q, 50).await?;
@@ -259,11 +334,24 @@ impl Net {
                     }
                 }
             }
-            Page::Settings | Page::Queue => {
-                let (h, c) = plain(Content::Tracks(vec![]));
-                (h, c, vec![])
-            }
+            Page::Settings | Page::Queue => (h, Content::Tracks(vec![]), vec![]),
         })
+    }
+
+    /// Feed extras: followed artists with something new (SoundCloud's "stories"), who-to-follow.
+    async fn feed_extras(&self, generation: u64) {
+        let lang = self.lang();
+        if let Ok(list) = self.api.artist_shortcuts().await {
+            let stories = list
+                .iter()
+                .map(|(u, read)| Story { user: CardItem { on: !read, sub: String::new(), ..user_card(u, lang) } })
+                .collect();
+            (self.post)(UiMsg::Stories(generation, stories));
+        }
+        if let Ok(users) = self.api.who_to_follow(12).await {
+            let cards = users.iter().map(|u| user_card(u, lang)).collect();
+            (self.post)(UiMsg::Suggested(cards));
+        }
     }
 
     async fn suggest(&self, q: &str) -> Vec<Sugg> {
@@ -328,11 +416,19 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
         }
         let _ = dtx.send(Request::RegisterUi);
 
-        let net = Rc::new(Net { api, http, post, me: RefCell::new(None), likes: RefCell::new(None), lang: RefCell::new(lang) });
+        let net = Rc::new(Net { api, http, post, me: RefCell::new(None), likes: RefCell::new(None), following: RefCell::new(None), lang: RefCell::new(lang) });
         if signed {
             let n = net.clone();
             tokio::task::spawn_local(async move {
                 let _ = n.liked_tracks().await;
+                if let Ok(ids) = n.api.reposted_track_ids().await {
+                    (n.post)(UiMsg::Reposted(ids.into_iter().collect()));
+                }
+                let connected = match n.api.official().await {
+                    Some(o) => Some(o.whoami().await.unwrap_or_else(|_| "?".into())),
+                    None => None,
+                };
+                (n.post)(UiMsg::App(connected));
             });
         }
         while let Some(cmd) = rx.recv().await {
@@ -361,6 +457,9 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                         match n.load(&page, tab).await {
                             Ok((header, content, raw)) => {
                                 (n.post)(UiMsg::Loaded { generation, header, content });
+                                if page == Page::Feed {
+                                    n.feed_extras(generation).await;
+                                }
                                 // Unavailable here (DRM-only, preview, blocked): look for an open upload.
                                 for t in raw.iter().filter(|t| t.playability() != cirrus_core::models::Playability::Playable).take(30) {
                                     if let Ok(Some(alt)) = n.api.find_alternative(t).await {
@@ -400,17 +499,51 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                 }
                 NetCmd::Follow { id, on } => {
                     tokio::task::spawn_local(async move {
-                        if let Err(e) = n.api.follow(id, on).await {
+                        let r = n.api.follow(id, on).await;
+                        *n.following.borrow_mut() = None;
+                        if let Err(e) = r {
                             tracing::warn!("follow {id}: {e}");
                             (n.post)(UiMsg::FollowFailed { on });
                             (n.post)(UiMsg::Toast(fail(n.lang(), &e, "Could not change the subscription", "Не удалось изменить подписку")));
                         }
                     });
                 }
-                NetCmd::Repost(id) => {
+                NetCmd::ConnectApp { client_id, secret } => {
                     tokio::task::spawn_local(async move {
-                        let msg = match n.api.repost_track(id, true).await {
-                            Ok(()) => tr(n.lang(), "Reposted", "Репост сделан").to_string(),
+                        let lang = n.lang();
+                        let r = async {
+                            cirrus_core::official::login(&client_id, &secret).await?;
+                            let o = cirrus_core::official::Official::load().await.ok_or(cirrus_core::Error::NeedsApp)?;
+                            let name = o.whoami().await?;
+                            n.api.set_official(Some(o)).await;
+                            Ok::<_, cirrus_core::Error>(name)
+                        }
+                        .await;
+                        match r {
+                            Ok(name) => {
+                                (n.post)(UiMsg::App(Some(name)));
+                                (n.post)(UiMsg::Toast(tr(lang, "SoundCloud connected", "SoundCloud подключён").into()));
+                            }
+                            Err(e) => {
+                                tracing::warn!("connect app: {e}");
+                                (n.post)(UiMsg::App(None));
+                                (n.post)(UiMsg::Toast(format!("{}: {e}", tr(lang, "Could not connect", "Не удалось подключить"))));
+                            }
+                        }
+                    });
+                }
+                NetCmd::DisconnectApp => {
+                    tokio::task::spawn_local(async move {
+                        let _ = cirrus_core::official::logout().await;
+                        n.api.set_official(None).await;
+                        (n.post)(UiMsg::App(None));
+                    });
+                }
+                NetCmd::Repost { id, on } => {
+                    tokio::task::spawn_local(async move {
+                        let msg = match n.api.repost_track(id, on).await {
+                            Ok(()) if on => tr(n.lang(), "Reposted", "Репост сделан").to_string(),
+                            Ok(()) => tr(n.lang(), "Repost removed", "Репост убран").to_string(),
                             Err(e) => {
                                 tracing::warn!("repost {id}: {e}");
                                 fail(n.lang(), &e, "Could not repost", "Не удалось сделать репост")
@@ -423,9 +556,10 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     tokio::task::spawn_local(async move {
                         let r = async {
                             let me = n.me().await?;
-                            let first = n.api.user_playlists(me.id, 50).await?;
-                            let all = n.api.all(first, 500).await?;
-                            Ok::<_, cirrus_core::Error>(all.iter().map(|p| {
+                            let first = n.api.library(100).await?;
+                            let all = n.api.all(first, 1000).await?;
+                            // Only the user's own playlists can be edited.
+                            Ok::<_, cirrus_core::Error>(all.iter().filter_map(|i| i.playlist.as_ref()).filter(|p| p.user.as_ref().is_some_and(|u| u.id == me.id)).map(|p| {
                                 let mut c = playlist_card(p, me.id, n.lang());
                                 c.sub = tracks_count(n.lang(), p.track_count);
                                 c
@@ -486,6 +620,22 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             }
                         };
                         (n.post)(UiMsg::Toast(msg));
+                    });
+                }
+                NetCmd::PlayStory { user, name } => {
+                    tokio::task::spawn_local(async move {
+                        let r = async {
+                            let ids = n.api.story_track_ids(user).await?;
+                            n.api.tracks_by_ids(&ids).await
+                        }
+                        .await;
+                        match r {
+                            Ok(v) => {
+                                let tracks = v.iter().filter(|t| t.playability() == cirrus_core::models::Playability::Playable).map(track_ref).collect();
+                                (n.post)(UiMsg::PlayTracks { tracks, mode: 0, context: name });
+                            }
+                            Err(e) => (n.post)(UiMsg::Toast(e.to_string())),
+                        }
                     });
                 }
                 NetCmd::PlaylistTracks { id, mode } => {

@@ -14,6 +14,75 @@ pub enum Page {
     Search(String),
     Settings,
     Queue,
+    /// A radio of related tracks: urn like `soundcloud:track-stations:ID`, plus what it is seeded from.
+    Station { urn: String, title: String },
+}
+
+/// Profile sections. Own profile and other people's show different sets.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum UserTab {
+    All,
+    Popular,
+    Tracks,
+    Albums,
+    Playlists,
+    Reposts,
+    Likes,
+    Following,
+}
+
+impl UserTab {
+    pub fn list(own: bool) -> &'static [UserTab] {
+        use UserTab::*;
+        if own { &[Tracks, Reposts, Playlists, Likes, Following] } else { &[All, Popular, Tracks, Albums, Playlists, Reposts] }
+    }
+
+    pub fn label(self, lang: &str) -> &'static str {
+        use UserTab::*;
+        match self {
+            All => tr(lang, "All", "Всё"),
+            Popular => tr(lang, "Popular", "Популярное"),
+            Tracks => tr(lang, "Tracks", "Треки"),
+            Albums => tr(lang, "Albums", "Альбомы"),
+            Playlists => tr(lang, "Playlists", "Плейлисты"),
+            Reposts => tr(lang, "Reposts", "Репосты"),
+            Likes => tr(lang, "Likes", "Лайки"),
+            Following => tr(lang, "Following", "Подписки"),
+        }
+    }
+
+    /// Shown as a grid of cards rather than a track list.
+    pub fn cards(self) -> bool {
+        matches!(self, UserTab::Albums | UserTab::Playlists | UserTab::Following)
+    }
+}
+
+/// Library sections: playlists, albums, stations.
+pub fn library_tabs(lang: &str) -> Vec<String> {
+    vec![tr(lang, "Playlists", "Плейлисты").into(), tr(lang, "Albums", "Альбомы").into(), tr(lang, "Stations", "Станции").into()]
+}
+
+pub fn search_tabs(lang: &str) -> Vec<String> {
+    vec![tr(lang, "Tracks", "Треки").into(), tr(lang, "People", "Люди").into(), tr(lang, "Playlists", "Плейлисты").into()]
+}
+
+/// Chips of a page and whether a given tab is a card grid. `own` matters for profiles only.
+pub fn page_tabs(page: &Page, own: bool, lang: &str) -> Vec<String> {
+    match page {
+        Page::User(_) => UserTab::list(own).iter().map(|t| t.label(lang).to_string()).collect(),
+        Page::Library => library_tabs(lang),
+        Page::Search(_) => search_tabs(lang),
+        _ => vec![],
+    }
+}
+
+pub fn tab_is_cards(page: &Page, own: bool, tab: i32) -> bool {
+    match page {
+        Page::Library => true,
+        Page::User(_) => UserTab::list(own).get(tab as usize).is_some_and(|t| t.cards()),
+        Page::Search(_) => tab == 1 || tab == 2,
+        _ => false,
+    }
 }
 
 impl Page {
@@ -27,6 +96,7 @@ impl Page {
             Page::Search(_) => 5,
             Page::Settings => 6,
             Page::Queue => 7,
+            Page::Station { .. } => 8,
         }
     }
 }
@@ -42,6 +112,8 @@ pub struct Item {
     pub art_url: String,
     pub wave_url: String,
     pub user_id: u64,
+    /// Came into the feed as someone's repost.
+    pub repost: bool,
 }
 
 impl Item {
@@ -64,6 +136,7 @@ pub fn item(t: &Track) -> Item {
         art_url: art.map(|u| art_url(u, ArtSize::S120)).unwrap_or_default(),
         wave_url: t.waveform_url.clone().unwrap_or_default(),
         user_id: t.user.as_ref().map(|u| u.id).unwrap_or(0),
+        repost: false,
     }
 }
 
@@ -71,6 +144,8 @@ pub fn item(t: &Track) -> Item {
 pub enum CardKind {
     Playlist,
     User,
+    /// `url` holds the station urn.
+    Station,
 }
 
 #[derive(Clone, Debug)]
@@ -83,6 +158,8 @@ pub struct CardItem {
     pub url: String,
     /// Playlist owned by the signed-in user.
     pub own: bool,
+    /// Person the signed-in user follows.
+    pub on: bool,
 }
 
 impl CardItem {
@@ -90,6 +167,7 @@ impl CardItem {
         match self.kind {
             CardKind::Playlist => format!("p{}", self.id),
             CardKind::User => format!("u{}", self.id),
+            CardKind::Station => format!("s{}", self.url),
         }
     }
 }
@@ -108,6 +186,7 @@ pub fn playlist_card(p: &Playlist, me: u64, lang: &str) -> CardItem {
         art_url: art.map(|u| art_url(u, ArtSize::S300)).unwrap_or_default(),
         url: p.permalink_url.clone(),
         own: owner.is_some_and(|u| u.id == me),
+        on: false,
     }
 }
 
@@ -120,7 +199,33 @@ pub fn user_card(u: &User, lang: &str) -> CardItem {
         art_url: real_art(u.avatar_url.as_deref()).map(|a| art_url(a, ArtSize::S300)).unwrap_or_default(),
         url: u.permalink_url.clone(),
         own: false,
+        on: false,
     }
+}
+
+/// A liked station from Library (system playlist JSON).
+pub fn station_card(v: &serde_json::Value, lang: &str) -> Option<CardItem> {
+    let urn = v.get("urn")?.as_str()?;
+    // soundcloud:system-playlists:track-stations:123 → soundcloud:track-stations:123
+    let kind = urn.split(':').nth(2)?;
+    let id: u64 = urn.rsplit(':').next()?.parse().ok()?;
+    let title = v.get("title").and_then(|t| t.as_str()).unwrap_or("").to_string();
+    let art = v.get("calculated_artwork_url").or(v.get("artwork_url")).and_then(|a| a.as_str());
+    Some(CardItem {
+        kind: CardKind::Station,
+        id,
+        title,
+        sub: if kind == "artist-stations" { tr(lang, "Artist station", "Станция артиста") } else { tr(lang, "Track station", "Станция трека") }.into(),
+        art_url: real_art(art).map(|a| art_url(a, ArtSize::S300)).unwrap_or_default(),
+        url: format!("soundcloud:{kind}:{id}"),
+        own: false,
+        on: false,
+    })
+}
+
+pub fn stat(lang: &str, n: u64, en: (&str, &str), ru: (&str, &str, &str)) -> (String, String) {
+    let label = if lang == "ru" { ru_word(n, ru.0, ru.1, ru.2).to_string() } else if n == 1 { en.0.into() } else { en.1.into() };
+    (fmt_count(n), label)
 }
 
 pub fn tr<'a>(lang: &str, en: &'a str, ru: &'a str) -> &'a str {
@@ -217,5 +322,17 @@ mod tests {
         assert_eq!((a, b), tint(42));
         assert!(a.iter().all(|c| *c < 90) && b.iter().all(|c| *c < 130));
         assert!(real_art(Some("https://a1.sndcdn.com/images/default_avatar_large.png")).is_none());
+    }
+
+    #[test]
+    fn stations_and_tabs() {
+        let v = serde_json::json!({"urn": "soundcloud:system-playlists:track-stations:2392964982", "title": "not enough"});
+        let c = station_card(&v, "ru").unwrap();
+        assert_eq!(c.url, "soundcloud:track-stations:2392964982");
+        assert_eq!(c.id, 2392964982);
+        assert_eq!(page_tabs(&Page::User(1), true, "en"), ["Tracks", "Reposts", "Playlists", "Likes", "Following"]);
+        assert!(tab_is_cards(&Page::User(1), false, 3));
+        assert!(!tab_is_cards(&Page::User(1), false, 5));
+        assert_eq!(stat("ru", 21, ("follower", "followers"), ("подписчик", "подписчика", "подписчиков")).1, "подписчик");
     }
 }

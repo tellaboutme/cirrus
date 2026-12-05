@@ -148,3 +148,64 @@ export component Chip inherits Rectangle {
         horizontal-alignment: center;
     }
 }
+
+// Whether a text field has the keyboard (global hotkeys stay quiet then).
+export global Edit {
+    in-out property <bool> typing;
+}
+
+// Single-line text field; the text scrolls to keep the cursor visible. (Ctrl shortcuts on non-Latin
+// layouts are translated to Latin letters by the window hook in main.rs.)
+export component Field inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> password;
+    in property <length> font-size: 14px;
+    out property <bool> focused: input.has-focus;
+    callback edited(string);
+    callback accepted(string);
+    callback key(KeyEvent) -> EventResult;
+    public function grab() { input.focus(); }
+    public function select-all() { input.select-all(); }
+    clip: true;
+    changed focused => { Edit.typing = self.focused; }
+    if root.text == "": Text {
+        x: 0;
+        width: root.width;
+        height: root.height;
+        text: root.placeholder;
+        vertical-alignment: center;
+        font-size: root.font-size;
+        font-weight: 500;
+        color: Theme.faint;
+        overflow: elide;
+    }
+    FocusScope {
+        capture-key-pressed(e) => {
+            return root.key(e);
+        }
+        input := TextInput {
+            property <length> scroll;
+            x: min(0px, max(root.width - self.width, self.scroll));
+            width: max(root.width, self.preferred-width + 4px);
+            height: root.height;
+            text <=> root.text;
+            input-type: root.password ? InputType.password : InputType.text;
+            vertical-alignment: center;
+            font-size: root.font-size;
+            font-weight: 500;
+            color: Theme.text;
+            single-line: true;
+            selection-background-color: Theme.accent.with-alpha(0.35);
+            cursor-position-changed(pos) => {
+                if pos.x + self.scroll < 0 {
+                    self.scroll = -pos.x;
+                } else if pos.x + self.scroll > root.width - 4px {
+                    self.scroll = root.width - 4px - pos.x;
+                }
+            }
+            edited => { root.edited(self.text); }
+            accepted => { root.accepted(self.text); }
+        }
+    }
+}

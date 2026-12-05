@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # runs all configurations twice (interleaved); results -> research/proto-results.txt
-cd /home/kill/Projects/sc-client
+cd "$(dirname "$0")/.."
 T=prototypes/target/release; S=scripts/proto-measure.sh; OUTF=research/proto-results.txt; SC=research/proto-screens
 declare -A CFG=(
  [iced-wgpu]="env ICED_BACKEND=wgpu $T/proto-iced"
