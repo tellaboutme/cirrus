@@ -149,6 +149,10 @@ component TrackRow inherits Rectangle {
     callback needs-art();
     callback like();
     callback menu(length, length);
+    // the pointer came to rest on the row (the app resolves the stream ahead of a click)
+    callback hover();
+    property <bool> hot: ta.has-hover;
+    changed hot => { if self.hot { root.hover(); } }
     property <bool> show-wave: root.width > 820px;
     property <bool> show-likes: root.width > 540px;
     height: Theme.row-h;
@@ -1174,6 +1178,7 @@ export component AppWindow inherits Window {
     callback search-key(int);
     callback suggestion-chosen(int);
     callback row-clicked(int);
+    callback row-hover(int);
     callback row-needs-art(int);
     callback row-like(int);
     callback row-menu(int, length, length);
@@ -1377,6 +1382,7 @@ export component AppWindow inherits Window {
                                                 progress: Player.progress;
                                                 clicked => { root.row-clicked(i); root.refocus(); }
                                                 needs-art => { root.row-needs-art(i); }
+                                                hover => { root.row-hover(i); }
                                                 like => { root.row-like(i); }
                                                 menu(x, y) => { root.row-menu(i, x, y); }
                                             }

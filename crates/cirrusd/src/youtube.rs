@@ -94,7 +94,7 @@ pub async fn audio_url(sc_id: u64, artist: &str, title: &str, duration_ms: u64) 
             id
         }
     };
-    tracing::info!("track {sc_id}: playing YouTube {id}");
+    tracing::info!("track {sc_id}: YouTube source {id}");
     let url = ytdlp(&["-f", "bestaudio", "-g", &format!("https://www.youtube.com/watch?v={id}")]).await?;
     url.lines().next().map(str::to_string).filter(|u| u.starts_with("https://"))
 }

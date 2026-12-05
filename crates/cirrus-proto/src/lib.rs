@@ -55,6 +55,8 @@ pub enum Request {
     /// Show the window: raise the running UI or start one (tray, MPRIS Raise).
     ShowUi,
     SetSettings(Settings),
+    /// The pointer rests on this track: get its stream URL now, so a click starts it at once.
+    Warm(u64),
 }
 
 /// User settings shared by daemon and UI (stored by cirrus-core in ~/.config/cirrus/settings.toml).

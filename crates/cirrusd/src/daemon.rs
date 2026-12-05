@@ -28,7 +28,7 @@ pub enum Msg {
     Req(Request),
     Engine(EngineEvent),
     Resolved { generation: u64, id: u64, url: Result<String, String> },
-    Prefetched { id: u64, url: String },
+    Prefetched { id: u64, url: Option<String> },
     Station(Result<Vec<TrackRef>, String>),
     /// Current track cannot be played: skip it (sent to self to avoid async recursion).
     Skip(String),
@@ -79,6 +79,8 @@ pub struct Daemon {
     mpris: Option<Rc<Mpris>>,
     settings: Settings,
     discord: Option<mpsc::UnboundedSender<discord::Cmd>>,
+    /// Tracks being resolved ahead of time (hover).
+    warming: std::collections::HashSet<u64>,
     /// Track whose Discord facts were last fetched.
     meta_for: u64,
     tray: Option<Handle<Tray>>,
@@ -138,6 +140,7 @@ impl Daemon {
             settings,
             discord: None,
             meta_for: 0,
+            warming: Default::default(),
             tray: None,
             tray_shown: (None, false),
             t_req: Instant::now(),
@@ -252,7 +255,10 @@ impl Daemon {
                 }
             }
             Msg::Prefetched { id, url } => {
-                self.urls.insert(id, (url, Instant::now()));
+                self.warming.remove(&id);
+                if let Some(url) = url {
+                    self.urls.insert(id, (url, Instant::now()));
+                }
             }
             Msg::Station(r) => {
                 self.station_pending = false;
@@ -352,6 +358,7 @@ impl Daemon {
             }
             Request::SetSettings(s) => self.apply_settings(s).await,
             Request::RegisterUi => self.ui_clients += 1,
+            Request::Warm(id) => self.warm(id),
             Request::ShowUi => self.show_ui(),
             Request::Snapshot => {
                 self.refresh_position();
@@ -492,9 +499,23 @@ impl Daemon {
         }
         let (api, tx, id, yt) = (self.api.clone(), self.tx.clone(), next.id, self.settings.youtube_fallback);
         tokio::task::spawn_local(async move {
-            if let Ok(url) = resolve(&api, id, yt).await {
-                let _ = tx.send(Msg::Prefetched { id, url });
-            }
+            let url = resolve(&api, id, yt).await.ok();
+            let _ = tx.send(Msg::Prefetched { id, url });
+        });
+    }
+
+    /// Resolve a track ahead of a likely click (hover). One request per track at a time.
+    fn warm(&mut self, id: u64) {
+        if self.urls.len() > 300 {
+            self.urls.retain(|_, (_, at)| at.elapsed() < URL_TTL);
+        }
+        if self.urls.get(&id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) || self.warming.len() >= 3 || !self.warming.insert(id) {
+            return;
+        }
+        let (api, tx, yt) = (self.api.clone(), self.tx.clone(), self.settings.youtube_fallback);
+        tokio::task::spawn_local(async move {
+            let url = resolve(&api, id, yt).await.ok();
+            let _ = tx.send(Msg::Prefetched { id, url });
         });
     }
 

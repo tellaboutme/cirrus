@@ -111,6 +111,7 @@ thread_local! {
     static ENTER: slint::Timer = slint::Timer::default();
     static LIST_ENTER: slint::Timer = slint::Timer::default();
     static SWIPE: slint::Timer = slint::Timer::default();
+    static HOVER: slint::Timer = slint::Timer::default();
 }
 
 fn state() -> Option<Rc<RefCell<State>>> {
@@ -930,6 +931,22 @@ fn wire(ui: &AppWindow) {
         });
     }
     {
+        // Resting on a row for a moment resolves its stream in the daemon: the click then starts
+        // playback without the network round trips (YouTube-backed tracks: ~4 s saved).
+        ui.on_row_hover(move |i| {
+            let Some(st) = state() else { return };
+            let s = st.borrow();
+            let Some(Slot::Track(idx)) = s.slots.get(i as usize).copied() else { return };
+            let Some(id) = s.items[idx].play.as_ref().map(|t| t.id) else { return };
+            drop(s);
+            HOVER.with(|t| {
+                t.start(slint::TimerMode::SingleShot, Duration::from_millis(220), move || {
+                    if let Some(st) = state() {
+                        st.borrow().daemon(Request::Warm(id));
+                    }
+                })
+            });
+        });
         ui.on_row_like(move |i| {
             let Some(st) = state() else { return };
             let s = st.borrow();

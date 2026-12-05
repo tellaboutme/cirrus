@@ -261,6 +261,10 @@ async fn ctl(args: &[&str]) -> cirrus_core::Result<()> {
             ipc::call(&reqs, |e| matches!(e, Event::Queue(_))).await.map_err(io)?;
             println!("playing {n} liked tracks{}", if shuffle { " (shuffled)" } else { "" });
         }
+        ["warm", id] => {
+            let id = id.parse().map_err(|_| io(std::io::Error::other("bad id")))?;
+            ipc::call(&[Request::Warm(id)], |_| true).await.map_err(io)?;
+        }
         ["play", ids @ ..] if !ids.is_empty() => {
             let api = signed_in().await?;
             let mut tracks = vec![];
