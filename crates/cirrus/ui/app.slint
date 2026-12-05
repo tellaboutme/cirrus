@@ -879,6 +879,36 @@ component SettingsView inherits Rectangle {
     }
 }
 
+// Three soft lights behind a page that drift against the pointer (like the settings background).
+component Ambient inherits Rectangle {
+    in property <float> px;
+    in property <float> py;
+    in property <color> a;
+    in property <color> b;
+    in property <color> c;
+    Rectangle {
+        width: 780px;
+        height: 780px;
+        x: parent.width * 0.06 - 390px + root.px * 50px;
+        y: -360px + root.py * 40px;
+        background: @radial-gradient(circle, root.a.transparentize(0.82) 0%, root.a.transparentize(1) 68%);
+    }
+    Rectangle {
+        width: 680px;
+        height: 680px;
+        x: parent.width * 0.96 - 340px - root.px * 80px;
+        y: parent.height * 0.35 - 340px - root.py * 70px;
+        background: @radial-gradient(circle, root.b.transparentize(0.86) 0%, root.b.transparentize(1) 68%);
+    }
+    Rectangle {
+        width: 820px;
+        height: 820px;
+        x: parent.width * 0.45 - 410px + root.px * 110px;
+        y: parent.height * 1.05 - 410px + root.py * 90px;
+        background: @radial-gradient(circle, root.c.transparentize(0.88) 0%, root.c.transparentize(1) 68%);
+    }
+}
+
 component HeroActions inherits HorizontalLayout {
     in property <int> action;
     in property <bool> action-on;
@@ -910,6 +940,9 @@ component Hero inherits VerticalLayout {
     in property <color> c2: Theme.line;
     in property <int> action;
     in property <bool> action-on;
+    // pointer offset (-0.5…0.5) for the banner's parallax
+    in property <float> px;
+    in property <float> py;
     callback action-clicked();
     callback station();
     callback play(bool);
@@ -925,8 +958,10 @@ component Hero inherits VerticalLayout {
         background: @linear-gradient(120deg, root.c1 0%, root.c2 100%);
         Image {
             source: root.banner;
-            width: parent.width;
-            height: parent.height;
+            x: -24px - root.px * 40px;
+            y: -14px - root.py * 24px;
+            width: parent.width + 48px;
+            height: parent.height + 28px;
             image-fit: cover;
             opacity: root.has-banner ? 1 : 0;
             animate opacity { duration: 420ms; easing: ease-out; }
@@ -1209,150 +1244,174 @@ export component AppWindow inherits Window {
             stage := Rectangle {
                 vertical-stretch: 1;
                 clip: true;
-                page-box := Rectangle {
-                    x: root.swipe + (root.entered ? 0px : (root.enter-back ? -36px : 36px));
-                    y: 0;
-                    width: parent.width;
-                    height: parent.height;
-                    opacity: root.entered ? max(0.25, 1 - root.swipe / max(1px, parent.width * 0.7)) : 0;
-                    animate x, opacity { duration: root.entered && !root.swiping ? 260ms : 0ms; easing: cubic-bezier(0.22, 0.8, 0.25, 1); }
-                    if root.view == 2: SettingsView { narrow: root.narrow; }
-                    if root.view != 2: HorizontalLayout {
-                        padding-left: root.content-pad;
-                        padding-right: root.content-pad;
-                        spacing: 28px;
-                        VerticalLayout {
-                            horizontal-stretch: 1;
-                            padding-top: root.narrow ? 16px : 24px;
-                            spacing: 16px;
-                            if root.page == 3: Hero {
-                                narrow: root.narrow;
-                                name: root.page-title;
-                                sub: root.sub;
-                                desc: root.desc;
-                                stats: root.stats;
-                                avatar: root.header-art;
-                                has-avatar: root.has-header-art;
-                                banner: root.banner;
-                                has-banner: root.has-banner;
-                                c1: root.header-c1;
-                                c2: root.header-c2;
-                                action: root.action;
-                                action-on: root.action-on;
-                                action-clicked => { root.header-action(); }
-                                station => { root.hero-station(); }
-                                play(s) => { root.play-all(s); root.refocus(); }
-                            }
-                            if root.page != 3: HorizontalLayout {
-                                spacing: 18px;
-                                min-height: root.show-header-art && !root.narrow ? 96px : 44px;
-                                if root.show-header-art && !root.narrow: Cover {
-                                    width: 96px;
-                                    height: 96px;
-                                    art: root.header-art;
-                                    has-art: root.has-header-art;
-                                    round: root.header-round;
+                // Pointer parallax for the whole page: soft colour light behind the content
+                // (moves only when the pointer does; nothing animates at rest).
+                amb := TouchArea {
+                    property <float> mx: self.has-hover ? self.mouse-x / max(1px, self.width) - 0.5 : 0;
+                    property <float> my: self.has-hover ? self.mouse-y / max(1px, self.height) - 0.5 : 0;
+                    property <float> sx: self.mx;
+                    property <float> sy: self.my;
+                    animate sx, sy { duration: 900ms; easing: ease-out; }
+                    if root.view != 2: Ambient {
+                        px: amb.sx;
+                        py: amb.sy;
+                        a: root.page == 3 || root.page == 4 || root.page == 8 ? root.header-c1 : Theme.accent;
+                        b: Player.has-track ? Player.c1 : #7d8cff;
+                        c: root.page == 3 || root.page == 4 ? root.header-c2 : #d98fb4;
+                    }
+                    page-box := Rectangle {
+                        x: root.swipe + (root.entered ? 0px : (root.enter-back ? -36px : 36px));
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        opacity: root.entered ? max(0.25, 1 - root.swipe / max(1px, parent.width * 0.7)) : 0;
+                        animate x, opacity { duration: root.entered && !root.swiping ? 260ms : 0ms; easing: cubic-bezier(0.22, 0.8, 0.25, 1); }
+                        if root.view == 2: SettingsView { narrow: root.narrow; }
+                        if root.view != 2: HorizontalLayout {
+                            padding-left: root.content-pad;
+                            padding-right: root.content-pad;
+                            spacing: 28px;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                padding-top: root.narrow ? 16px : 24px;
+                                spacing: 16px;
+                                if root.page == 3: Hero {
+                                    narrow: root.narrow;
+                                    name: root.page-title;
+                                    sub: root.sub;
+                                    desc: root.desc;
+                                    stats: root.stats;
+                                    avatar: root.header-art;
+                                    has-avatar: root.has-header-art;
+                                    banner: root.banner;
+                                    has-banner: root.has-banner;
                                     c1: root.header-c1;
                                     c2: root.header-c2;
+                                    px: amb.sx;
+                                    py: amb.sy;
+                                    action: root.action;
+                                    action-on: root.action-on;
+                                    action-clicked => { root.header-action(); }
+                                    station => { root.hero-station(); }
+                                    play(s) => { root.play-all(s); root.refocus(); }
                                 }
-                                VerticalLayout {
-                                    alignment: center;
-                                    horizontal-stretch: 1;
-                                    spacing: 4px;
-                                    Text {
-                                        text: root.heading;
-                                        overflow: elide;
-                                        font-weight: 800;
-                                        font-size: root.narrow ? 26px : 34px;
-                                        letter-spacing: -0.8px;
-                                        color: Theme.text;
+                                if root.page != 3: HorizontalLayout {
+                                    spacing: 18px;
+                                    min-height: root.show-header-art && !root.narrow ? 96px : 44px;
+                                    if root.show-header-art && !root.narrow: Cover {
+                                        width: 96px;
+                                        height: 96px;
+                                        art: root.header-art;
+                                        has-art: root.has-header-art;
+                                        round: root.header-round;
+                                        c1: root.header-c1;
+                                        c2: root.header-c2;
                                     }
-                                    if root.page == 4 || root.page == 8: Text { text: root.sub; overflow: elide; font-size: 14px; font-weight: 500; color: Theme.muted; }
-                                }
-                                if root.page == 0: VerticalLayout {
-                                    alignment: center;
-                                    Chip {
-                                        text: @tr("Reposts");
-                                        active: root.feed-reposts;
-                                        clicked => { root.toggle-reposts(); root.refocus(); }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        spacing: 4px;
+                                        Text {
+                                            text: root.heading;
+                                            overflow: elide;
+                                            font-weight: 800;
+                                            font-size: root.narrow ? 26px : 34px;
+                                            letter-spacing: -0.8px;
+                                            color: Theme.text;
+                                        }
+                                        if root.page == 4 || root.page == 8: Text { text: root.sub; overflow: elide; font-size: 14px; font-weight: 500; color: Theme.muted; }
+                                    }
+                                    if root.page == 0: VerticalLayout {
+                                        alignment: center;
+                                        Chip {
+                                            text: @tr("Reposts");
+                                            active: root.feed-reposts;
+                                            clicked => { root.toggle-reposts(); root.refocus(); }
+                                        }
+                                    }
+                                    if root.action == 1: VerticalLayout {
+                                        alignment: center;
+                                        PillButton {
+                                            compact: root.narrow;
+                                            icon: root.action-on ? @image-url("icons/heart-fill.svg") : @image-url("icons/heart.svg");
+                                            text: root.action-on ? @tr("Liked") : @tr("Like");
+                                            clicked => { root.header-action(); }
+                                        }
+                                    }
+                                    if root.view == 0 && (root.page == 1 || root.page == 4 || root.page == 8): VerticalLayout {
+                                        alignment: center;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            PillButton { compact: root.narrow; text: @tr("Play"); icon: @image-url("icons/play.svg"); primary: true; clicked => { root.play-all(false); root.refocus(); } }
+                                            PillButton { compact: root.narrow; text: @tr("Shuffle"); icon: @image-url("icons/shuffle.svg"); clicked => { root.play-all(true); root.refocus(); } }
+                                        }
                                     }
                                 }
-                                if root.action == 1: VerticalLayout {
-                                    alignment: center;
-                                    PillButton {
-                                        compact: root.narrow;
-                                        icon: root.action-on ? @image-url("icons/heart-fill.svg") : @image-url("icons/heart.svg");
-                                        text: root.action-on ? @tr("Liked") : @tr("Like");
-                                        clicked => { root.header-action(); }
-                                    }
-                                }
-                                if root.view == 0 && (root.page == 1 || root.page == 4 || root.page == 8): VerticalLayout {
-                                    alignment: center;
-                                    HorizontalLayout {
+                                if root.chips.length > 0: Flickable {
+                                    height: 32px;
+                                    content-width: max(self.width, chip-row.preferred-width);
+                                    chip-row := HorizontalLayout {
                                         spacing: 8px;
-                                        PillButton { compact: root.narrow; text: @tr("Play"); icon: @image-url("icons/play.svg"); primary: true; clicked => { root.play-all(false); root.refocus(); } }
-                                        PillButton { compact: root.narrow; text: @tr("Shuffle"); icon: @image-url("icons/shuffle.svg"); clicked => { root.play-all(true); root.refocus(); } }
+                                        alignment: start;
+                                        for c[i] in root.chips: Chip { text: c; active: i == root.chip; clicked => { root.chip-clicked(i); root.refocus(); } }
                                     }
                                 }
-                            }
-                            if root.chips.length > 0: Flickable {
-                                height: 32px;
-                                content-width: max(self.width, chip-row.preferred-width);
-                                chip-row := HorizontalLayout {
-                                    spacing: 8px;
-                                    alignment: start;
-                                    for c[i] in root.chips: Chip { text: c; active: i == root.chip; clicked => { root.chip-clicked(i); root.refocus(); } }
-                                }
-                            }
-                            list-box := Rectangle {
-                                vertical-stretch: 1;
-                                opacity: root.list-entered ? 1 : 0;
-                                animate opacity { duration: root.list-entered ? 220ms : 0ms; easing: ease-out; }
-                                if root.view == 0: ListView {
-                                    x: -8px;
-                                    width: parent.width + 8px;
-                                    for row[i] in root.rows: Rectangle {
-                                        height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
-                                        if row.kind == 1: DividerRow {
-                                            item: row;
-                                            clicked => { root.row-clicked(i); root.refocus(); }
-                                        }
-                                        if row.kind != 1: TrackRow {
-                                            item: row;
-                                            progress: Player.progress;
-                                            clicked => { root.row-clicked(i); root.refocus(); }
-                                            needs-art => { root.row-needs-art(i); }
-                                            like => { root.row-like(i); }
-                                            menu(x, y) => { root.row-menu(i, x, y); }
+                                list-box := Rectangle {
+                                    vertical-stretch: 1;
+                                    opacity: root.list-entered ? 1 : 0;
+                                    animate opacity { duration: root.list-entered ? 260ms : 140ms; easing: ease-out; }
+                                    if root.view == 0: ListView {
+                                        x: -8px;
+                                        y: root.list-entered ? 0px : 12px;
+                                        width: parent.width + 8px;
+                                        height: parent.height;
+                                        animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                                        for row[i] in root.rows: Rectangle {
+                                            height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
+                                            if row.kind == 1: DividerRow {
+                                                item: row;
+                                                clicked => { root.row-clicked(i); root.refocus(); }
+                                            }
+                                            if row.kind != 1: TrackRow {
+                                                item: row;
+                                                progress: Player.progress;
+                                                clicked => { root.row-clicked(i); root.refocus(); }
+                                                needs-art => { root.row-needs-art(i); }
+                                                like => { root.row-like(i); }
+                                                menu(x, y) => { root.row-menu(i, x, y); }
+                                            }
                                         }
                                     }
-                                }
-                                if root.view == 1: Flickable {
-                                    property <length> gap: 22px;
-                                    property <int> cols: max(2, floor((self.width + gap) / (190px + gap)));
-                                    property <length> cw: (self.width - gap * (cols - 1)) / cols;
-                                    content-height: ceil(root.cards.length / cols) * (cw + 76px) + 20px;
-                                    for c[i] in root.cards: CardView {
-                                        x: mod(i, cols) * (cw + gap);
-                                        y: floor(i / cols) * (cw + 76px);
-                                        width: cw;
-                                        height: cw + 56px;
-                                        card: c;
-                                        clicked => { root.card-clicked(i); root.refocus(); }
-                                        needs-art => { root.card-needs-art(i); }
-                                        menu(x, y) => { root.card-menu(i, x, y); }
+                                    if root.view == 1: Flickable {
+                                        y: root.list-entered ? 0px : 12px;
+                                        height: parent.height;
+                                        animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                                        property <length> gap: 22px;
+                                        property <int> cols: max(2, floor((self.width + gap) / (190px + gap)));
+                                        property <length> cw: (self.width - gap * (cols - 1)) / cols;
+                                        content-height: ceil(root.cards.length / cols) * (cw + 76px) + 20px;
+                                        for c[i] in root.cards: CardView {
+                                            x: mod(i, cols) * (cw + gap);
+                                            y: floor(i / cols) * (cw + 76px);
+                                            width: cw;
+                                            height: cw + 56px;
+                                            card: c;
+                                            clicked => { root.card-clicked(i); root.refocus(); }
+                                            needs-art => { root.card-needs-art(i); }
+                                            menu(x, y) => { root.card-menu(i, x, y); }
+                                        }
                                     }
                                 }
                             }
-                        }
-                        if root.with-side: VerticalLayout {
-                            width: 290px;
-                            padding-top: 30px;
-                            SideList {
-                                items: root.side;
-                                clicked(i) => { root.side-clicked(i); root.refocus(); }
-                                follow(i) => { root.side-follow(i); }
-                                needs-art(i) => { root.side-needs-art(i); }
+                            if root.with-side: VerticalLayout {
+                                width: 290px;
+                                padding-top: 30px;
+                                SideList {
+                                    items: root.side;
+                                    clicked(i) => { root.side-clicked(i); root.refocus(); }
+                                    follow(i) => { root.side-follow(i); }
+                                    needs-art(i) => { root.side-needs-art(i); }
+                                }
                             }
                         }
                     }

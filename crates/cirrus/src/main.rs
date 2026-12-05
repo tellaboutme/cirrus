@@ -55,6 +55,8 @@ const A_PL_LIKE: i32 = 14;
 const A_FOLLOW: i32 = 21;
 
 struct State {
+    /// Tab switch on the same page: the old list fades out until then, new content waits for it.
+    swap_at: Option<std::time::Instant>,
     lang: &'static str,
     ui: slint::Weak<AppWindow>,
     net: mpsc::UnboundedSender<NetCmd>,
@@ -362,6 +364,7 @@ fn main() {
 
     let (net_tx, net_rx) = mpsc::unbounded_channel::<NetCmd>();
     let st = Rc::new(RefCell::new(State {
+        swap_at: None,
         lang,
         ui: ui.as_weak(),
         net: net_tx,
@@ -493,11 +496,18 @@ fn show_dir(ui: &AppWindow, page: Page, tab: i32, push: bool, from_left: bool) {
     s.page = page.clone();
     s.tab = tab;
     s.generation += 1;
-    s.items.clear();
-    s.cards.clear();
-    s.expanded.clear();
-    s.refresh_rows();
-    s.card_model.set_vec(Vec::new());
+    // Another tab of the same page: keep the old list while it fades out, swap when data comes.
+    let tab_swap = same_page && !matches!(page, Page::Settings | Page::Queue);
+    if tab_swap {
+        s.swap_at = Some(std::time::Instant::now() + Duration::from_millis(150));
+    } else {
+        s.swap_at = None;
+        s.items.clear();
+        s.cards.clear();
+        s.expanded.clear();
+        s.refresh_rows();
+        s.card_model.set_vec(Vec::new());
+    }
     ui.set_page(page.index());
     ui.set_can_back(!s.history.is_empty());
     ui.set_error(SharedString::new());
@@ -585,7 +595,9 @@ fn show_dir(ui: &AppWindow, page: Page, tab: i32, push: bool, from_left: bool) {
             list_enter(ui);
         }
         _ => {
-            ui.set_view(if tab_is_cards(&page, own, tab) { 1 } else { 0 });
+            if !tab_swap {
+                ui.set_view(if tab_is_cards(&page, own, tab) { 1 } else { 0 });
+            }
             ui.set_loading(true);
         }
     }
@@ -1523,6 +1535,17 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             if generation != s.generation {
                 return;
             }
+            // Let the old tab finish fading out first.
+            if let Some(wait) = s.swap_at.and_then(|t| t.checked_duration_since(std::time::Instant::now())) {
+                let w = ui.as_weak();
+                slint::Timer::single_shot(wait, move || {
+                    if let Some(ui) = w.upgrade() {
+                        on_msg(&ui, UiMsg::Loaded { generation, header, content });
+                    }
+                });
+                return;
+            }
+            s.swap_at = None;
             ui.set_loading(false);
             if !header.title.is_empty() {
                 ui.set_page_title(header.title.into());
@@ -1565,11 +1588,18 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
                     s.items = items;
                     s.expanded.clear();
                     s.refresh_rows();
+                    s.cards.clear();
+                    s.card_model.set_vec(Vec::new());
+                    ui.set_view(0);
                 }
                 Content::Cards(cards) => {
                     let v: Vec<Card> = cards.iter().map(|c| s.card(c)).collect();
                     s.cards = cards;
                     s.card_model.set_vec(v);
+                    s.items.clear();
+                    s.expanded.clear();
+                    s.refresh_rows();
+                    ui.set_view(1);
                 }
             }
             list_enter(ui);
