@@ -1217,6 +1217,7 @@ export component AppWindow inherits Window {
     callback suggestion-chosen(int);
     callback row-clicked(int);
     callback row-hover(int);
+    in property <bool> window-focused: true;
     // how far the current list is scrolled (folds the artist header away)
     in-out property <length> list-scroll;
     in-out property <bool> list-long;

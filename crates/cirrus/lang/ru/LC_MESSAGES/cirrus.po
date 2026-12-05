@@ -177,3 +177,15 @@ msgstr "Часть треков SoundCloud отдаёт только брауз�
 
 msgid "Needs yt-dlp"
 msgstr "Нужен yt-dlp"
+
+msgid "Station"
+msgstr "Станция"
+
+msgid "Like and repost from cirrus"
+msgstr "Лайки и репосты из cirrus"
+
+msgid "Needs your own SoundCloud app (SoundCloud gives keys to Artist Pro accounts)"
+msgstr "Нужно своё приложение SoundCloud (ключи выдают только аккаунтам Artist Pro)"
+
+msgid "Set up"
+msgstr "Настроить"

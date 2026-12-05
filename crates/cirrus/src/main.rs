@@ -21,6 +21,8 @@ use tokio::sync::mpsc;
 slint::include_modules!();
 
 const IMAGE_CACHE: usize = 500;
+/// Decoded pixels kept at most (banners are ~2.5 MB, cards ~0.2 MB).
+const IMAGE_BYTES: usize = 48 << 20;
 const COVER_PX: u32 = 64;
 const CARD_PX: u32 = 240;
 
@@ -81,6 +83,7 @@ struct State {
     query: String,
     images: HashMap<String, slint::Image>,
     image_order: Vec<String>,
+    image_bytes: usize,
     pending: HashSet<String>,
     current_id: Option<u64>,
     now: Option<TrackRef>,
@@ -287,15 +290,21 @@ impl State {
     }
 
     fn put_image(&mut self, key: String, img: slint::Image) {
-        if self.images.insert(key.clone(), img).is_none() {
-            self.image_order.push(key);
+        let bytes = |i: &slint::Image| (i.size().width * i.size().height * 4) as usize;
+        self.image_bytes += bytes(&img);
+        match self.images.insert(key.clone(), img) {
+            Some(old) => self.image_bytes -= bytes(&old),
+            None => self.image_order.push(key),
         }
-        if self.image_order.len() > IMAGE_CACHE {
-            let drop: Vec<String> = self.image_order.drain(..self.image_order.len() - IMAGE_CACHE).collect();
-            for k in drop {
-                self.images.remove(&k);
+        // oldest first, until both the count and the byte budget fit (on-screen ones are re-requested)
+        let mut n = 0;
+        while n < self.image_order.len() && (self.image_order.len() - n > IMAGE_CACHE || self.image_bytes > IMAGE_BYTES) {
+            if let Some(old) = self.images.remove(&self.image_order[n]) {
+                self.image_bytes -= bytes(&old);
             }
+            n += 1;
         }
+        self.image_order.drain(..n);
     }
 
     fn want(&mut self, key: String, url: &str, size: u32) {
@@ -390,6 +399,7 @@ fn main() {
         query: String::new(),
         images: HashMap::new(),
         image_order: Vec::new(),
+        image_bytes: 0,
         pending: HashSet::new(),
         current_id: None,
         now: None,
@@ -690,6 +700,8 @@ fn hook_winit(ui: &AppWindow) {
         let Some(ui) = w.upgrade() else { return EventResult::Propagate };
         match ev {
             WindowEvent::ModifiersChanged(m) => mods.set(m.state()),
+            // Glide animations only for someone looking: unfocused (e.g. in a game) = 1 redraw/s.
+            WindowEvent::Focused(f) => ui.set_window_focused(*f),
             WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Back, .. } => {
                 back(&ui);
                 return EventResult::PreventDefault;
@@ -1878,6 +1890,6 @@ fn update_position(ui: &AppWindow, s: &State) {
     thread_local!(static LAST: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) });
     let id = s.now.as_ref().map(|t| t.id).unwrap_or(0);
     let (lid, lpos) = LAST.with(|l| l.replace((id, pos)));
-    p.set_smooth(s.status.playing && id == lid && pos > lpos && pos - lpos < 2500);
+    p.set_smooth(ui.get_window_focused() && s.status.playing && id == lid && pos > lpos && pos - lpos < 2500);
     p.set_progress(if dur > 0 { pos as f32 / dur as f32 } else { 0.0 });
 }
