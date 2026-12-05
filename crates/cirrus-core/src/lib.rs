@@ -5,6 +5,7 @@ pub mod bsc_import;
 pub mod client_id;
 pub mod keystore;
 pub mod models;
+pub mod official;
 pub mod secret;
 pub mod settings;
 
@@ -29,6 +30,8 @@ pub enum Error {
     Keyring(String),
     #[error("import: {0}")]
     Import(String),
+    #[error("likes and reposts need the SoundCloud app connection (Settings)")]
+    NeedsApp,
     #[error("shutting down")]
     Closed,
 }

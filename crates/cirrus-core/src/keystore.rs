@@ -15,13 +15,18 @@ async fn service() -> Result<SecretService<'static>> {
         .map_err(kr)
 }
 
-fn attrs() -> HashMap<&'static str, &'static str> {
-    HashMap::from([(ATTR_APP, APP), (ATTR_KIND, KIND_TOKEN)])
+fn attrs(kind: &str) -> HashMap<&str, &str> {
+    HashMap::from([(ATTR_APP, APP), (ATTR_KIND, kind)])
 }
 
 pub async fn load_token() -> Result<Option<Secret>> {
+    load(KIND_TOKEN).await
+}
+
+/// One cirrus secret by kind (e.g. "soundcloud-oauth", "soundcloud-app").
+pub async fn load(kind: &str) -> Result<Option<Secret>> {
     let ss = service().await?;
-    let found = ss.search_items(attrs()).await.map_err(kr)?;
+    let found = ss.search_items(attrs(kind)).await.map_err(kr)?;
     let Some(item) = found.unlocked.first().or(found.locked.first()) else {
         return Ok(None);
     };
@@ -37,15 +42,20 @@ fn kr(e: secret_service::Error) -> Error {
 }
 
 pub async fn store_token(token: &Secret) -> Result<()> {
+    store(KIND_TOKEN, "cirrus: SoundCloud token", token).await
+}
+
+/// Stores (replaces) one cirrus secret.
+pub async fn store(kind: &str, label: &str, secret: &Secret) -> Result<()> {
     let ss = service().await?;
     let col = ss.get_default_collection().await.map_err(kr)?;
     if col.is_locked().await.unwrap_or(false) {
         col.unlock().await.map_err(kr)?;
     }
     col.create_item(
-        "cirrus: SoundCloud token",
-        attrs(),
-        token.expose().as_bytes(),
+        label,
+        attrs(kind),
+        secret.expose().as_bytes(),
         true,
         "text/plain",
     )
@@ -55,8 +65,12 @@ pub async fn store_token(token: &Secret) -> Result<()> {
 }
 
 pub async fn delete_token() -> Result<()> {
+    delete(KIND_TOKEN).await
+}
+
+pub async fn delete(kind: &str) -> Result<()> {
     let ss = service().await?;
-    let found = ss.search_items(attrs()).await.map_err(kr)?;
+    let found = ss.search_items(attrs(kind)).await.map_err(kr)?;
     for item in found.unlocked.iter().chain(found.locked.iter()) {
         item.delete().await.map_err(kr)?;
     }

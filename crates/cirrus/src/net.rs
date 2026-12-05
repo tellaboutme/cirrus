@@ -285,16 +285,12 @@ impl Net {
     }
 }
 
-/// Writes (likes, reposts, playlists) pass SoundCloud's anti-bot layer only with the user's browser
-/// session cookie; take it from BetterSoundCloud if it is there. Never logged.
-async fn load_web_session(api: &Api) {
-    let Some(db) = bsc_import::default_cookie_db() else { return };
-    match bsc_import::import_bsc_cookie(&db, "datadome").await {
-        Ok(dd) => {
-            let ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36".to_string();
-            api.set_web_session(Some(cirrus_core::api::WebSession { datadome: dd, user_agent: ua })).await;
-        }
-        Err(e) => tracing::warn!("no browser session for writes: {e}"),
+/// Toast text for a failed write: says what to do when the app connection is missing.
+fn fail(lang: &str, e: &cirrus_core::Error, en: &str, ru: &str) -> String {
+    match e {
+        cirrus_core::Error::NeedsApp => tr(lang, "Connect SoundCloud in Settings to like and repost", "Чтобы ставить лайки и репосты, подключите SoundCloud в настройках").into(),
+        cirrus_core::Error::TokenRejected => tr(lang, "SoundCloud connection expired: reconnect in Settings", "Подключение SoundCloud истекло: переподключите в настройках").into(),
+        _ => tr(lang, en, ru).into(),
     }
 }
 
@@ -318,7 +314,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
         if !signed {
             post(UiMsg::SignedOut);
         }
-        load_web_session(&api).await;
+        api.set_official(cirrus_core::official::Official::load().await).await;
         let http = media::reqwest_like::Client(api.clone());
         let limit = cirrus_core::settings::load().cache_limit_mb as u64;
         tokio::task::spawn_blocking(move || media::prune(limit));
@@ -384,30 +380,21 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                 }
                 NetCmd::LikeTrack { id, on } => {
                     tokio::task::spawn_local(async move {
-                        let r = async {
-                            let me = n.me().await?;
-                            n.api.like_track(me.id, id, on).await
-                        }
-                        .await;
+                        let r = n.api.like_track(id, on).await;
                         *n.likes.borrow_mut() = None;
                         if let Err(e) = r {
                             tracing::warn!("like {id}: {e}");
                             (n.post)(UiMsg::LikeFailed { id, on });
-                            (n.post)(UiMsg::Toast(tr(n.lang(), "Could not change the like", "Не удалось изменить лайк").into()));
+                            (n.post)(UiMsg::Toast(fail(n.lang(), &e, "Could not change the like", "Не удалось изменить лайк")));
                         }
                     });
                 }
                 NetCmd::LikePlaylist { id, on } => {
                     tokio::task::spawn_local(async move {
-                        let r = async {
-                            let me = n.me().await?;
-                            n.api.like_playlist(me.id, id, on).await
-                        }
-                        .await;
-                        if let Err(e) = r {
+                        if let Err(e) = n.api.like_playlist(id, on).await {
                             tracing::warn!("like playlist {id}: {e}");
                             (n.post)(UiMsg::PlaylistLikeFailed { on });
-                            (n.post)(UiMsg::Toast(tr(n.lang(), "Could not change the like", "Не удалось изменить лайк").into()));
+                            (n.post)(UiMsg::Toast(fail(n.lang(), &e, "Could not change the like", "Не удалось изменить лайк")));
                         }
                     });
                 }
@@ -416,20 +403,20 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                         if let Err(e) = n.api.follow(id, on).await {
                             tracing::warn!("follow {id}: {e}");
                             (n.post)(UiMsg::FollowFailed { on });
-                            (n.post)(UiMsg::Toast(tr(n.lang(), "Could not change the subscription", "Не удалось изменить подписку").into()));
+                            (n.post)(UiMsg::Toast(fail(n.lang(), &e, "Could not change the subscription", "Не удалось изменить подписку")));
                         }
                     });
                 }
                 NetCmd::Repost(id) => {
                     tokio::task::spawn_local(async move {
                         let msg = match n.api.repost_track(id, true).await {
-                            Ok(()) => tr(n.lang(), "Reposted", "Репост сделан"),
+                            Ok(()) => tr(n.lang(), "Reposted", "Репост сделан").to_string(),
                             Err(e) => {
                                 tracing::warn!("repost {id}: {e}");
-                                tr(n.lang(), "Could not repost", "Не удалось сделать репост")
+                                fail(n.lang(), &e, "Could not repost", "Не удалось сделать репост")
                             }
                         };
-                        (n.post)(UiMsg::Toast(msg.into()));
+                        (n.post)(UiMsg::Toast(msg));
                     });
                 }
                 NetCmd::MyPlaylists => {
@@ -467,7 +454,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                         .await;
                         (n.post)(UiMsg::Toast(r.unwrap_or_else(|e| {
                             tracing::warn!("add to playlist: {e}");
-                            tr(lang, "Could not add to the playlist", "Не удалось добавить в плейлист").into()
+                            fail(lang, &e, "Could not add to the playlist", "Не удалось добавить в плейлист")
                         })));
                     });
                 }
@@ -483,7 +470,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             Ok(()) => (n.post)(UiMsg::RemovedFromPlaylist { playlist, track }),
                             Err(e) => {
                                 tracing::warn!("remove from playlist: {e}");
-                                (n.post)(UiMsg::Toast(tr(n.lang(), "Could not remove the track", "Не удалось убрать трек").into()));
+                                (n.post)(UiMsg::Toast(fail(n.lang(), &e, "Could not remove the track", "Не удалось убрать трек")));
                             }
                         }
                     });
@@ -492,10 +479,10 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     tokio::task::spawn_local(async move {
                         let lang = n.lang();
                         let msg = match n.api.create_playlist(&title, &[track]).await {
-                            Ok(p) => format!("{} «{}»", tr(lang, "Created", "Создан плейлист"), p.title),
+                            Ok(_) => format!("{} «{title}»", tr(lang, "Created", "Создан плейлист")),
                             Err(e) => {
                                 tracing::warn!("create playlist: {e}");
-                                tr(lang, "Could not create the playlist", "Не удалось создать плейлист").into()
+                                fail(lang, &e, "Could not create the playlist", "Не удалось создать плейлист")
                             }
                         };
                         (n.post)(UiMsg::Toast(msg));
@@ -518,7 +505,6 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             let db = bsc_import::default_cookie_db().ok_or_else(|| cirrus_core::Error::Import("BetterSoundCloud cookies not found".into()))?;
                             let t = bsc_import::import_bsc_token(&db).await?;
                             n.api.set_token(Some(t.clone())).await;
-                            load_web_session(&n.api).await;
                             *n.me.borrow_mut() = None;
                             *n.likes.borrow_mut() = None;
                             n.me().await?;

@@ -18,8 +18,7 @@ pub struct Api {
     client_id: Arc<RwLock<Option<String>>>,
     token: Arc<RwLock<Option<Secret>>>,
     limit: Arc<Semaphore>,
-    /// Browser session for writes (anti-bot cookie + the browser's User-Agent), when available.
-    web: Arc<RwLock<Option<WebSession>>>,
+    official: Arc<RwLock<Option<Arc<crate::official::Official>>>>,
 }
 
 /// Adds or replaces `client_id` in a URL (`next_href` comes back without it).
@@ -74,17 +73,13 @@ impl Api {
             http,
             client_id: Arc::new(RwLock::new(client_id::load_cached())),
             token: Arc::new(RwLock::new(None)),
-            web: Arc::new(RwLock::new(None)),
+            official: Arc::new(RwLock::new(None)),
             limit: Arc::new(Semaphore::new(4)),
         }
     }
 
     pub fn http(&self) -> &reqwest::Client {
         &self.http
-    }
-
-    pub async fn set_web_session(&self, w: Option<WebSession>) {
-        *self.web.write().await = w;
     }
 
     pub async fn set_token(&self, token: Option<Secret>) {
@@ -154,47 +149,6 @@ impl Api {
 
     /// A write request (PUT/POST/DELETE). Never retried automatically except for a rotated client_id:
     /// writes happen only on the user's click and must not be duplicated.
-    pub async fn write(&self, method: reqwest::Method, path: &str, body: Option<serde_json::Value>) -> Result<serde_json::Value> {
-        self.write_url(method, &format!("{API}{path}"), body).await
-    }
-
-    pub async fn write_url(&self, method: reqwest::Method, url: &str, body: Option<serde_json::Value>) -> Result<serde_json::Value> {
-        let path = url;
-        let _permit = self.limit.acquire().await.map_err(|_| Error::Closed)?;
-        for refresh in [false, true] {
-            let id = self.client_id(refresh).await?;
-            let mut rq = self.http.request(method.clone(), with_client_id(url, &id));
-            if let Some(w) = self.web.read().await.as_ref() {
-                rq = rq.header(header::USER_AGENT, w.user_agent.as_str()).header(header::COOKIE, format!("datadome={}", w.datadome.expose()));
-            }
-            if let Some(t) = self.token.read().await.as_ref() {
-                rq = rq.header(header::AUTHORIZATION, format!("OAuth {}", t.expose()));
-            }
-            rq = match &body {
-                Some(b) => rq.json(b),
-                // An explicit empty body: without Content-Length some front ends answer 411.
-                None => rq.header(header::CONTENT_LENGTH, "0").body(Vec::<u8>::new()),
-            };
-            let resp = rq.send().await?;
-            let status = resp.status();
-            if status.is_success() {
-                let bytes = resp.bytes().await?;
-                return Ok(serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null));
-            }
-            let text = resp.text().await.unwrap_or_default();
-            tracing::warn!("{method} {path}: HTTP {status}: {}", text.chars().take(300).collect::<String>());
-            if status == StatusCode::FORBIDDEN && !refresh {
-                continue;
-            }
-            return Err(match status {
-                StatusCode::UNAUTHORIZED => Error::TokenRejected,
-                StatusCode::NOT_FOUND => Error::NotFound,
-                s => Error::Http(s.as_u16()),
-            });
-        }
-        Err(Error::Http(403))
-    }
-
     /// Any GET as raw JSON (developer aid).
     pub async fn get_json(&self, path_or_url: &str) -> Result<serde_json::Value> {
         self.get(path_or_url).await
@@ -319,37 +273,43 @@ impl Api {
 
     // ---- writes (only on the user's click) ----
 
-    pub async fn like_track(&self, me: Id, track: Id, on: bool) -> Result<()> {
-        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
-        self.write(m, &format!("/users/{me}/track_likes/{track}"), None).await.map(|_| ())
+    /// Connects (or disconnects) the official-API writer (see `official`).
+    pub async fn set_official(&self, o: Option<crate::official::Official>) {
+        *self.official.write().await = o.map(Arc::new);
     }
 
-    pub async fn like_playlist(&self, me: Id, playlist: Id, on: bool) -> Result<()> {
-        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
-        self.write(m, &format!("/users/{me}/playlist_likes/{playlist}"), None).await.map(|_| ())
+    pub async fn has_official(&self) -> bool {
+        self.official.read().await.is_some()
+    }
+
+    async fn writer(&self) -> Result<Arc<crate::official::Official>> {
+        self.official.read().await.clone().ok_or(Error::NeedsApp)
+    }
+
+    pub async fn like_track(&self, track: Id, on: bool) -> Result<()> {
+        self.writer().await?.like_track(track, on).await
+    }
+
+    pub async fn like_playlist(&self, playlist: Id, on: bool) -> Result<()> {
+        self.writer().await?.like_playlist(playlist, on).await
     }
 
     pub async fn repost_track(&self, track: Id, on: bool) -> Result<()> {
-        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
-        self.write(m, &format!("/me/track_reposts/{track}"), None).await.map(|_| ())
+        self.writer().await?.repost_track(track, on).await
     }
 
     pub async fn follow(&self, user: Id, on: bool) -> Result<()> {
-        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
-        self.write(m, &format!("/me/followings/{user}"), None).await.map(|_| ())
+        self.writer().await?.follow(user, on).await
     }
 
     /// Replaces the track list of one of the user's playlists.
     pub async fn set_playlist_tracks(&self, playlist: Id, tracks: &[Id]) -> Result<()> {
-        let body = serde_json::json!({ "playlist": { "tracks": tracks } });
-        self.write(reqwest::Method::PUT, &format!("/playlists/{playlist}"), Some(body)).await.map(|_| ())
+        self.writer().await?.set_playlist_tracks(playlist, tracks).await
     }
 
-    /// Creates a private playlist.
-    pub async fn create_playlist(&self, title: &str, tracks: &[Id]) -> Result<Playlist> {
-        let body = serde_json::json!({ "playlist": { "title": title, "sharing": "private", "tracks": tracks } });
-        let v = self.write(reqwest::Method::POST, "/playlists", Some(body)).await?;
-        serde_json::from_value(v).map_err(|e| Error::Parse(e.to_string()))
+    /// Creates a private playlist; returns its id.
+    pub async fn create_playlist(&self, title: &str, tracks: &[Id]) -> Result<Id> {
+        self.writer().await?.create_playlist(title, tracks).await
     }
 
     /// Ids of all liked tracks of the signed-in user (cheap, for heart states).
@@ -379,14 +339,6 @@ impl Api {
         }
         Ok(out)
     }
-}
-
-/// The user's own browser session (BetterSoundCloud): SoundCloud's anti-bot layer accepts writes
-/// only with its `datadome` cookie, sent with the User-Agent of the browser that earned it.
-#[derive(Clone)]
-pub struct WebSession {
-    pub datadome: Secret,
-    pub user_agent: String,
 }
 
 /// Lowercase letters and digits only, without "(feat. …)", "[…]" and the artist prefix.
