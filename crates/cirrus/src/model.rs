@@ -172,7 +172,7 @@ impl CardItem {
     }
 }
 
-pub fn playlist_card(p: &Playlist, me: u64, lang: &str) -> CardItem {
+pub fn playlist_card(p: &Playlist, me: u64, _lang: &str) -> CardItem {
     let owner = p.user.as_ref();
     let art = real_art(p.artwork_url.as_deref())
         .or_else(|| p.tracks.iter().find_map(|t| real_art(t.artwork_url.as_deref())))
@@ -182,7 +182,7 @@ pub fn playlist_card(p: &Playlist, me: u64, lang: &str) -> CardItem {
         kind: CardKind::Playlist,
         id: p.id,
         title: p.title.clone(),
-        sub: if p.is_album { format!("{} · {name}", tr(lang, "Album", "Альбом")) } else { name.to_string() },
+        sub: name.to_string(),
         art_url: art.map(|u| art_url(u, ArtSize::S300)).unwrap_or_default(),
         url: p.permalink_url.clone(),
         own: owner.is_some_and(|u| u.id == me),

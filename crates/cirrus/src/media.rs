@@ -35,13 +35,13 @@ pub struct Pixels {
     pub h: u32,
 }
 
-/// `size` 0 = a profile banner: 1100 px wide, aspect kept.
+/// `size` 0 = a profile banner: 1800 px wide, aspect kept.
 pub async fn cover(http: &reqwest_like::Client, url: &str, size: u32) -> Option<Pixels> {
     let bytes = cached_bytes(http, "art", url).await?;
     tokio::task::spawn_blocking(move || {
         let img = image::load_from_memory(&bytes).ok()?;
         let img = if size == 0 {
-            let w = img.width().min(1100);
+            let w = img.width().min(1800);
             img.resize(w, w * img.height() / img.width().max(1), image::imageops::FilterType::Triangle).to_rgba8()
         } else {
             img.resize_to_fill(size, size, image::imageops::FilterType::Triangle).to_rgba8()

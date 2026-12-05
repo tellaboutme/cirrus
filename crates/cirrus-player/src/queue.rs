@@ -160,6 +160,12 @@ impl Queue {
         self.items.iter().map(|t| t.id)
     }
 
+    /// The track after the current one in play order (no wrap).
+    pub fn peek_next(&self) -> Option<&TrackRef> {
+        let p = self.pos?;
+        self.order.get(p + 1).and_then(|&i| self.items.get(i))
+    }
+
     /// Current place in play order and the queue length.
     pub fn place(&self) -> Option<(usize, usize)> {
         self.pos.map(|p| (p, self.order.len()))

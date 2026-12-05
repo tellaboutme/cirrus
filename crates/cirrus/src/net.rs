@@ -100,8 +100,15 @@ struct Net {
     post: Post,
     me: RefCell<Option<User>>,
     likes: RefCell<Option<Rc<Vec<Track>>>>,
+    /// One likes download at a time: a second caller waits and takes the cached result.
+    likes_lock: tokio::sync::Mutex<()>,
+    /// Library (/me/library/all), kept for a minute: Library tabs and the playlist page reuse it.
+    library: RefCell<Option<(std::time::Instant, Rc<Vec<cirrus_core::models::LibraryItem>>)>>,
+    library_lock: tokio::sync::Mutex<()>,
     following: RefCell<Option<Rc<HashSet<u64>>>>,
     lang: RefCell<&'static str>,
+    /// Latest page load: background work for older pages stops.
+    generation: std::cell::Cell<u64>,
 }
 
 impl Net {
@@ -121,6 +128,10 @@ impl Net {
     }
 
     async fn liked_tracks(&self) -> cirrus_core::Result<Rc<Vec<Track>>> {
+        if let Some(l) = self.likes.borrow().clone() {
+            return Ok(l);
+        }
+        let _guard = self.likes_lock.lock().await;
         if let Some(l) = self.likes.borrow().clone() {
             return Ok(l);
         }
@@ -148,10 +159,26 @@ impl Net {
     }
 
     /// The user's own playlists and the ones they liked (Library), split into playlists and albums.
+    async fn library_all(&self) -> cirrus_core::Result<Rc<Vec<cirrus_core::models::LibraryItem>>> {
+        let fresh = |c: &Option<(std::time::Instant, Rc<Vec<cirrus_core::models::LibraryItem>>)>| {
+            c.as_ref().filter(|(at, _)| at.elapsed() < std::time::Duration::from_secs(60)).map(|(_, v)| v.clone())
+        };
+        if let Some(v) = fresh(&self.library.borrow()) {
+            return Ok(v);
+        }
+        let _guard = self.library_lock.lock().await;
+        if let Some(v) = fresh(&self.library.borrow()) {
+            return Ok(v);
+        }
+        let first = self.api.library(100).await?;
+        let all = Rc::new(self.api.all(first, 1000).await?);
+        *self.library.borrow_mut() = Some((std::time::Instant::now(), all.clone()));
+        Ok(all)
+    }
+
     async fn library_playlists(&self, albums: bool) -> cirrus_core::Result<Vec<CardItem>> {
         let me = self.me().await?;
-        let first = self.api.library(100).await?;
-        let all = self.api.all(first, 1000).await?;
+        let all = self.library_all().await?;
         Ok(all
             .iter()
             .filter_map(|i| i.playlist.as_ref().map(|p| (i, p)))
@@ -218,8 +245,7 @@ impl Net {
                 let liked = if card.own {
                     false
                 } else {
-                    let first = self.api.library(100).await?;
-                    self.api.all(first, 1000).await?.iter().any(|i| i.kind.ends_with("-like") && i.playlist.as_ref().is_some_and(|x| x.id == p.id))
+                    self.library_all().await?.iter().any(|i| i.kind.ends_with("-like") && i.playlist.as_ref().is_some_and(|x| x.id == p.id))
                 };
                 let header = Header {
                     title: p.title.clone(),
@@ -401,7 +427,14 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
         }
         let _ = dtx.send(Request::RegisterUi);
 
-        let net = Rc::new(Net { api, http, post, me: RefCell::new(None), likes: RefCell::new(None), following: RefCell::new(None), lang: RefCell::new(lang) });
+        let net = Rc::new(Net { api, http, post, me: RefCell::new(None), likes: RefCell::new(None),
+            likes_lock: Default::default(),
+            library: RefCell::new(None),
+            library_lock: Default::default(),
+            following: RefCell::new(None),
+            lang: RefCell::new(lang),
+            generation: Default::default(),
+        });
         if signed {
             let n = net.clone();
             tokio::task::spawn_local(async move {
@@ -438,6 +471,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     });
                 }
                 NetCmd::Load { generation, page, tab } => {
+                    n.generation.set(generation);
                     tokio::task::spawn_local(async move {
                         match n.load(&page, tab).await {
                             Ok((header, content, raw)) => {
@@ -446,7 +480,12 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                                     n.feed_extras().await;
                                 }
                                 // Unavailable here (DRM-only, preview, blocked): look for an open upload.
-                                for t in raw.iter().filter(|t| t.playability() != cirrus_core::models::Playability::Playable).take(30) {
+                                // With the YouTube fallback on, the daemon does this when it plays.
+                                let fallback = cirrus_core::models::FALLBACK.load(std::sync::atomic::Ordering::Relaxed);
+                                for t in raw.iter().filter(|t| !fallback && t.playability() != cirrus_core::models::Playability::Playable).take(30) {
+                                    if n.generation.get() != generation {
+                                        break;
+                                    }
                                     if let Ok(Some(alt)) = n.api.find_alternative(t).await {
                                         (n.post)(UiMsg::Alt { generation, id: t.id, play: track_ref(&alt) });
                                     }
@@ -475,6 +514,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                 }
                 NetCmd::LikePlaylist { id, on } => {
                     tokio::task::spawn_local(async move {
+                        *n.library.borrow_mut() = None;
                         if let Err(e) = n.api.like_playlist(id, on).await {
                             tracing::warn!("like playlist {id}: {e}");
                             (n.post)(UiMsg::PlaylistLikeFailed { on });
@@ -541,8 +581,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     tokio::task::spawn_local(async move {
                         let r = async {
                             let me = n.me().await?;
-                            let first = n.api.library(100).await?;
-                            let all = n.api.all(first, 1000).await?;
+                            let all = n.library_all().await?;
                             // Only the user's own playlists can be edited.
                             Ok::<_, cirrus_core::Error>(all.iter().filter_map(|i| i.playlist.as_ref()).filter(|p| p.user.as_ref().is_some_and(|u| u.id == me.id)).map(|p| {
                                 let mut c = playlist_card(p, me.id, n.lang());
@@ -567,6 +606,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                                 return Ok(format!("{} «{}»", tr(lang, "Already in", "Уже в"), p.title));
                             }
                             ids.push(track);
+                            *n.library.borrow_mut() = None;
                             n.api.set_playlist_tracks(playlist, &ids).await?;
                             Ok::<_, cirrus_core::Error>(format!("{} «{}»", tr(lang, "Added to", "Добавлено в"), p.title))
                         }
@@ -582,6 +622,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                         let r = async {
                             let p = n.api.playlist_raw(playlist).await?;
                             let ids: Vec<u64> = p.tracks.iter().map(|t| t.id).filter(|i| *i != track).collect();
+                            *n.library.borrow_mut() = None;
                             n.api.set_playlist_tracks(playlist, &ids).await
                         }
                         .await;
@@ -597,6 +638,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                 NetCmd::CreatePlaylist { title, track } => {
                     tokio::task::spawn_local(async move {
                         let lang = n.lang();
+                        *n.library.borrow_mut() = None;
                         let msg = match n.api.create_playlist(&title, &[track]).await {
                             Ok(_) => format!("{} «{title}»", tr(lang, "Created", "Создан плейлист")),
                             Err(e) => {
@@ -619,6 +661,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     });
                 }
                 NetCmd::ImportBsc => {
+                    let dtx = dtx.clone();
                     tokio::task::spawn_local(async move {
                         let r = async {
                             let db = bsc_import::default_cookie_db().ok_or_else(|| cirrus_core::Error::Import("BetterSoundCloud cookies not found".into()))?;
@@ -626,6 +669,10 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             n.api.set_token(Some(t.clone())).await;
                             *n.me.borrow_mut() = None;
                             *n.likes.borrow_mut() = None;
+                            *n.following.borrow_mut() = None;
+                            *n.library.borrow_mut() = None;
+                            *n.me.borrow_mut() = None;
+                            let _ = dtx.send(Request::ReloadToken);
                             n.me().await?;
                             keystore::store_token(&t).await
                         }
@@ -640,11 +687,16 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     });
                 }
                 NetCmd::Logout => {
+                    let dtx = dtx.clone();
                     tokio::task::spawn_local(async move {
                         let _ = keystore::delete_token().await;
                         n.api.set_token(None).await;
                         *n.me.borrow_mut() = None;
                         *n.likes.borrow_mut() = None;
+                        *n.following.borrow_mut() = None;
+                        *n.library.borrow_mut() = None;
+                        *n.me.borrow_mut() = None;
+                        let _ = dtx.send(Request::ReloadToken);
                         (n.post)(UiMsg::SignedOut);
                     });
                 }

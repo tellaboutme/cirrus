@@ -60,7 +60,9 @@ pub fn pick(lines: &str, artist: &str, title: &str, duration_ms: u64) -> Option<
         if want.is_empty() || !compact(&vt).contains(&want) {
             continue;
         }
-        if bad.iter().any(|b| vt.contains(b) && !title_w.contains(b)) {
+        // whole words only ("loop" must not reject "loophole")
+        let has = |hay: &str, w: &str| format!(" {hay} ").contains(&format!(" {w} "));
+        if bad.iter().any(|b| has(&vt, b) && !has(&title_w, b)) {
             continue;
         }
         let ch = words(channel);
@@ -82,21 +84,35 @@ pub fn pick(lines: &str, artist: &str, title: &str, duration_ms: u64) -> Option<
 
 /// Audio stream URL of the YouTube upload of this track, if one is found.
 pub async fn audio_url(sc_id: u64, artist: &str, title: &str, duration_ms: u64) -> Option<String> {
-    let mut cache = load_cache();
-    let id = match cache.get(&sc_id) {
+    let cached = load_cache().get(&sc_id).cloned();
+    let id = match &cached {
         Some(id) => id.clone(),
         None => {
             let q = format!("ytsearch6:{artist} {}", words(title));
             let lines = ytdlp(&["--flat-playlist", "--print", "%(duration)s\t%(channel)s\t%(title)s\t%(id)s", &q]).await?;
             let id = pick(&lines, artist, title, duration_ms)?;
+            // re-read just before writing: another lookup may have saved meanwhile
+            let mut cache = load_cache();
             cache.insert(sc_id, id.clone());
             save_cache(&cache);
             id
         }
     };
     tracing::info!("track {sc_id}: YouTube source {id}");
-    let url = ytdlp(&["-f", "bestaudio", "-g", &format!("https://www.youtube.com/watch?v={id}")]).await?;
-    url.lines().next().map(str::to_string).filter(|u| u.starts_with("https://"))
+    let url = ytdlp(&["-f", "bestaudio", "-g", &format!("https://www.youtube.com/watch?v={id}")]).await;
+    match url.as_deref().and_then(|u| u.lines().next()).filter(|u| u.starts_with("https://")) {
+        Some(u) => Some(u.to_string()),
+        None => {
+            // The remembered video is gone (or blocked): forget it, search again once.
+            if cached.is_some() {
+                let mut cache = load_cache();
+                cache.remove(&sc_id);
+                save_cache(&cache);
+                return Box::pin(audio_url(sc_id, artist, title, duration_ms)).await;
+            }
+            None
+        }
+    }
 }
 
 #[cfg(test)]
@@ -109,6 +125,12 @@ mod tests {
                      84\tovertonight club\tovertonight - coffin rock (lyric video)\tbbb\n\
                      3601\tsomeone\tcoffin rock 1 hour\tccc\n";
         assert_eq!(pick(lines, "overtonight", "coffin rock", 83_500).as_deref(), Some("aaa"));
+    }
+
+    #[test]
+    fn whole_words_only() {
+        let lines = "200\tovertonight\tovertonight - loophole\taaa\n";
+        assert_eq!(pick(lines, "overtonight", "loophole", 200_000).as_deref(), Some("aaa"));
     }
 
     #[test]

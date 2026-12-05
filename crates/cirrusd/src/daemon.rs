@@ -29,7 +29,8 @@ pub enum Msg {
     Engine(EngineEvent),
     Resolved { generation: u64, id: u64, url: Result<String, String> },
     Prefetched { id: u64, url: Option<String> },
-    Station(Result<Vec<TrackRef>, String>),
+    /// Autoplay tracks for the queue that ended on `seed`.
+    Station { seed: u64, r: Result<Vec<TrackRef>, String> },
     /// Current track cannot be played: skip it (sent to self to avoid async recursion).
     Skip(String),
     /// An IPC client that had sent RegisterUi disconnected.
@@ -79,6 +80,9 @@ pub struct Daemon {
     mpris: Option<Rc<Mpris>>,
     settings: Settings,
     discord: Option<mpsc::UnboundedSender<discord::Cmd>>,
+    /// The current track's URL is being resolved / its file is being opened by mpv.
+    resolving: bool,
+    loading: bool,
     /// Tracks being resolved ahead of time (hover).
     warming: std::collections::HashSet<u64>,
     /// Track whose Discord facts were last fetched.
@@ -141,6 +145,8 @@ impl Daemon {
             discord: None,
             meta_for: 0,
             warming: Default::default(),
+            resolving: false,
+            loading: false,
             tray: None,
             tray_shown: (None, false),
             t_req: Instant::now(),
@@ -216,16 +222,17 @@ impl Daemon {
             Msg::Req(r) => self.request(r).await,
             Msg::Engine(e) => self.engine_event(e).await,
             Msg::Resolved { generation, id, url } => {
+                if let Ok(u) = &url {
+                    self.urls.insert(id, (u.clone(), Instant::now()));
+                }
                 if generation != self.generation {
                     return;
                 }
+                self.resolving = false;
                 match url {
                     Ok(u) => {
                         tracing::info!("resolved after {:?}", self.t_req.elapsed());
-                        self.urls.insert(id, (u.clone(), Instant::now()));
-                        if let Err(e) = self.engine.load(&u, self.start_ms, !self.status.playing) {
-                            self.skip(&format!("mpv: {e}")).await;
-                        }
+                        self.load_url(&u, self.start_ms, !self.status.playing);
                     }
                     Err(e) => self.skip(&e).await,
                 }
@@ -240,7 +247,7 @@ impl Daemon {
             }
             Msg::UiGone => self.ui_clients = self.ui_clients.saturating_sub(1),
             Msg::LoadTimeout(generation) => {
-                if generation == self.generation && (!self.loaded || self.status.buffering) && self.status.playing {
+                if generation == self.generation && (!self.loaded || self.status.buffering) && self.status.playing && !self.resolving {
                     let id = self.queue.current().map(|t| t.id);
                     tracing::warn!("track {id:?} did not start within {LOAD_TIMEOUT:?}");
                     match id {
@@ -260,8 +267,13 @@ impl Daemon {
                     self.urls.insert(id, (url, Instant::now()));
                 }
             }
-            Msg::Station(r) => {
+            Msg::Station { seed, r } => {
                 self.station_pending = false;
+                // The user started something else meanwhile: drop it.
+                let at_end = self.queue.place().is_some_and(|(i, n)| i + 1 == n);
+                if self.queue.current().map(|t| t.id) != Some(seed) || !at_end || self.loaded {
+                    return;
+                }
                 match r {
                     Ok(tracks) => {
                         let have: std::collections::HashSet<u64> = self.queue.ids().collect();
@@ -359,6 +371,12 @@ impl Daemon {
             Request::SetSettings(s) => self.apply_settings(s).await,
             Request::RegisterUi => self.ui_clients += 1,
             Request::Warm(id) => self.warm(id),
+            Request::ReloadToken => {
+                let t = cirrus_core::keystore::load_token().await.ok().flatten();
+                tracing::info!("login changed: {}", if t.is_some() { "signed in" } else { "signed out" });
+                self.api.set_token(t).await;
+                self.urls.clear();
+            }
             Request::ShowUi => self.show_ui(),
             Request::Snapshot => {
                 self.refresh_position();
@@ -376,7 +394,12 @@ impl Daemon {
 
     async fn set_paused(&mut self, paused: bool) {
         if !self.loaded {
-            if !paused && self.queue.current().is_some() {
+            if self.resolving || self.loading {
+                // Still resolving/loading: remember the wish; the load uses it.
+                self.status.playing = !paused;
+                self.engine.set_paused(paused);
+                self.publish(false).await;
+            } else if !paused && self.queue.current().is_some() {
                 let pos = self.status.position_ms;
                 self.play_current(pos, false).await;
             }
@@ -395,6 +418,8 @@ impl Daemon {
             self.seeking = true;
             self.engine.seek(ms);
         } else {
+            // Not loaded yet: start there when it loads.
+            self.start_ms = ms;
             self.status.position_ms = ms;
             self.publish(true).await;
         }
@@ -415,7 +440,7 @@ impl Daemon {
                         Ok(p.collection.iter().filter(|t| t.streamable()).map(track_ref).collect())
                     }
                     .await;
-                    let _ = tx.send(Msg::Station(r));
+                    let _ = tx.send(Msg::Station { seed, r });
                 });
             }
         } else if auto {
@@ -463,37 +488,45 @@ impl Daemon {
         self.status.playing = !paused;
         self.status.buffering = true;
         self.status.position_ms = start_ms;
+        // Network first (the slow part), then tell everyone.
+        match self.urls.get(&t.id).filter(|(_, at)| at.elapsed() < URL_TTL).map(|(u, _)| u.clone()) {
+            Some(u) => self.load_url(&u, start_ms, paused),
+            None => {
+                // The previous file must not keep playing (or report "loaded") under this title.
+                self.engine.stop();
+                self.loading = false;
+                self.resolving = true;
+                let api = self.api.clone();
+                let tx = self.tx.clone();
+                let generation = self.generation;
+                let yt = self.settings.youtube_fallback;
+                tokio::task::spawn_local(async move {
+                    let url = resolve(&api, t.id, yt).await;
+                    let _ = tx.send(Msg::Resolved { generation, id: t.id, url });
+                });
+            }
+        }
         self.publish(false).await;
         self.save();
-        if !paused {
-            let (tx, generation) = (self.tx.clone(), self.generation);
-            tokio::task::spawn_local(async move {
-                tokio::time::sleep(LOAD_TIMEOUT).await;
-                let _ = tx.send(Msg::LoadTimeout(generation));
-            });
-        }
-        if let Some((u, at)) = self.urls.get(&t.id)
-            && at.elapsed() < URL_TTL
-        {
-            let u = u.clone();
-            if let Err(e) = self.engine.load(&u, start_ms, paused) {
-                let _ = self.tx.send(Msg::Skip(format!("mpv: {e}")));
-            }
+    }
+
+    /// Hand a stream to mpv; the "did not start" timer runs from here (resolving can be slow).
+    fn load_url(&mut self, url: &str, start_ms: u64, paused: bool) {
+        self.loading = true;
+        if let Err(e) = self.engine.load(url, start_ms, paused) {
+            self.loading = false;
+            let _ = self.tx.send(Msg::Skip(format!("mpv: {e}")));
             return;
         }
-        let api = self.api.clone();
-        let tx = self.tx.clone();
-        let generation = self.generation;
-        let yt = self.settings.youtube_fallback;
+        let (tx, generation) = (self.tx.clone(), self.generation);
         tokio::task::spawn_local(async move {
-            let url = resolve(&api, t.id, yt).await;
-            let _ = tx.send(Msg::Resolved { generation, id: t.id, url });
+            tokio::time::sleep(LOAD_TIMEOUT).await;
+            let _ = tx.send(Msg::LoadTimeout(generation));
         });
     }
 
     fn prefetch_next(&self) {
-        let v = self.queue.view();
-        let Some(next) = v.current.and_then(|c| v.tracks.get(c + 1)) else { return };
+        let Some(next) = self.queue.peek_next() else { return };
         if self.urls.get(&next.id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) {
             return;
         }
@@ -523,6 +556,7 @@ impl Daemon {
         match e {
             EngineEvent::Loaded => {
                 tracing::info!("loaded after {:?}", self.t_req.elapsed());
+                self.loading = false;
                 self.loaded = true;
                 self.skips = 0;
                 self.status.position_ms = self.start_ms;
@@ -532,6 +566,10 @@ impl Daemon {
             EngineEvent::Restarted => {
                 tracing::info!("audio after {:?}", self.t_req.elapsed());
                 self.status.buffering = false;
+                // It plays: a later URL expiry on this track may be retried again.
+                if !self.seeking {
+                    self.retried = None;
+                }
                 let seeked = std::mem::take(&mut self.seeking);
                 self.publish(seeked).await;
             }
@@ -592,11 +630,11 @@ impl Daemon {
     async fn publish(&mut self, seeked: bool) {
         self.refresh_position();
         {
-            let v = self.queue.view();
+            let place = self.queue.place();
             let mut s = self.shared.borrow_mut();
             s.status = self.status.clone();
             s.track = self.queue.current().cloned();
-            s.has_next = v.current.is_some_and(|c| c + 1 < v.tracks.len()) || self.status.repeat != Repeat::Off;
+            s.has_next = place.is_some_and(|(i, n)| i + 1 < n) || self.status.repeat != Repeat::Off;
             s.has_prev = s.track.is_some();
         }
         let _ = self.events.send(Event::Status(self.status.clone()));

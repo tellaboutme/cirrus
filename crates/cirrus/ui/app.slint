@@ -127,10 +127,10 @@ component Cover inherits Rectangle {
     background: @linear-gradient(135deg, root.c1 0%, root.c2 100%);
     if !root.has-art: Icon {
         source: @image-url("icons/logo.svg");
-        width: parent.width * 0.42;
-        height: parent.height * 0.42;
+        width: min(parent.width * 0.42, 28px + parent.width * 0.18);
+        height: self.width;
         tint: #ffffff;
-        opacity: 0.22;
+        opacity: 0.16;
     }
     Image {
         source: root.art;
@@ -154,6 +154,8 @@ component TrackRow inherits Rectangle {
     property <bool> hot: ta.has-hover;
     changed hot => { if self.hot { root.hover(); } }
     property <bool> show-wave: root.width > 820px;
+    // the waveform grows with the row instead of leaving a gap after the title
+    property <length> ww: clamp((root.width - 560px) * 0.42, 220px, 560px);
     property <bool> show-likes: root.width > 540px;
     height: Theme.row-h;
     border-radius: Theme.radius;
@@ -171,7 +173,7 @@ component TrackRow inherits Rectangle {
         }
     HorizontalLayout {
         padding-left: 8px;
-        padding-right: 6px;
+        padding-right: 8px;
         spacing: 14px;
         Cover {
             width: Theme.cover;
@@ -214,25 +216,25 @@ component TrackRow inherits Rectangle {
             }
         }
         if root.show-wave: Rectangle {
-            width: 220px;
+            width: root.ww;
             if item.has-wave: Rectangle {
                 y: (parent.height - 28px) / 2;
                 height: 28px;
                 Image {
                     source: item.wave;
-                    width: 220px;
+                    width: root.ww;
                     height: 28px;
                     colorize: Theme.faint;
                     opacity: 0.6;
                 }
                 if item.playing: Rectangle {
                     x: 0;
-                    width: 220px * clamp(root.progress, 0, 1);
+                    width: root.ww * clamp(root.progress, 0, 1);
                     clip: true;
                     Image {
                         x: 0;
                         source: item.wave;
-                        width: 220px;
+                        width: root.ww;
                         height: 28px;
                         colorize: Theme.accent;
                     }
@@ -266,23 +268,29 @@ component TrackRow inherits Rectangle {
                 color: Theme.muted;
             }
         }
-        Text {
-            width: 46px;
-            text: item.duration;
-            horizontal-alignment: right;
-            vertical-alignment: center;
-            font-size: 13px;
-            font-weight: 500;
-            color: Theme.muted;
-        }
+        // duration; on hover the ⋯ menu button takes its place (the right edge stays on the line)
         Rectangle {
-            width: 32px;
+            width: 46px;
+            Text {
+                width: parent.width;
+                height: parent.height;
+                text: item.duration;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 500;
+                color: Theme.muted;
+                opacity: ta.has-hover ? 0 : 1;
+                animate opacity { duration: Theme.fast; }
+            }
             IconButton {
+                x: parent.width - self.width + 4px;
                 y: (parent.height - self.height) / 2;
                 box: 32px;
                 size: 18px;
                 icon: @image-url("icons/more.svg");
                 opacity: ta.has-hover ? 1 : 0;
+                animate opacity { duration: Theme.fast; }
                 clicked => { root.menu(self.absolute-position.x, self.absolute-position.y + self.height); }
             }
         }
@@ -403,6 +411,7 @@ component NavTab inherits Rectangle {
 }
 
 component TopBar inherits Rectangle {
+    in property <length> pad: Theme.pad;
     in property <int> page;
     in property <image> avatar;
     in property <bool> has-avatar;
@@ -419,8 +428,8 @@ component TopBar inherits Rectangle {
     height: Theme.topbar-h;
     public function focus-search() { search.grab(); search.select-all(); }
     HorizontalLayout {
-        padding-left: root.wide ? Theme.pad : 16px;
-        padding-right: root.wide ? Theme.pad : 16px;
+        padding-left: root.pad;
+        padding-right: root.pad;
         spacing: root.wide ? 28px : 18px;
         HorizontalLayout {
             horizontal-stretch: 0;
@@ -514,8 +523,9 @@ component PlayerBar inherits Rectangle {
     background: Theme.surface;
     Rectangle { y: 0; height: 1px; background: Theme.line; }
     HorizontalLayout {
-        padding-left: root.narrow ? 14px : 22px;
-        padding-right: root.narrow ? 10px : 18px;
+        // same left/right line as the page content and the top bar
+        padding-left: root.narrow ? 14px : Theme.pad;
+        padding-right: root.narrow ? 14px : Theme.pad;
         spacing: root.narrow ? 10px : 18px;
         // now playing
         HorizontalLayout {
@@ -583,7 +593,7 @@ component PlayerBar inherits Rectangle {
             }
             HorizontalLayout {
                 spacing: 10px;
-                if !root.narrow: Text { width: 40px; text: Player.position; horizontal-alignment: right; vertical-alignment: center; font-size: 11px; font-weight: 500; color: Theme.faint; }
+                if !root.narrow: Text { width: 40px; text: Player.position; horizontal-alignment: right; vertical-alignment: center; font-size: 12px; font-weight: 500; color: Theme.muted; }
                 Slider {
                     horizontal-stretch: 1;
                     value: Player.progress;
@@ -591,7 +601,7 @@ component PlayerBar inherits Rectangle {
                     fill: Player.buffering ? Theme.faint : Theme.accent;
                     changed(v) => { Player.seek(v); }
                 }
-                if !root.narrow: Text { width: 40px; text: Player.duration; vertical-alignment: center; font-size: 11px; font-weight: 500; color: Theme.faint; }
+                if !root.narrow: Text { width: 40px; text: Player.duration; vertical-alignment: center; font-size: 12px; font-weight: 500; color: Theme.muted; }
             }
         }
         // like, queue, volume
@@ -694,6 +704,7 @@ component SettingsView inherits Rectangle {
     in property <bool> narrow;
     property <string> cid;
     property <string> csec;
+    property <bool> connect-open;
     clip: true;
     ta := TouchArea {
         property <float> mx: self.has-hover ? self.mouse-x / max(1px, self.width) - 0.5 : 0;
@@ -762,59 +773,6 @@ component SettingsView inherits Rectangle {
                         }
                     }
                     Group {
-                        title: @tr("Likes, reposts and playlists");
-                        if Prefs.app-user != "": SettingRow {
-                            label: @tr("Connected as {}", Prefs.app-user);
-                            hint: @tr("cirrus can like, repost, follow and edit playlists when you click");
-                            last: true;
-                            VerticalLayout { alignment: center; PillButton { has-icon: false; text: @tr("Disconnect"); clicked => { Prefs.disconnect-app(); } } }
-                        }
-                        if Prefs.app-user == "": VerticalLayout {
-                            padding: 18px;
-                            spacing: 12px;
-                            Text {
-                                text: @tr("SoundCloud only accepts likes and reposts from registered apps. Once: create your own app on SoundCloud, paste its keys here and sign in.");
-                                wrap: word-wrap;
-                                font-size: 13px;
-                                font-weight: 500;
-                                color: Theme.muted;
-                            }
-                            Text {
-                                text: @tr("1. Open the apps page and create an app (any name).\n2. Set its Redirect URI to the address below.\n3. Paste Client ID and Client Secret, press Connect and sign in in the browser.");
-                                wrap: word-wrap;
-                                font-size: 13px;
-                                font-weight: 500;
-                                color: Theme.text;
-                            }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                Rectangle {
-                                    horizontal-stretch: 1;
-                                    height: 38px;
-                                    border-radius: 10px;
-                                    background: Theme.bg;
-                                    border-width: 1px;
-                                    border-color: Theme.line;
-                                    Text { x: 12px; width: parent.width - 24px; text: Prefs.redirect-uri; vertical-alignment: center; font-size: 13px; font-weight: 600; color: Theme.accent; overflow: elide; }
-                                }
-                                PillButton { icon: @image-url("icons/link.svg"); compact: root.narrow; text: @tr("Copy"); clicked => { Prefs.copy-redirect(); } }
-                            }
-                            FormField { text <=> root.cid; placeholder: "Client ID"; }
-                            FormField { text <=> root.csec; placeholder: "Client Secret"; password: true; }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                alignment: end;
-                                PillButton { has-icon: false; text: @tr("Open the apps page"); clicked => { Prefs.open-apps(); } }
-                                PillButton {
-                                    primary: true;
-                                    has-icon: false;
-                                    text: Prefs.app-busy ? @tr("Waiting for the browser…") : @tr("Connect");
-                                    clicked => { if root.cid != "" && root.csec != "" && !Prefs.app-busy { Prefs.connect-app(root.cid, root.csec); } }
-                                }
-                            }
-                        }
-                    }
-                    Group {
                         title: @tr("Playback");
                         SettingRow {
                             label: @tr("Autoplay similar tracks");
@@ -870,6 +828,66 @@ component SettingsView inherits Rectangle {
                             }
                         }
                     }
+                    Group {
+                        title: @tr("Likes, reposts and playlists");
+                        if Prefs.app-user != "": SettingRow {
+                            label: @tr("Connected as {}", Prefs.app-user);
+                            hint: @tr("cirrus can like, repost, follow and edit playlists when you click");
+                            last: true;
+                            VerticalLayout { alignment: center; PillButton { has-icon: false; text: @tr("Disconnect"); clicked => { Prefs.disconnect-app(); } } }
+                        }
+                        if Prefs.app-user == "" && !root.connect-open: SettingRow {
+                            label: @tr("Like and repost from cirrus");
+                            hint: @tr("Needs your own SoundCloud app (SoundCloud gives keys to Artist Pro accounts)");
+                            last: true;
+                            VerticalLayout { alignment: center; PillButton { has-icon: false; text: @tr("Set up"); clicked => { root.connect-open = true; } } }
+                        }
+                        if Prefs.app-user == "" && root.connect-open: VerticalLayout {
+                            padding: 18px;
+                            spacing: 12px;
+                            alignment: start;
+                            Text {
+                                text: @tr("SoundCloud only accepts likes and reposts from registered apps. Once: create your own app on SoundCloud, paste its keys here and sign in.");
+                                wrap: word-wrap;
+                                font-size: 13px;
+                                font-weight: 500;
+                                color: Theme.muted;
+                            }
+                            Text {
+                                text: @tr("1. Open the apps page and create an app (any name).\n2. Set its Redirect URI to the address below.\n3. Paste Client ID and Client Secret, press Connect and sign in in the browser.");
+                                wrap: word-wrap;
+                                font-size: 13px;
+                                font-weight: 500;
+                                color: Theme.text;
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    height: 38px;
+                                    border-radius: 10px;
+                                    background: Theme.bg;
+                                    border-width: 1px;
+                                    border-color: Theme.line;
+                                    Text { x: 12px; width: parent.width - 24px; text: Prefs.redirect-uri; vertical-alignment: center; font-size: 13px; font-weight: 600; color: Theme.muted; overflow: elide; }
+                                }
+                                PillButton { icon: @image-url("icons/link.svg"); compact: root.narrow; text: @tr("Copy"); clicked => { Prefs.copy-redirect(); } }
+                            }
+                            FormField { text <=> root.cid; placeholder: "Client ID"; }
+                            FormField { text <=> root.csec; placeholder: "Client Secret"; password: true; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: end;
+                                PillButton { has-icon: false; text: @tr("Open the apps page"); clicked => { Prefs.open-apps(); } }
+                                PillButton {
+                                    primary: true;
+                                    has-icon: false;
+                                    text: Prefs.app-busy ? @tr("Waiting for the browser…") : @tr("Connect");
+                                    clicked => { if root.cid != "" && root.csec != "" && !Prefs.app-busy { Prefs.connect-app(root.cid, root.csec); } }
+                                }
+                            }
+                        }
+                    }
                     Text {
                         text: @tr("Space — play/pause · ← → — seek · ↑ ↓ — volume · / — search · Esc, mouse back button or a swipe from the left edge — back");
                         font-size: 12px;
@@ -890,26 +908,33 @@ component Ambient inherits Rectangle {
     in property <color> a;
     in property <color> b;
     in property <color> c;
-    Rectangle {
+    // a pre-rendered soft light with baked-in dither: no banding rings from 8-bit gradients
+    Image {
+        source: @image-url("icons/glow.png");
+        width: 900px;
+        height: 900px;
+        x: parent.width * 0.06 - 450px + root.px * 50px;
+        y: -430px + root.py * 40px;
+        colorize: root.a;
+        opacity: 0.20;
+    }
+    Image {
+        source: @image-url("icons/glow.png");
         width: 780px;
         height: 780px;
-        x: parent.width * 0.06 - 390px + root.px * 50px;
-        y: -360px + root.py * 40px;
-        background: @radial-gradient(circle, root.a.transparentize(0.82) 0%, root.a.transparentize(1) 68%);
+        x: parent.width * 0.96 - 390px - root.px * 80px;
+        y: parent.height * 0.35 - 390px - root.py * 70px;
+        colorize: root.b;
+        opacity: 0.15;
     }
-    Rectangle {
-        width: 680px;
-        height: 680px;
-        x: parent.width * 0.96 - 340px - root.px * 80px;
-        y: parent.height * 0.35 - 340px - root.py * 70px;
-        background: @radial-gradient(circle, root.b.transparentize(0.86) 0%, root.b.transparentize(1) 68%);
-    }
-    Rectangle {
-        width: 820px;
-        height: 820px;
-        x: parent.width * 0.45 - 410px + root.px * 110px;
-        y: parent.height * 1.05 - 410px + root.py * 90px;
-        background: @radial-gradient(circle, root.c.transparentize(0.88) 0%, root.c.transparentize(1) 68%);
+    Image {
+        source: @image-url("icons/glow.png");
+        width: 940px;
+        height: 940px;
+        x: parent.width * 0.45 - 470px + root.px * 110px;
+        y: parent.height * 1.05 - 470px + root.py * 90px;
+        colorize: root.c;
+        opacity: 0.13;
     }
 }
 
@@ -926,7 +951,8 @@ component HeroActions inherits HorizontalLayout {
         text: root.action-on ? @tr("Following") : @tr("Follow");
         clicked => { root.action-clicked(); }
     }
-    IconButton { box: 38px; icon: @image-url("icons/station.svg"); clicked => { root.station(); } }
+    if root.compact: IconButton { box: 38px; icon: @image-url("icons/station.svg"); clicked => { root.station(); } }
+    if !root.compact: PillButton { icon: @image-url("icons/station.svg"); text: @tr("Station"); clicked => { root.station(); } }
 }
 
 // Profile header: banner, avatar overlapping it, name, stats, follow/station/play, about text.
@@ -950,7 +976,9 @@ component Hero inherits VerticalLayout {
     callback action-clicked();
     callback station();
     callback play(bool);
-    property <length> bh: root.narrow ? 96px : 150px;
+    // 0…1 as the list scrolls: the banner and the about text fold away, the list gets the room
+    in property <float> collapse;
+    property <length> bh: (root.narrow ? 96px : 150px) * (1 - root.collapse);
     property <length> av: root.narrow ? 76px : 108px;
     property <bool> open;
     spacing: 8px;
@@ -973,12 +1001,13 @@ component Hero inherits VerticalLayout {
         Rectangle { background: @linear-gradient(180deg, #0e0d1000 35%, #0e0d10c0 100%); }
     }
     HorizontalLayout {
-        padding-left: root.narrow ? 12px : 26px;
         spacing: root.narrow ? 12px : 20px;
         Rectangle {
-            width: root.av;
+            width: root.av - 8px;
+            // the ring sticks out 4 px: the visible avatar edge sits on the page's left line
             Rectangle {
-                y: -root.av * 0.55;
+                x: -4px;
+                y: -root.av * 0.55 * (1 - root.collapse);
                 width: root.av;
                 height: root.av;
                 border-radius: root.av / 2;
@@ -1037,17 +1066,21 @@ component Hero inherits VerticalLayout {
             play(sh) => { root.play(sh); }
         }
     }
-    if root.desc != "": Rectangle {
-        height: root.open ? min(dt.preferred-height, 180px) + 6px : min(dt.preferred-height, 34px);
+    if root.desc != "" && root.collapse < 0.99: Rectangle {
+        property <length> lines2: 34px;
+        height: (root.open ? min(dt.preferred-height, 180px) + 6px : min(dt.preferred-height, self.lines2)) * (1 - root.collapse);
+        opacity: 1 - root.collapse;
         animate height { duration: 280ms; easing: ease-in-out; }
         clip: true;
+        // two lines with an ellipsis, a readable measure; click opens the whole text
         dt := Text {
             x: 0;
             y: 0;
-            width: parent.width;
-            height: self.preferred-height;
+            width: min(parent.width, 720px);
+            height: root.open ? self.preferred-height : parent.lines2;
             text: root.desc;
             wrap: word-wrap;
+            overflow: elide;
             font-size: 13px;
             font-weight: 500;
             color: dta.has-hover ? Theme.text : Theme.muted;
@@ -1069,14 +1102,17 @@ component SideList inherits VerticalLayout {
     Rectangle { height: 8px; }
     for c[i] in root.items: Rectangle {
         height: 56px;
-        border-radius: 10px;
-        background: sta.has-hover ? Theme.surface : transparent;
-        animate background { duration: Theme.fast; }
         init => { root.needs-art(i); }
+        // hover background bleeds out so the avatars sit on the heading's line
+        Rectangle {
+            x: -8px;
+            width: parent.width + 16px;
+            border-radius: 10px;
+            background: sta.has-hover ? Theme.surface : transparent;
+            animate background { duration: Theme.fast; }
+        }
         sta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(i); } }
         HorizontalLayout {
-            padding-left: 6px;
-            padding-right: 6px;
             spacing: 10px;
             Cover { y: (parent.height - self.height) / 2; width: 40px; height: 40px; round: true; art: c.art; has-art: c.has-art; c1: c.c1; c2: c.c2; }
             VerticalLayout {
@@ -1093,14 +1129,16 @@ component SideList inherits VerticalLayout {
                     width: 32px;
                     height: 32px;
                     border-radius: 16px;
-                    background: c.on ? Theme.raised : (fta.has-hover ? Theme.accent.brighter(6%) : Theme.accent);
-                    animate background { duration: Theme.medium; }
+                    background: fta.has-hover ? (c.on ? Theme.raised : Theme.accent) : transparent;
+                    border-width: 1px;
+                    border-color: fta.has-hover ? transparent : Theme.line;
+                    animate background, border-color { duration: Theme.medium; }
                     fta := TouchArea { mouse-cursor: pointer; clicked => { root.follow(i); } }
                     Icon {
                         source: c.on ? @image-url("icons/check.svg") : @image-url("icons/user-plus.svg");
                         width: 16px;
                         height: 16px;
-                        tint: c.on ? Theme.text : Theme.accent-ink;
+                        tint: fta.has-hover && !c.on ? Theme.accent-ink : (c.on ? Theme.accent : Theme.muted);
                     }
                 }
             }
@@ -1179,6 +1217,10 @@ export component AppWindow inherits Window {
     callback suggestion-chosen(int);
     callback row-clicked(int);
     callback row-hover(int);
+    // how far the current list is scrolled (folds the artist header away)
+    in-out property <length> list-scroll;
+    in-out property <bool> list-long;
+    property <bool> skeleton: root.loading && root.error == "" && root.view == 0 && root.rows.length == 0;
     callback row-needs-art(int);
     callback row-like(int);
     callback row-menu(int, length, length);
@@ -1236,6 +1278,7 @@ export component AppWindow inherits Window {
 
         VerticalLayout {
             bar := TopBar {
+                pad: root.content-pad;
                 wide: root.width > 900px;
                 page: root.page;
                 avatar: root.avatar;
@@ -1282,6 +1325,7 @@ export component AppWindow inherits Window {
                                 spacing: 16px;
                                 if root.page == 3: Hero {
                                     narrow: root.narrow;
+                                    collapse: root.list-long ? clamp(root.list-scroll / 220px, 0, 1) : 0;
                                     name: root.page-title;
                                     sub: root.sub;
                                     desc: root.desc;
@@ -1363,13 +1407,38 @@ export component AppWindow inherits Window {
                                 }
                                 list-box := Rectangle {
                                     vertical-stretch: 1;
-                                    opacity: root.list-entered ? 1 : 0;
+                                    opacity: root.list-entered || root.skeleton ? 1 : 0;
                                     animate opacity { duration: root.list-entered ? 260ms : 140ms; easing: ease-out; }
+                                    // quiet placeholder rows while a list loads (same left line and row height)
+                                    if root.skeleton: VerticalLayout {
+                                        alignment: start;
+                                        for i in 9: Rectangle {
+                                            height: Theme.row-h;
+                                            HorizontalLayout {
+                                                spacing: 14px;
+                                                Rectangle {
+                                                    y: (parent.height - self.height) / 2;
+                                                    width: Theme.cover;
+                                                    height: Theme.cover;
+                                                    border-radius: Theme.cover-radius;
+                                                    background: Theme.surface;
+                                                }
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    spacing: 8px;
+                                                    Rectangle { width: 120px + mod(i * 53, 110) * 1px; height: 11px; border-radius: 5px; background: Theme.surface; }
+                                                    Rectangle { width: 70px + mod(i * 31, 60) * 1px; height: 9px; border-radius: 4px; background: Theme.surface; opacity: 0.7; }
+                                                }
+                                            }
+                                        }
+                                    }
                                     if root.view == 0: ListView {
                                         x: -8px;
                                         y: root.list-entered ? 0px : 12px;
-                                        width: parent.width + 8px;
+                                        width: parent.width + 16px;
                                         height: parent.height;
+                                        changed viewport-y => { root.list-scroll = -self.viewport-y; }
+                                        changed viewport-height => { root.list-long = self.viewport-height > self.height + 420px; }
                                         animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
                                         for row[i] in root.rows: Rectangle {
                                             height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
@@ -1391,6 +1460,8 @@ export component AppWindow inherits Window {
                                     if root.view == 1: Flickable {
                                         y: root.list-entered ? 0px : 12px;
                                         height: parent.height;
+                                        changed viewport-y => { root.list-scroll = -self.viewport-y; }
+                                        changed viewport-height => { root.list-long = self.viewport-height > self.height + 420px; }
                                         animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
                                         property <length> gap: 22px;
                                         property <int> cols: max(2, floor((self.width + gap) / (190px + gap)));
@@ -1411,7 +1482,7 @@ export component AppWindow inherits Window {
                             }
                             if root.with-side: VerticalLayout {
                                 width: 290px;
-                                padding-top: 30px;
+                                padding-top: 36px;
                                 SideList {
                                     items: root.side;
                                     clicked(i) => { root.side-clicked(i); root.refocus(); }
@@ -1423,11 +1494,11 @@ export component AppWindow inherits Window {
                     }
                 }
                 // state text over the list area (loading / empty / error)
-                if root.view != 2 && (root.error != "" || ((root.view == 0 && root.rows.length == 0) || (root.view == 1 && root.cards.length == 0))): Text {
+                if root.view != 2 && (root.error != "" || (!root.loading && ((root.view == 0 && root.rows.length == 0) || (root.view == 1 && root.cards.length == 0)))): Text {
                     y: parent.height * 0.45;
                     width: parent.width;
                     height: 40px;
-                    text: root.error != "" ? root.error : root.loading ? @tr("Loading…") : @tr("Nothing here yet");
+                    text: root.error != "" ? root.error : @tr("Nothing here yet");
                     horizontal-alignment: center;
                     vertical-alignment: center;
                     font-size: 14px;

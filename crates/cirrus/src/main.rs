@@ -924,7 +924,9 @@ fn wire(ui: &AppWindow) {
                     let q = s.play_list();
                     let start = q.iter().position(|t| t.id == play.id).unwrap_or(0);
                     let context = s.context(&ui);
-                    s.daemon(Request::Play { tracks: q, start, context, shuffle: false });
+                    // keep the user's shuffle setting
+                    let shuffle = s.status.shuffle;
+                    s.daemon(Request::Play { tracks: q, start, context, shuffle });
                 }
                 None => {}
             }
