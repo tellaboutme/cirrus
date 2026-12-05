@@ -9,10 +9,19 @@ use tokio::sync::mpsc;
 fn spawn_daemon() {
     use std::os::unix::process::CommandExt;
     let exe = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("cirrusd"))).filter(|p| p.exists());
-    let mut cmd = std::process::Command::new(exe.unwrap_or_else(|| "cirrusd".into()));
+    let exe = exe.unwrap_or_else(|| "cirrusd".into());
+    // `setsid -f` forks it off entirely: not our child, so killing the window's process tree
+    // (e.g. a "kill window" key) never stops the music.
+    let mut cmd = std::process::Command::new("setsid");
+    cmd.arg("-f").arg(&exe);
     cmd.process_group(0).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-    match cmd.spawn() {
-        // The daemon outlives us; reap it if it exits while we run.
+    let spawned = cmd.spawn().or_else(|_| {
+        let mut direct = std::process::Command::new(&exe);
+        direct.process_group(0).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        direct.spawn()
+    });
+    match spawned {
+        // reap the launcher (or the daemon itself) when it exits
         Ok(mut c) => drop(std::thread::spawn(move || c.wait())),
         Err(e) => tracing::warn!("cannot start cirrusd: {e}"),
     }

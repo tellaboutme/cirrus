@@ -14,7 +14,13 @@ pub const APP_ID: &str = "1578447383786946630";
 /// Discord accepts 5 SET_ACTIVITY per 20 s; within that, updates go out at once.
 const RATE_N: usize = 5;
 const RATE_WINDOW: Duration = Duration::from_secs(20);
-const RECONNECT: [u64; 4] = [5, 15, 30, 60];
+/// Reconnect backoff, s (a unix-socket connect costs nothing; Discord started later is found soon).
+const RECONNECT: [u64; 4] = [2, 5, 10, 20];
+/// A new track waits this long at most for its facts (avatar, plays, likes), so the card goes out
+/// complete in one update instead of two (Discord allows 5 updates per 20 s).
+const META_WAIT: Duration = Duration::from_millis(700);
+/// Bursts of updates (play, then loaded, then audio) are merged over this window.
+const COALESCE: Duration = Duration::from_millis(60);
 const TS_TOLERANCE_MS: i64 = 2500;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -287,7 +293,10 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
     let mut enabled = false;
     let mut show_paused = true;
     let mut np: Option<NowPlaying> = None;
-    let mut meta: Option<Meta> = None;
+    // facts by track id: resolving sends them for tracks about to play (hover, next in queue)
+    let mut metas: std::collections::HashMap<u64, Meta> = std::collections::HashMap::new();
+    let mut last_track = 0u64;
+    let mut hold: Option<(u64, tokio::time::Instant)> = None;
     let mut np_at = unix_ms();
     let mut sock: Option<UnixStream> = None;
     let mut shown: Option<Value> = None;
@@ -313,14 +322,28 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                     }
                     Cmd::ShowWhenPaused(p) => show_paused = p,
                     Cmd::Update(n) => { np = n; np_at = unix_ms(); }
-                    Cmd::Meta(m) => meta = Some(m),
+                    Cmd::Meta(m) => {
+                        if metas.len() > 256 { metas.clear(); }
+                        metas.insert(m.id, m);
+                    }
                 }
-                if enabled && sock.is_some() && send_at.is_none() {
+                if enabled && sock.is_some() {
                     let now = tokio::time::Instant::now();
                     while sent.front().is_some_and(|t| now.duration_since(*t) >= RATE_WINDOW) { sent.pop_front(); }
-                    // Coalesce bursts (track change = several updates) for a moment, then send.
-                    let earliest = now + Duration::from_millis(250);
-                    send_at = Some(if sent.len() < RATE_N { earliest } else { (sent[0] + RATE_WINDOW).max(earliest) });
+                    let id = np.as_ref().map(|n| n.track.id).unwrap_or(0);
+                    // a new track without its facts yet: hold the card (once, at most META_WAIT)
+                    // so it goes out whole in one update
+                    if id != 0 && id != last_track && hold.is_none_or(|(h, _)| h != id) {
+                        hold = Some((id, now + META_WAIT));
+                    }
+                    let mut at = now + COALESCE;
+                    if let Some((h, until)) = hold && h == id && !metas.contains_key(&id) {
+                        at = at.max(until);
+                    }
+                    if sent.len() >= RATE_N {
+                        at = at.max(sent[0] + RATE_WINDOW);
+                    }
+                    send_at = Some(at);
                 }
             }
             // Discord may send PING frames or close; drain so we notice a dead socket.
@@ -356,13 +379,19 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                     // Re-extrapolate the position to "now" so timestamps stay right.
                     let cur = np.clone().map(|mut n| {
                         if n.playing { n.position_ms += unix_ms().saturating_sub(np_at); }
-                        n.meta = meta.clone();
+                        n.meta = metas.get(&n.track.id).cloned();
                         n
                     });
+                    last_track = cur.as_ref().map(|n| n.track.id).unwrap_or(0);
                     let want = build_activity(cur.as_ref(), show_paused, lang, unix_ms());
                     if !same_activity(&want, &shown) && let Some(s) = sock.as_mut() {
                         nonce += 1;
                         if s.write_all(&set_activity(&want, nonce)).await.is_ok() {
+                            tracing::debug!(
+                                "discord: card sent ({}, facts: {})",
+                                if want.is_some() { "track" } else { "cleared" },
+                                want.as_ref().and_then(|w| w.pointer("/assets/large_text")).is_some()
+                            );
                             shown = want;
                             sent.push_back(now);
                         } else {

@@ -213,6 +213,10 @@ async fn run_daemon() {
         }
     }
     let _ = std::fs::remove_file(cirrus_proto::socket_path());
+    // State is saved and mpv is told to quit: leave now. Returning would wait for background
+    // work (e.g. the reaper of a window we started), leaving a socket-less ghost behind while a
+    // new daemon starts next to it.
+    std::process::exit(0);
 }
 
 fn fmt_ms(ms: u64) -> String {

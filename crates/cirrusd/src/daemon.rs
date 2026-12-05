@@ -10,7 +10,7 @@ use cirrus_player::{Engine, EngineEvent, Queue};
 use cirrus_proto::{Event, QueueView, Repeat, Request, Settings, Status, TrackRef, unix_ms};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -84,9 +84,10 @@ pub struct Daemon {
     resolving: bool,
     loading: bool,
     /// Tracks being resolved ahead of time (hover).
-    warming: std::collections::HashSet<u64>,
+    warming: HashSet<u64>,
     /// Track whose Discord facts were last fetched.
-    meta_for: u64,
+    /// Tracks whose Discord facts were sent already.
+    meta_known: Rc<RefCell<HashSet<u64>>>,
     tray: Option<Handle<Tray>>,
     tray_shown: (Option<u64>, bool),
     t_req: Instant,
@@ -143,7 +144,7 @@ impl Daemon {
             mpris: None,
             settings,
             discord: None,
-            meta_for: 0,
+            meta_known: Rc::new(RefCell::new(HashSet::new())),
             warming: Default::default(),
             resolving: false,
             loading: false,
@@ -517,8 +518,9 @@ impl Daemon {
                 let tx = self.tx.clone();
                 let generation = self.generation;
                 let yt = self.settings.youtube_fallback;
+                let sink = self.meta_sink();
                 tokio::task::spawn_local(async move {
-                    let url = resolve(&api, t.id, yt).await;
+                    let url = resolve(&api, t.id, yt, sink).await;
                     let _ = tx.send(Msg::Resolved { generation, id: t.id, url });
                 });
             }
@@ -542,14 +544,21 @@ impl Daemon {
         });
     }
 
+    fn meta_sink(&self) -> MetaSink {
+        if self.meta_known.borrow().len() > 2000 {
+            self.meta_known.borrow_mut().clear();
+        }
+        self.discord.clone().map(|d| (d, self.meta_known.clone()))
+    }
+
     fn prefetch_next(&self) {
         let Some(next) = self.queue.peek_next() else { return };
         if self.urls.get(&next.id).is_some_and(|(u, at)| url_fresh(u, *at)) {
             return;
         }
-        let (api, tx, id, yt) = (self.api.clone(), self.tx.clone(), next.id, self.settings.youtube_fallback);
+        let (api, tx, id, yt, sink) = (self.api.clone(), self.tx.clone(), next.id, self.settings.youtube_fallback, self.meta_sink());
         tokio::task::spawn_local(async move {
-            let url = resolve(&api, id, yt).await.ok();
+            let url = resolve(&api, id, yt, sink).await.ok();
             let _ = tx.send(Msg::Prefetched { id, url });
         });
     }
@@ -562,9 +571,9 @@ impl Daemon {
         if self.urls.get(&id).is_some_and(|(u, at)| url_fresh(u, *at)) || self.warming.len() >= 3 || !self.warming.insert(id) {
             return;
         }
-        let (api, tx, yt) = (self.api.clone(), self.tx.clone(), self.settings.youtube_fallback);
+        let (api, tx, yt, sink) = (self.api.clone(), self.tx.clone(), self.settings.youtube_fallback, self.meta_sink());
         tokio::task::spawn_local(async move {
-            let url = resolve(&api, id, yt).await.ok();
+            let url = resolve(&api, id, yt, sink).await.ok();
             let _ = tx.send(Msg::Prefetched { id, url });
         });
     }
@@ -666,9 +675,12 @@ impl Daemon {
                 n
             });
             let _ = d.send(discord::Cmd::Update(np));
-            // Track facts for the card (avatar, plays, likes): once per track.
-            if let Some(id) = track.as_ref().map(|t| t.id).filter(|id| *id != self.meta_for) {
-                self.meta_for = id;
+            // Track facts for the card (avatar, plays, likes): once per track, and only when
+            // resolving (which fetches the track anyway) did not already deliver them.
+            if let Some(id) = track.as_ref().map(|t| t.id)
+                && !self.resolving
+                && self.meta_known.borrow_mut().insert(id)
+            {
                 let (api, d) = (self.api.clone(), d.clone());
                 tokio::task::spawn_local(async move {
                     if let Ok(t) = api.track(id).await {
@@ -753,9 +765,16 @@ fn url_fresh(u: &str, at: Instant) -> bool {
     }
 }
 
-async fn resolve(api: &Api, id: u64, youtube: bool) -> Result<String, String> {
+/// Track facts for the Discord card, sent as a by-product of resolving (no second request).
+type MetaSink = Option<(mpsc::UnboundedSender<discord::Cmd>, Rc<RefCell<HashSet<u64>>>)>;
+
+async fn resolve(api: &Api, id: u64, youtube: bool, meta: MetaSink) -> Result<String, String> {
     let t0 = std::time::Instant::now();
     let mut t = api.track(id).await.map_err(|e| e.to_string())?;
+    if let Some((d, known)) = meta {
+        known.borrow_mut().insert(id);
+        let _ = d.send(discord::Cmd::Meta(discord_meta(&t)));
+    }
     tracing::debug!("track {id}: info in {:?}", t0.elapsed());
     if t.playability() != Playability::Playable {
         // DRM-only or blocked here: another open upload of the same recording on SoundCloud,
