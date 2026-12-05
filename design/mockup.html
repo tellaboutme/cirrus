@@ -116,6 +116,6 @@ tracks.forEach((tr,i)=>{const cls=i===0?"play":i===4?"drm":i===2?"hov":"";
  let w="";for(let j=0;j<48;j++){const h=6+Math.round(22*Math.abs(Math.sin(j*.37+i)*.7+rnd()*.3));w+=`<span class="${i===0&&j<18?"done":""}" style="height:${h}px"></span>`;}
  L.insertAdjacentHTML("beforeend",`<div class="row ${cls}"><div class="idx">${i===0?"▶":i+1}</div><div class="cov" style="background:linear-gradient(135deg,${g[i][0]},${g[i][1]})"></div>
  <div class="tt"><div class="t">${tr[0]}${i===4?'<span class="tag">DRM · в браузере</span>':''}</div><div class="a">${tr[1]}</div></div><div class="wave">${w}</div>
- <div class="likes">♡ ${tr[2]}</div><div class="dur">${tr[3]}</div></div>`);});
+ <div class="likes"><svg style="display:inline;vertical-align:-1px;margin-right:4px" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>${tr[2]}</div><div class="dur">${tr[3]}</div></div>`);});
 document.getElementById("nowcov").style.background=`linear-gradient(135deg,${g[0][0]},${g[0][1]})`;
 </script></body></html>
