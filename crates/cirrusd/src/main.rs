@@ -194,6 +194,7 @@ async fn run_daemon() {
         }
     }
 
+    d.announce().await;
     tokio::task::spawn_local(ipc::serve(listener, tx.clone(), events.clone()));
     let quit_tx = tx.clone();
     tokio::task::spawn_local(async move {

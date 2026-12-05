@@ -176,6 +176,11 @@ impl Daemon {
         self.discord = Some(tx);
     }
 
+    /// Tell MPRIS, the tray and Discord about the restored state (before anything changes).
+    pub async fn announce(&mut self) {
+        self.publish(false).await;
+    }
+
     pub fn set_tray(&mut self, h: Handle<Tray>) {
         self.tray = Some(h);
     }
