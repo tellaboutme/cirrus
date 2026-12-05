@@ -55,6 +55,10 @@ impl Engine {
                 ("gapless-audio", "yes"),
                 ("audio-stream-silence", "yes"),
                 ("audio-client-name", "cirrus"),
+                // One fixed output format: the device is never reopened between 44.1 and 48 kHz
+                // tracks (a reopen is the click at a track start).
+                ("audio-samplerate", "48000"),
+                ("audio-channels", "stereo"),
                 ("volume-max", "100"),
                 ("user-agent", "Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0"),
             ] {
@@ -80,9 +84,21 @@ impl Engine {
     }
 
     pub fn load(&self, url: &str, start_ms: u64, paused: bool) -> Result<(), String> {
-        self.mpv.set_property("pause", paused).map_err(|e| e.to_string())?;
-        let opts = format!("start={:.3}", start_ms as f64 / 1000.0);
-        self.mpv.command("loadfile", &[url, "replace", "-1", &opts]).map_err(|e| e.to_string())
+        // The previous file may still sit there paused: unpause only after it is replaced, so not
+        // a sample of it sounds.
+        if paused {
+            self.mpv.set_property("pause", true).map_err(|e| e.to_string())?;
+        }
+        let mut opts = format!("start={:.3}", start_ms as f64 / 1000.0);
+        if start_ms == 0 {
+            // 20 ms fade-in: no click from a track that starts at full level
+            opts.push_str(",af=lavfi=[afade=t=in:d=0.02]");
+        }
+        self.mpv.command("loadfile", &[url, "replace", "-1", &opts]).map_err(|e| e.to_string())?;
+        if !paused {
+            self.mpv.set_property("pause", false).map_err(|e| e.to_string())?;
+        }
+        Ok(())
     }
 
     pub fn stop(&self) {
@@ -102,7 +118,11 @@ impl Engine {
     /// Costs ~2 % CPU while paused, so it is switched off after a grace period.
     pub fn set_keep_alive(&self, on: bool) {
         let _ = self.mpv.set_property("audio-stream-silence", on);
-        let _ = self.mpv.command("ao-reload", &[]);
+        // Only releasing the device needs a reload (silent: we are paused). Reloading when turning
+        // it back on would reopen the device just as the music starts: an audible pop.
+        if !on {
+            let _ = self.mpv.command("ao-reload", &[]);
+        }
     }
 
     pub fn set_volume(&self, v: u8) {

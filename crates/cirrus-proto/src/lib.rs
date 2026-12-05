@@ -54,6 +54,8 @@ pub enum Request {
     RegisterUi,
     /// Show the window: raise the running UI or start one (tray, MPRIS Raise).
     ShowUi,
+    /// Tray icon click: show the window, or hide it to the tray if it is in front.
+    ToggleUi,
     SetSettings(Settings),
     /// The pointer rests on this track: get its stream URL now, so a click starts it at once.
     Warm(u64),
@@ -142,6 +144,8 @@ pub enum Event {
     Settings(Settings),
     /// The window should come to the front.
     Raise,
+    /// Tray icon clicked: hide the window if the user is looking at it, else bring it up.
+    Toggle,
 }
 
 pub fn socket_path() -> PathBuf {

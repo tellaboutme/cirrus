@@ -383,6 +383,13 @@ impl Daemon {
                 self.urls.clear();
             }
             Request::ShowUi => self.show_ui(),
+            Request::ToggleUi => {
+                if self.ui_clients > 0 {
+                    let _ = self.events.send(Event::Toggle);
+                } else {
+                    self.show_ui();
+                }
+            }
             Request::Snapshot => {
                 self.refresh_position();
                 let _ = self.events.send(self.snapshot());
@@ -400,9 +407,12 @@ impl Daemon {
     async fn set_paused(&mut self, paused: bool) {
         if !self.loaded {
             if self.resolving || self.loading {
-                // Still resolving/loading: remember the wish; the load uses it.
+                // Still resolving/loading: remember the wish; the load uses it. (While resolving,
+                // the paused file in mpv is still the previous track: leave it alone.)
                 self.status.playing = !paused;
-                self.engine.set_paused(paused);
+                if self.loading {
+                    self.engine.set_paused(paused);
+                }
                 self.publish(false).await;
             } else if !paused && self.queue.current().is_some() {
                 let pos = self.status.position_ms;
@@ -497,8 +507,10 @@ impl Daemon {
         match self.urls.get(&t.id).filter(|(u, at)| url_fresh(u, *at)).map(|(u, _)| u.clone()) {
             Some(u) => self.load_url(&u, start_ms, paused),
             None => {
-                // The previous file must not keep playing (or report "loaded") under this title.
-                self.engine.stop();
+                // The previous file must not keep playing under this title: pause it (stopping
+                // would close the audio device, and reopening it clicks). Its events are ignored
+                // while nothing is `loaded`, and the next loadfile replaces it.
+                self.engine.set_paused(true);
                 self.loading = false;
                 self.resolving = true;
                 let api = self.api.clone();

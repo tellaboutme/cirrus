@@ -2044,6 +2044,14 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             Event::Raise => {
                 let _ = ui.show();
             }
+            // In front: off to the tray (the UI process ends; music goes on). Elsewhere: bring it up.
+            Event::Toggle => {
+                if ui.get_window_focused() {
+                    let _ = ui.hide();
+                } else {
+                    let _ = ui.show();
+                }
+            }
         },
     }
 }

@@ -39,7 +39,7 @@ impl ksni::Tray for Tray {
         ksni::ToolTip { title: "cirrus".into(), description: self.title.clone(), ..Default::default() }
     }
     fn activate(&mut self, _x: i32, _y: i32) {
-        let _ = self.tx.send(Request::ShowUi);
+        let _ = self.tx.send(Request::ToggleUi);
     }
     fn menu(&self) -> Vec<MenuItem<Self>> {
         let item = |label: &str, req: Request| -> MenuItem<Self> {

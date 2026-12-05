@@ -1067,12 +1067,13 @@ component Hero inherits VerticalLayout {
         border-radius: 16px;
         clip: true;
         background: @linear-gradient(120deg, root.c1 0%, root.c2 100%);
+        // the banner stands still: no parallax, and folding crops it from below instead of rescaling
         Image {
             source: root.banner;
-            x: -24px - root.px * 40px;
-            y: -14px - root.py * 24px;
-            width: parent.width + 48px;
-            height: parent.height + 28px;
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: root.narrow ? 96px : 150px;
             image-fit: cover;
             opacity: root.has-banner ? 1 : 0;
             animate opacity { duration: 420ms; easing: ease-out; }
