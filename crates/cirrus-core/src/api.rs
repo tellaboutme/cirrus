@@ -231,39 +231,6 @@ impl Api {
         Ok(stubs.into_iter().filter(|t| !t.is_stub()).collect())
     }
 
-    /// Followed artists with something new ("stories" above the feed on soundcloud.com).
-    pub async fn artist_shortcuts(&self) -> Result<Vec<(User, bool)>> {
-        #[derive(serde::Deserialize)]
-        struct S {
-            user: User,
-            #[serde(default)]
-            has_read: bool,
-        }
-        let p: Page<S> = self.page("/me/artist-shortcuts?limit=30&linked_partitioning=1").await?;
-        Ok(p.collection.into_iter().map(|s| (s.user, s.has_read)).collect())
-    }
-
-    /// Track ids of one artist's stories (their new uploads and reposts), oldest first.
-    pub async fn story_track_ids(&self, user: Id) -> Result<Vec<Id>> {
-        #[derive(serde::Deserialize)]
-        struct T {
-            id: Id,
-        }
-        #[derive(serde::Deserialize)]
-        struct Story {
-            snippeted_track: Option<T>,
-        }
-        #[derive(serde::Deserialize)]
-        struct R {
-            #[serde(default)]
-            stories: Vec<Story>,
-        }
-        let r: R = self.get(&format!("/me/artist-shortcuts/stories/soundcloud:users:{user}")).await?;
-        let mut ids: Vec<Id> = r.stories.into_iter().filter_map(|s| s.snippeted_track.map(|t| t.id)).collect();
-        ids.reverse();
-        Ok(ids)
-    }
-
     pub async fn track(&self, id: Id) -> Result<Track> {
         self.get(&format!("/tracks/{id}")).await
     }

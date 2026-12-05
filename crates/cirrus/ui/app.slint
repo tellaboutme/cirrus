@@ -69,6 +69,7 @@ export global Player {
     in property <bool> playing;
     in property <bool> buffering;
     in property <float> progress;
+    in property <bool> smooth;
     in property <string> position;
     in property <string> duration;
     in property <float> volume: 0.7;
@@ -95,6 +96,8 @@ export global Prefs {
     in-out property <bool> discord;
     in-out property <bool> notifications;
     in-out property <bool> autoplay;
+    in-out property <bool> youtube;
+    in property <bool> youtube-ok;
     in-out property <bool> close-to-tray;
     // 0: 150 MB, 1: 300 MB, 2: 600 MB
     in-out property <int> cache;
@@ -148,7 +151,6 @@ component TrackRow inherits Rectangle {
     callback menu(length, length);
     property <bool> show-wave: root.width > 820px;
     property <bool> show-likes: root.width > 540px;
-    property <bool> show-num: root.width > 460px;
     height: Theme.row-h;
     border-radius: Theme.radius;
     background: ta.has-hover || item.playing ? Theme.surface : transparent;
@@ -167,26 +169,6 @@ component TrackRow inherits Rectangle {
         padding-left: 8px;
         padding-right: 6px;
         spacing: 14px;
-        if root.show-num: Rectangle {
-            width: 30px;
-            if item.playing: Icon {
-                source: Player.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg");
-                width: 12px;
-                height: 12px;
-                x: parent.width - self.width - 2px;
-                tint: Theme.accent;
-            }
-            if !item.playing: Text {
-                width: parent.width;
-                height: parent.height;
-                text: item.num > 0 ? item.num : "";
-                horizontal-alignment: right;
-                vertical-alignment: center;
-                font-size: 12px;
-                font-weight: 500;
-                color: Theme.faint;
-            }
-        }
         Cover {
             width: Theme.cover;
             height: Theme.cover;
@@ -195,6 +177,18 @@ component TrackRow inherits Rectangle {
             has-art: item.has-art;
             c1: item.c1;
             c2: item.c2;
+            // playing / hover: play-pause mark over the cover (no number column: rows line up with the page)
+            Rectangle {
+                background: #0e0d10a0;
+                opacity: item.playing || ta.has-hover ? 1 : 0;
+                animate opacity { duration: Theme.fast; }
+                Icon {
+                    source: item.playing && Player.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg");
+                    width: 18px;
+                    height: 18px;
+                    tint: item.playing ? Theme.accent : #ffffff;
+                }
+            }
         }
         VerticalLayout {
             alignment: center;
@@ -589,6 +583,7 @@ component PlayerBar inherits Rectangle {
                 Slider {
                     horizontal-stretch: 1;
                     value: Player.progress;
+                    smooth: Player.smooth;
                     fill: Player.buffering ? Theme.faint : Theme.accent;
                     changed(v) => { Player.seek(v); }
                 }
@@ -699,36 +694,36 @@ component SettingsView inherits Rectangle {
     ta := TouchArea {
         property <float> mx: self.has-hover ? self.mouse-x / max(1px, self.width) - 0.5 : 0;
         property <float> my: self.has-hover ? self.mouse-y / max(1px, self.height) - 0.5 : 0;
+        // Only the pointer offset is animated: resizing moves everything at once.
+        property <float> sx: self.mx;
+        property <float> sy: self.my;
+        animate sx, sy { duration: 900ms; easing: ease-out; }
         Rectangle {
             width: 720px;
             height: 720px;
-            x: parent.width * 0.1 - 360px + ta.mx * 60px;
-            y: parent.height * 0.15 - 360px + ta.my * 60px;
+            x: parent.width * 0.1 - 360px + ta.sx * 60px;
+            y: parent.height * 0.15 - 360px + ta.sy * 60px;
             background: @radial-gradient(circle, #b5a0c840 0%, #b5a0c800 68%);
-            animate x, y { duration: 1100ms; easing: ease-out; }
         }
         Rectangle {
             width: 640px;
             height: 640px;
-            x: parent.width * 0.92 - 320px - ta.mx * 90px;
-            y: parent.height * 0.3 - 320px - ta.my * 90px;
+            x: parent.width * 0.92 - 320px - ta.sx * 90px;
+            y: parent.height * 0.3 - 320px - ta.sy * 90px;
             background: @radial-gradient(circle, #7d8cff30 0%, #7d8cff00 68%);
-            animate x, y { duration: 1300ms; easing: ease-out; }
         }
         Rectangle {
             width: 760px;
             height: 760px;
-            x: parent.width * 0.5 - 380px + ta.mx * 130px;
-            y: parent.height * 1.02 - 380px + ta.my * 130px;
+            x: parent.width * 0.5 - 380px + ta.sx * 130px;
+            y: parent.height * 1.02 - 380px + ta.sy * 130px;
             background: @radial-gradient(circle, #d98fb428 0%, #d98fb400 68%);
-            animate x, y { duration: 1500ms; easing: ease-out; }
         }
         panel := Rectangle {
             width: min(parent.width - (root.narrow ? 20px : 56px), 660px);
             height: parent.height - (root.narrow ? 20px : 48px);
-            x: (parent.width - self.width) / 2 - ta.mx * 12px;
-            y: (parent.height - self.height) / 2 - ta.my * 10px;
-            animate x, y { duration: 1100ms; easing: ease-out; }
+            x: (parent.width - self.width) / 2 - ta.sx * 12px;
+            y: (parent.height - self.height) / 2 - ta.sy * 10px;
             background: #151418d9;
             border-radius: 22px;
             border-width: 1px;
@@ -823,6 +818,11 @@ component SettingsView inherits Rectangle {
                             VerticalLayout { alignment: center; Switch { on: Prefs.autoplay; toggled => { Prefs.autoplay = !Prefs.autoplay; Prefs.changed(); } } }
                         }
                         SettingRow {
+                            label: @tr("Play protected tracks from YouTube");
+                            hint: Prefs.youtube-ok ? @tr("SoundCloud plays some tracks only in the browser: the same recording is found on YouTube") : @tr("Needs yt-dlp");
+                            VerticalLayout { alignment: center; Switch { on: Prefs.youtube && Prefs.youtube-ok; toggled => { if Prefs.youtube-ok { Prefs.youtube = !Prefs.youtube; Prefs.changed(); } } } }
+                        }
+                        SettingRow {
                             label: @tr("Track notifications");
                             VerticalLayout { alignment: center; Switch { on: Prefs.notifications; toggled => { Prefs.notifications = !Prefs.notifications; Prefs.changed(); } } }
                         }
@@ -893,8 +893,6 @@ component HeroActions inherits HorizontalLayout {
         clicked => { root.action-clicked(); }
     }
     IconButton { box: 38px; icon: @image-url("icons/station.svg"); clicked => { root.station(); } }
-    PillButton { compact: root.compact; primary: true; icon: @image-url("icons/play.svg"); text: @tr("Play"); clicked => { root.play(false); } }
-    PillButton { compact: true; icon: @image-url("icons/shuffle.svg"); clicked => { root.play(true); } }
 }
 
 // Profile header: banner, avatar overlapping it, name, stats, follow/station/play, about text.
@@ -989,8 +987,7 @@ component Hero inherits VerticalLayout {
         }
     }
     if root.narrow: HorizontalLayout {
-        padding-left: 12px;
-        padding-top: 10px;
+        padding-top: 4px;
         alignment: start;
         HeroActions {
             compact: true;
@@ -1006,9 +1003,9 @@ component Hero inherits VerticalLayout {
         animate height { duration: 280ms; easing: ease-in-out; }
         clip: true;
         dt := Text {
-            x: root.narrow ? 12px : 26px;
+            x: 0;
             y: 0;
-            width: parent.width - 2 * self.x;
+            width: parent.width;
             height: self.preferred-height;
             text: root.desc;
             wrap: word-wrap;
@@ -1018,67 +1015,6 @@ component Hero inherits VerticalLayout {
             animate color { duration: Theme.medium; }
         }
         dta := TouchArea { mouse-cursor: pointer; clicked => { root.open = !root.open; } }
-    }
-}
-
-// Followed artists with new uploads: avatars in lilac rings, like stories.
-component StoryStrip inherits Flickable {
-    in property <[Card]> items;
-    in property <bool> loading;
-    callback clicked(int);
-    callback needs-art(int);
-    height: 94px;
-    viewport-width: max(self.width, root.items.length * 80px);
-    if root.loading && root.items.length == 0: Rectangle {
-        for i in 9: Rectangle {
-            x: i * 80px + 7px;
-            y: 3px;
-            width: 62px;
-            height: 62px;
-            border-radius: 31px;
-            background: Theme.surface;
-        }
-    }
-    for c[i] in root.items: Rectangle {
-        x: i * 80px;
-        width: 76px;
-        height: 94px;
-        init => { root.needs-art(i); }
-        sta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(i); } }
-        Rectangle {
-            x: 7px;
-            y: 3px;
-            width: 62px;
-            height: 62px;
-            border-radius: 31px;
-            border-width: 2px;
-            border-color: c.on ? Theme.accent : Theme.line;
-            animate border-color { duration: Theme.medium; }
-            Cover {
-                x: 4px;
-                y: 4px;
-                width: 54px;
-                height: 54px;
-                round: true;
-                art: c.art;
-                has-art: c.has-art;
-                c1: c.c1;
-                c2: c.c2;
-                opacity: sta.has-hover ? 0.8 : 1;
-                animate opacity { duration: Theme.medium; }
-            }
-        }
-        Text {
-            y: 71px;
-            x: 2px;
-            width: parent.width - 4px;
-            text: c.title;
-            font-size: 11px;
-            font-weight: 600;
-            color: sta.has-hover ? Theme.text : Theme.muted;
-            horizontal-alignment: center;
-            overflow: elide;
-        }
     }
 }
 
@@ -1186,8 +1122,6 @@ export component AppWindow inherits Window {
     in property <string> desc;
     in property <[Stat]> stats;
     // feed
-    in property <[Card]> stories;
-    in property <bool> stories-loading;
     in property <[Card]> side;
     in property <bool> feed-reposts: true;
     // page transitions: Rust flips `entered` false→true on navigation, `list-entered` when content arrives
@@ -1218,8 +1152,6 @@ export component AppWindow inherits Window {
     callback menu-action(int);
     callback picker-chosen(int);
     callback picker-create(string);
-    callback story-clicked(int);
-    callback story-needs-art(int);
     callback side-clicked(int);
     callback side-follow(int);
     callback side-needs-art(int);
@@ -1354,7 +1286,7 @@ export component AppWindow inherits Window {
                                         clicked => { root.header-action(); }
                                     }
                                 }
-                                if root.view == 0 && root.page != 7: VerticalLayout {
+                                if root.view == 0 && (root.page == 1 || root.page == 4 || root.page == 8): VerticalLayout {
                                     alignment: center;
                                     HorizontalLayout {
                                         spacing: 8px;
@@ -1363,15 +1295,9 @@ export component AppWindow inherits Window {
                                     }
                                 }
                             }
-                            if root.page == 0 && (root.stories-loading || root.stories.length > 0): StoryStrip {
-                                items: root.stories;
-                                loading: root.stories-loading;
-                                clicked(i) => { root.story-clicked(i); root.refocus(); }
-                                needs-art(i) => { root.story-needs-art(i); }
-                            }
                             if root.chips.length > 0: Flickable {
                                 height: 32px;
-                                viewport-width: max(self.width, chip-row.preferred-width);
+                                content-width: max(self.width, chip-row.preferred-width);
                                 chip-row := HorizontalLayout {
                                     spacing: 8px;
                                     alignment: start;
@@ -1383,6 +1309,8 @@ export component AppWindow inherits Window {
                                 opacity: root.list-entered ? 1 : 0;
                                 animate opacity { duration: root.list-entered ? 220ms : 0ms; easing: ease-out; }
                                 if root.view == 0: ListView {
+                                    x: -8px;
+                                    width: parent.width + 8px;
                                     for row[i] in root.rows: Rectangle {
                                         height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
                                         if row.kind == 1: DividerRow {
@@ -1444,7 +1372,7 @@ export component AppWindow inherits Window {
                 }
                 // swipe from the left edge = back
                 if root.can-back: Rectangle {
-                    x: -46px + min(root.swipe, 150px) * 0.55 + (edge.has-hover && !root.swiping ? 12px : 0px);
+                    x: -46px + min(root.swipe, 150px) * 0.55 + (edge.has-hover && !root.swiping ? 20px : 0px);
                     y: (parent.height - self.height) / 2;
                     width: 42px;
                     height: 42px;
@@ -1456,7 +1384,6 @@ export component AppWindow inherits Window {
                     animate x { duration: root.swiping ? 0ms : 220ms; easing: ease-out; }
                     animate opacity, background { duration: Theme.medium; }
                     Icon {
-                        x: parent.width - self.width - 7px;
                         source: @image-url("icons/chevron-left.svg");
                         width: 18px;
                         height: 18px;

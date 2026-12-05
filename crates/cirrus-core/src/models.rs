@@ -132,6 +132,18 @@ fn is_drm(protocol: &str) -> bool {
     protocol.starts_with("ctr-") || protocol.starts_with("cbc-")
 }
 
+/// DRM-only / preview / blocked tracks are played from YouTube (yt-dlp) when this is on.
+pub static FALLBACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Turn the YouTube fallback on if wanted and yt-dlp is installed.
+pub fn set_fallback(want: bool) {
+    FALLBACK.store(want && ytdlp_installed(), std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn ytdlp_installed() -> bool {
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("yt-dlp").is_file()))
+}
+
 impl Track {
     /// A placeholder with only the id (filled by `Api::fill_stubs`).
     pub fn stub(id: Id) -> Track {
@@ -150,6 +162,11 @@ impl Track {
             .filter(|a| !a.trim().is_empty())
             .or(self.user.as_ref().map(|u| u.username.as_str()))
             .unwrap_or("")
+    }
+
+    /// Playable here: an open stream, or (fallback on) anything the daemon may find elsewhere.
+    pub fn streamable(&self) -> bool {
+        FALLBACK.load(std::sync::atomic::Ordering::Relaxed) || self.playability() == Playability::Playable
     }
 
     pub fn playability(&self) -> Playability {

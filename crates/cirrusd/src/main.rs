@@ -2,8 +2,9 @@
 
 mod daemon;
 mod ipc;
+mod youtube;
 
-use cirrus_core::{Api, Secret, bsc_import, keystore, models::Playability, track_ref};
+use cirrus_core::{Api, Secret, bsc_import, keystore, track_ref};
 use cirrus_proto::{Event, Repeat, Request, unix_ms};
 use std::cell::RefCell;
 use std::io::Read;
@@ -11,7 +12,7 @@ use std::rc::Rc;
 
 fn usage() -> ! {
     eprintln!(
-        "usage: cirrusd [command]\n  (none)                 run the player daemon\n  ctl <toggle|next|prev|status|quit|play-likes [--shuffle]>\n  login --import-bsc     import the SoundCloud login from BetterSoundCloud into the keyring\n  login --paste          read an OAuth token from stdin into the keyring\n  logout                 remove the token from the keyring\n  whoami                 show the signed-in user\n  likes                  count your liked tracks (all pages)"
+        "usage: cirrusd [command]\n  (none)                 run the player daemon\n  ctl <toggle|next|prev|status|quit|play-likes [--shuffle]|play <track id>…>\n  login --import-bsc     import the SoundCloud login from BetterSoundCloud into the keyring\n  login --paste          read an OAuth token from stdin into the keyring\n  logout                 remove the token from the keyring\n  whoami                 show the signed-in user\n  likes                  count your liked tracks (all pages)"
     );
     std::process::exit(2)
 }
@@ -247,17 +248,28 @@ async fn ctl(args: &[&str]) -> cirrus_core::Result<()> {
         .await
         .map_err(io)?,
         ["play-likes", rest @ ..] => {
+            cirrus_core::models::set_fallback(cirrus_core::settings::load().youtube_fallback);
             let api = signed_in().await?;
             let me = api.me().await?;
             let first = api.track_likes(me.id, 200).await?;
             let all = api.all(first, 5000).await?;
-            let tracks: Vec<_> = all.iter().filter(|l| l.track.playability() == Playability::Playable).map(|l| track_ref(&l.track)).collect();
+            let tracks: Vec<_> = all.iter().filter(|l| l.track.streamable()).map(|l| track_ref(&l.track)).collect();
             let n = tracks.len();
             let shuffle = rest.contains(&"--shuffle");
             let start = if shuffle { (unix_ms() as usize) % n.max(1) } else { 0 };
             let reqs = [Request::Play { tracks, start, context: "likes".into(), shuffle }];
             ipc::call(&reqs, |e| matches!(e, Event::Queue(_))).await.map_err(io)?;
             println!("playing {n} liked tracks{}", if shuffle { " (shuffled)" } else { "" });
+        }
+        ["play", ids @ ..] if !ids.is_empty() => {
+            let api = signed_in().await?;
+            let mut tracks = vec![];
+            for id in ids {
+                let t = api.track(id.parse().map_err(|_| io(std::io::Error::other("bad id")))?).await?;
+                tracks.push(track_ref(&t));
+            }
+            let reqs = [Request::Play { tracks, start: 0, context: "cli".into(), shuffle: false }];
+            ipc::call(&reqs, |e| matches!(e, Event::Queue(_))).await.map_err(io)?;
         }
         _ => usage(),
     }

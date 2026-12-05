@@ -742,6 +742,7 @@ dependencies = [
  "cirrus-integrations",
  "cirrus-player",
  "cirrus-proto",
+ "dirs",
  "postcard",
  "reqwest",
  "serde",

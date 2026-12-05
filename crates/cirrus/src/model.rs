@@ -1,6 +1,6 @@
 //! Plain data the net thread hands to the UI thread (Send, no Slint types) + formatting helpers.
 
-use cirrus_core::models::{ArtSize, Playability, Playlist, Track, User, art_url};
+use cirrus_core::models::{ArtSize, Playlist, Track, User, art_url};
 use cirrus_core::track_ref;
 use cirrus_proto::TrackRef;
 
@@ -131,7 +131,7 @@ pub fn item(t: &Track) -> Item {
     let art = real_art(t.artwork_url.as_deref()).or(real_art(t.user.as_ref().and_then(|u| u.avatar_url.as_deref())));
     Item {
         track: track_ref(t),
-        play: (t.playability() == Playability::Playable).then(|| track_ref(t)),
+        play: t.streamable().then(|| track_ref(t)),
         likes: t.likes_count,
         art_url: art.map(|u| art_url(u, ArtSize::S120)).unwrap_or_default(),
         wave_url: t.waveform_url.clone().unwrap_or_default(),

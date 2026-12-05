@@ -10,7 +10,7 @@ mod net;
 
 use cirrus_proto::{Event, QueueView, Repeat, Request, Settings, Status, TrackRef, unix_ms};
 use model::*;
-use net::{Content, NetCmd, Story, Sugg, UiMsg};
+use net::{Content, NetCmd, Sugg, UiMsg};
 use slint::{ComponentHandle, Model, ModelRc, SharedPixelBuffer, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -96,8 +96,6 @@ struct State {
     /// Start playing the list of this load generation when it arrives (stations).
     autoplay_gen: Option<u64>,
     reposted: HashSet<u64>,
-    stories: Vec<Story>,
-    story_model: Rc<VecModel<Card>>,
     side: Vec<CardItem>,
     side_model: Rc<VecModel<Card>>,
     banner_key: String,
@@ -353,9 +351,7 @@ fn main() {
     let sugg_model = Rc::new(VecModel::<Suggestion>::default());
     let menu_model = Rc::new(VecModel::<MenuEntry>::default());
     let picker_model = Rc::new(VecModel::<Card>::default());
-    let story_model = Rc::new(VecModel::<Card>::default());
     let side_model = Rc::new(VecModel::<Card>::default());
-    ui.set_stories(ModelRc::from(story_model.clone()));
     ui.set_side(ModelRc::from(side_model.clone()));
     ui.set_rows(ModelRc::from(rows.clone()));
     ui.set_cards(ModelRc::from(card_model.clone()));
@@ -406,8 +402,6 @@ fn main() {
         track_users: HashMap::new(),
         autoplay_gen: None,
         reposted: HashSet::new(),
-        stories: Vec::new(),
-        story_model: story_model.clone(),
         side: Vec::new(),
         side_model: side_model.clone(),
         banner_key: String::new(),
@@ -464,6 +458,9 @@ fn set_prefs(ui: &AppWindow, s: &Settings) {
     p.set_discord(s.discord);
     p.set_notifications(s.notifications);
     p.set_autoplay(s.autoplay);
+    p.set_youtube(s.youtube_fallback);
+    p.set_youtube_ok(cirrus_core::models::ytdlp_installed());
+    cirrus_core::models::set_fallback(s.youtube_fallback);
     p.set_close_to_tray(s.close_to_tray);
     p.set_redirect_uri(cirrus_core::official::REDIRECT.into());
     ui.set_feed_reposts(s.feed_reposts);
@@ -559,10 +556,12 @@ fn show_dir(ui: &AppWindow, page: Page, tab: i32, push: bool, from_left: bool) {
         s.header_key = key;
         let chips: Vec<SharedString> = page_tabs(&page, own, s.lang).into_iter().map(Into::into).collect();
         ui.set_chips(if chips.is_empty() { ModelRc::default() } else { ModelRc::new(VecModel::from(chips)) });
-        ui.set_stories_loading(page == Page::Feed && s.stories.is_empty());
-        // Page transition: jump to the start position without animation, then glide in.
-        ui.set_swiping(false);
-        ui.set_swipe(0.0);
+    }
+    // Page transition (new page, or any step through history — also between tabs of one page):
+    // jump to the start position without animation, then glide in. A finished swipe is reset here.
+    ui.set_swiping(false);
+    ui.set_swipe(0.0);
+    if !same_page || !push {
         ui.set_enter_back(from_left);
         ui.set_entered(false);
         let w = ui.as_weak();
@@ -1019,31 +1018,13 @@ fn wire(ui: &AppWindow) {
         ui.on_hero_station(move || {
             let Some(ui) = w.upgrade() else { return };
             let Some(st) = state() else { return };
-            if let Page::User(id) = st.borrow().page {
+            let page = st.borrow().page.clone();
+            if let Page::User(id) = page {
                 let name = ui.get_page_title().to_string();
                 open_station(&ui, format!("soundcloud:artist-stations:{id}"), name, true);
             }
         });
     }
-    {
-        ui.on_story_clicked(move |i| {
-            let Some(st) = state() else { return };
-            let mut s = st.borrow_mut();
-            let Some(story) = s.stories.get_mut(i as usize) else { return };
-            story.user.on = false;
-            let (name, user) = (story.user.title.clone(), story.user.id);
-            let card = s.card(&s.stories[i as usize].user);
-            s.story_model.set_row_data(i as usize, card);
-            s.send(NetCmd::PlayStory { user, name });
-        });
-    }
-    ui.on_story_needs_art(move |i| {
-        let Some(st) = state() else { return };
-        let mut s = st.borrow_mut();
-        if let Some(c) = s.stories.get(i as usize).map(|x| x.user.clone()) {
-            s.want(c.key(), &c.art_url, COVER_PX * 2);
-        }
-    });
     ui.on_side_needs_art(move |i| {
         let Some(st) = state() else { return };
         let mut s = st.borrow_mut();
@@ -1202,6 +1183,8 @@ fn wire(ui: &AppWindow) {
             set.discord = p.get_discord();
             set.notifications = p.get_notifications();
             set.autoplay = p.get_autoplay();
+            set.youtube_fallback = p.get_youtube();
+            cirrus_core::models::set_fallback(set.youtube_fallback);
             set.close_to_tray = p.get_close_to_tray();
             set.cache_limit_mb = [150, 300, 600][p.get_cache().clamp(0, 2) as usize];
             let lang = set.lang();
@@ -1611,7 +1594,6 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
         UiMsg::Error { generation, text } => {
             if generation == s.generation {
                 ui.set_loading(false);
-                ui.set_stories_loading(false);
                 ui.set_error(text.into());
             }
         }
@@ -1651,12 +1633,6 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
                 p.set_has_art(true);
             }
             s.put_image(key.clone(), img);
-            for i in 0..s.stories.len() {
-                if s.stories[i].user.key() == key {
-                    let c = s.card(&s.stories[i].user);
-                    s.story_model.set_row_data(i, c);
-                }
-            }
             for i in 0..s.side.len() {
                 if s.side[i].key() == key {
                     let c = s.card(&s.side[i]);
@@ -1705,12 +1681,6 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             s.picker_model.set_vec(cards);
         }
         UiMsg::Reposted(set) => s.reposted = set,
-        UiMsg::Stories(_generation, v) => {
-            let cards: Vec<Card> = v.iter().map(|x| s.card(&x.user)).collect();
-            s.stories = v;
-            s.story_model.set_vec(cards);
-            ui.set_stories_loading(false);
-        }
         UiMsg::Suggested(v) => {
             let cards: Vec<Card> = v.iter().map(|c| s.card(c)).collect();
             s.side = v;
@@ -1854,5 +1824,10 @@ fn update_position(ui: &AppWindow, s: &State) {
     let dur = s.now.as_ref().map(|t| t.duration_ms).unwrap_or(0);
     let pos = s.status.position_now(unix_ms()).min(dur);
     p.set_position(fmt_dur(pos).into());
+    // Glide only on the regular forward step of playback; seeks, new tracks and pauses jump.
+    thread_local!(static LAST: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) });
+    let id = s.now.as_ref().map(|t| t.id).unwrap_or(0);
+    let (lid, lpos) = LAST.with(|l| l.replace((id, pos)));
+    p.set_smooth(s.status.playing && id == lid && pos > lpos && pos - lpos < 2500);
     p.set_progress(if dur > 0 { pos as f32 / dur as f32 } else { 0.0 });
 }

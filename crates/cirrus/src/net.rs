@@ -30,8 +30,6 @@ pub enum NetCmd {
     CreatePlaylist { title: String, track: u64 },
     /// Tracks of a playlist, to play or enqueue (`mode`: 0 play, 1 shuffle, 2 enqueue).
     PlaylistTracks { id: u64, mode: u8 },
-    /// Play one artist's stories.
-    PlayStory { user: u64, name: String },
     ImportBsc,
     Logout,
     Lang(&'static str),
@@ -50,11 +48,6 @@ pub struct Header {
     pub banner_url: String,
     pub desc: String,
     pub stats: Vec<(String, String)>,
-}
-
-/// A followed artist with something new (feed "stories"); `user.on` = not seen yet.
-pub struct Story {
-    pub user: CardItem,
 }
 
 pub enum Content {
@@ -91,7 +84,6 @@ pub enum UiMsg {
     FollowFailed { on: bool },
     MyPlaylists(Vec<CardItem>),
     Reposted(HashSet<u64>),
-    Stories(u64, Vec<Story>),
     /// "Who to follow" for the feed sidebar.
     Suggested(Vec<CardItem>),
     /// The official-API connection: Some(username) when connected.
@@ -338,16 +330,9 @@ impl Net {
         })
     }
 
-    /// Feed extras: followed artists with something new (SoundCloud's "stories"), who-to-follow.
-    async fn feed_extras(&self, generation: u64) {
+    /// Feed extras: who-to-follow.
+    async fn feed_extras(&self) {
         let lang = self.lang();
-        if let Ok(list) = self.api.artist_shortcuts().await {
-            let stories = list
-                .iter()
-                .map(|(u, read)| Story { user: CardItem { on: !read, sub: String::new(), ..user_card(u, lang) } })
-                .collect();
-            (self.post)(UiMsg::Stories(generation, stories));
-        }
         if let Ok(users) = self.api.who_to_follow(12).await {
             let cards = users.iter().map(|u| user_card(u, lang)).collect();
             (self.post)(UiMsg::Suggested(cards));
@@ -458,7 +443,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             Ok((header, content, raw)) => {
                                 (n.post)(UiMsg::Loaded { generation, header, content });
                                 if page == Page::Feed {
-                                    n.feed_extras(generation).await;
+                                    n.feed_extras().await;
                                 }
                                 // Unavailable here (DRM-only, preview, blocked): look for an open upload.
                                 for t in raw.iter().filter(|t| t.playability() != cirrus_core::models::Playability::Playable).take(30) {
@@ -622,27 +607,11 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                         (n.post)(UiMsg::Toast(msg));
                     });
                 }
-                NetCmd::PlayStory { user, name } => {
-                    tokio::task::spawn_local(async move {
-                        let r = async {
-                            let ids = n.api.story_track_ids(user).await?;
-                            n.api.tracks_by_ids(&ids).await
-                        }
-                        .await;
-                        match r {
-                            Ok(v) => {
-                                let tracks = v.iter().filter(|t| t.playability() == cirrus_core::models::Playability::Playable).map(track_ref).collect();
-                                (n.post)(UiMsg::PlayTracks { tracks, mode: 0, context: name });
-                            }
-                            Err(e) => (n.post)(UiMsg::Toast(e.to_string())),
-                        }
-                    });
-                }
                 NetCmd::PlaylistTracks { id, mode } => {
                     tokio::task::spawn_local(async move {
                         match n.api.playlist(id).await {
                             Ok(p) => {
-                                let tracks = p.tracks.iter().filter(|t| t.playability() == cirrus_core::models::Playability::Playable).map(track_ref).collect();
+                                let tracks = p.tracks.iter().filter(|t| t.streamable()).map(track_ref).collect();
                                 (n.post)(UiMsg::PlayTracks { tracks, mode, context: p.title });
                             }
                             Err(e) => (n.post)(UiMsg::Toast(e.to_string())),

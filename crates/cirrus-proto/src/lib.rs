@@ -72,6 +72,8 @@ pub struct Settings {
     pub cache_limit_mb: u32,
     /// Feed shows reposts too.
     pub feed_reposts: bool,
+    /// Tracks SoundCloud only serves with DRM: play the same recording from YouTube (yt-dlp).
+    pub youtube_fallback: bool,
 }
 
 impl Default for Settings {
@@ -85,6 +87,7 @@ impl Default for Settings {
             language: "auto".into(),
             cache_limit_mb: 300,
             feed_reposts: true,
+            youtube_fallback: true,
         }
     }
 }

@@ -104,6 +104,7 @@ impl Daemon {
         let mut queue = Queue::new();
         queue.restore(saved.queue, saved.shuffle, saved.repeat);
         let settings = cirrus_core::settings::load();
+        cirrus_core::models::set_fallback(settings.youtube_fallback);
         let status = Status {
             playing: false,
             position_ms: saved.position_ms,
@@ -194,6 +195,7 @@ impl Daemon {
             let _ = d.send(discord::Cmd::Enable(s.discord));
         }
         self.status.autoplay = s.autoplay;
+        cirrus_core::models::set_fallback(s.youtube_fallback);
         self.settings = s;
         let _ = self.events.send(Event::Settings(self.settings.clone()));
         self.publish(false).await;
@@ -400,7 +402,7 @@ impl Daemon {
                 tokio::task::spawn_local(async move {
                     let r = async {
                         let p = api.station(seed, 30).await.map_err(|e| e.to_string())?;
-                        Ok(p.collection.iter().filter(|t| t.playability() == Playability::Playable).map(track_ref).collect())
+                        Ok(p.collection.iter().filter(|t| t.streamable()).map(track_ref).collect())
                     }
                     .await;
                     let _ = tx.send(Msg::Station(r));
@@ -472,8 +474,9 @@ impl Daemon {
         let api = self.api.clone();
         let tx = self.tx.clone();
         let generation = self.generation;
+        let yt = self.settings.youtube_fallback;
         tokio::task::spawn_local(async move {
-            let url = resolve(&api, t.id).await;
+            let url = resolve(&api, t.id, yt).await;
             let _ = tx.send(Msg::Resolved { generation, id: t.id, url });
         });
     }
@@ -484,9 +487,9 @@ impl Daemon {
         if self.urls.get(&next.id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) {
             return;
         }
-        let (api, tx, id) = (self.api.clone(), self.tx.clone(), next.id);
+        let (api, tx, id, yt) = (self.api.clone(), self.tx.clone(), next.id, self.settings.youtube_fallback);
         tokio::task::spawn_local(async move {
-            if let Ok(url) = resolve(&api, id).await {
+            if let Ok(url) = resolve(&api, id, yt).await {
                 let _ = tx.send(Msg::Prefetched { id, url });
             }
         });
@@ -632,12 +635,22 @@ impl Daemon {
     }
 }
 
-async fn resolve(api: &Api, id: u64) -> Result<String, String> {
+async fn resolve(api: &Api, id: u64, youtube: bool) -> Result<String, String> {
     let mut t = api.track(id).await.map_err(|e| e.to_string())?;
     if t.playability() != Playability::Playable {
-        // DRM-only or blocked here: play another open upload of the same recording, if there is one.
-        t = api.find_alternative(&t).await.ok().flatten().ok_or("not available")?;
-        tracing::info!("track {id}: playing open upload {}", t.id);
+        // DRM-only or blocked here: another open upload of the same recording on SoundCloud,
+        // else the same recording on YouTube.
+        match api.find_alternative(&t).await.ok().flatten() {
+            Some(alt) => {
+                tracing::info!("track {id}: playing open upload {}", alt.id);
+                t = alt;
+            }
+            None if youtube && cirrus_core::models::ytdlp_installed() => {
+                let dur = t.full_duration.unwrap_or(t.duration).max(t.duration);
+                return crate::youtube::audio_url(id, t.artist(), &t.title, dur).await.ok_or_else(|| "not available".to_string());
+            }
+            None => return Err("not available".into()),
+        }
     }
     let tr = t.best_transcoding().ok_or("no stream")?;
     api.stream_url(&t, tr).await.map_err(|e| e.to_string())

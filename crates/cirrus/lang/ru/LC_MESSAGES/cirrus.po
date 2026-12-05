@@ -168,3 +168,12 @@ msgstr "Кого послушать"
 
 msgid "cirrus can like, repost, follow and edit playlists when you click"
 msgstr "cirrus ставит лайки, репосты, подписки и правит плейлисты только по вашему клику"
+
+msgid "Play protected tracks from YouTube"
+msgstr "Защищённые треки — с YouTube"
+
+msgid "SoundCloud plays some tracks only in the browser: the same recording is found on YouTube"
+msgstr "Часть треков SoundCloud отдаёт только браузеру: та же запись берётся с YouTube"
+
+msgid "Needs yt-dlp"
+msgstr "Нужен yt-dlp"
