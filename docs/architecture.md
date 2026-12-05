@@ -80,10 +80,12 @@ PlayerState { queue: Vec<TrackRef>, order: Vec<usize> /* перестановк�
 
 Классификация по `media.transcodings` (не по `policy`):
 - `Playable` — есть `hls`/`progressive` без шифрования (`encrypted-hls` с AES-128 — тоже, mpv умеет);
-- `Preview` — только `snipped` (30 с) → значок «превью», играть по настройке (по умолчанию пропуск);
-- `Drm` — только `ctr-/cbc-encrypted-hls` → значок замка, в очереди пропускается, действие «Открыть в браузере»
-  (`xdg-open permalink`). Никаких обходов Widevine.
-- `Blocked` — `policy=BLOCK` / пусто → приглушено, «недоступно в регионе».
+- `Preview` — только `snipped` (30 с);
+- `Drm` — только `ctr-/cbc-encrypted-hls`. Никаких обходов Widevine;
+- `Blocked` — `policy=BLOCK` / пусто.
+
+Всё, что не `Playable`, в UI сворачивается в разделитель «N недоступно» (см. design.md), в очередь не попадает;
+раскрытая строка по клику открывает трек в браузере (`xdg-open permalink`).
 
 ## Тесты
 
