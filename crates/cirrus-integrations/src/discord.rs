@@ -166,20 +166,16 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
     let avatar = meta.map(|m| m.avatar.clone()).filter(|u| u.starts_with("https://"));
     let cover = if t.artwork.starts_with("https://") { Some(t.artwork.clone()) } else { avatar.clone() };
     if let Some(cover) = cover {
+        // No large_text: Discord prints it as a third line under the artist. Where it plays from
+        // and the numbers go into the avatar badge's hover text instead.
         let ctx = context_line(&np.context, ru);
-        let large_text = match (&ctx, facts.is_empty()) {
-            (Some(c), _) => c.clone(),
-            (None, false) => facts.clone(),
-            (None, true) => t.title.clone(),
-        };
-        let mut assets = json!({ "large_image": cover, "large_text": fit(&large_text) });
+        let mut assets = json!({ "large_image": cover });
         if let Some(u) = &track_url {
             assets["large_url"] = json!(u);
         }
-        // the artist's face as the small round badge on the cover (not when it IS the cover)
         if let Some(av) = avatar.filter(|av| t.artwork.starts_with("https://") && *av != t.artwork) {
             assets["small_image"] = json!(av);
-            let small = if ctx.is_some() && !facts.is_empty() { format!("{} · {facts}", t.artist) } else { t.artist.clone() };
+            let small = [Some(t.artist.clone()), ctx, (!facts.is_empty()).then(|| facts.clone())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
             assets["small_text"] = json!(fit(&small));
             if let Some(u) = &artist_url {
                 assets["small_url"] = json!(u);
@@ -431,8 +427,8 @@ mod tests {
         assert_eq!(a["buttons"][1]["label"], "Ещё от Kaeru");
         assert_eq!(a["state_url"], "https://soundcloud.com/k");
         assert_eq!(a["party"]["size"], json!([3, 12]));
-        assert_eq!(a["assets"]["large_text"], "из моих лайков");
-        assert_eq!(a["assets"]["small_text"], "Kaeru · ▶ 1.2M · ♥ 34k · #hip-hop · 2024");
+        assert!(a["assets"].get("large_text").is_none());
+        assert_eq!(a["assets"]["small_text"], "Kaeru · из моих лайков · ▶ 1.2M · ♥ 34k · #hip-hop · 2024");
     }
 
     #[test]
