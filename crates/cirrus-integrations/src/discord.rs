@@ -38,8 +38,6 @@ pub struct Meta {
     pub avatar: String,
     pub plays: u64,
     pub likes: u64,
-    pub genre: String,
-    pub year: String,
 }
 
 #[derive(Debug, Clone)]
@@ -87,22 +85,6 @@ fn compact(n: u64) -> String {
     }
 }
 
-/// Where the queue came from, as a short line for the cover's hover text.
-fn context_line(ctx: &str, ru: bool) -> Option<String> {
-    let c = ctx.trim();
-    Some(match c {
-        "" | "cli" => return None,
-        "likes" => (if ru { "из моих лайков" } else { "from my likes" }).into(),
-        "feed" => (if ru { "из ленты" } else { "from my feed" }).into(),
-        "autoplay" => (if ru { "автоплей: похожие треки" } else { "autoplay: similar tracks" }).into(),
-        _ => match (c.strip_prefix("station: "), c.strip_prefix("search: ")) {
-            (Some(t), _) => if ru { format!("станция «{t}»") } else { format!("station “{t}”") },
-            (_, Some(q)) => if ru { format!("поиск «{q}»") } else { format!("search “{q}”") },
-            _ => if ru { format!("из «{c}»") } else { format!("from “{c}”") },
-        },
-    })
-}
-
 fn label(s: &str) -> String {
     let mut out: String = s.chars().take(31).collect();
     if s.chars().count() > 31 {
@@ -114,8 +96,8 @@ fn label(s: &str) -> String {
 /// The activity JSON, or None to clear.
 ///
 /// Uses everything Discord's Listening card can show: clickable title (track page) and artist
-/// (profile), the cover with the artist's avatar as the small badge, hover texts with where it
-/// is playing from and the track's numbers, "(3 of 12)" for the place in the queue, a progress
+/// (profile), the cover with the artist's avatar as the small badge, a hover text with
+/// plays and likes, "(3 of 12)" for the place in the queue, a progress
 /// bar, and two buttons.
 pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, now_ms: u64) -> Option<Value> {
     let np = np?;
@@ -145,7 +127,7 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
         a["state_url"] = json!(u);
     }
 
-    // numbers line: "▶ 1.2M · ♥ 34k · #phonk · 2024"
+    // numbers: "▶ 1.2M · ♥ 34k"
     let mut facts = vec![];
     if let Some(m) = meta {
         if m.plays > 0 {
@@ -154,13 +136,6 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
         if m.likes > 0 {
             facts.push(format!("♥ {}", compact(m.likes)));
         }
-        let g = m.genre.trim();
-        if !g.is_empty() && g.chars().count() <= 24 {
-            facts.push(format!("#{}", g.to_lowercase().replace(' ', "")));
-        }
-        if !m.year.is_empty() {
-            facts.push(m.year.clone());
-        }
     }
     let facts = facts.join(" · ");
     let avatar = meta.map(|m| m.avatar.clone()).filter(|u| u.starts_with("https://"));
@@ -168,14 +143,13 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
     if let Some(cover) = cover {
         // No large_text: Discord prints it as a third line under the artist. Where it plays from
         // and the numbers go into the avatar badge's hover text instead.
-        let ctx = context_line(&np.context, ru);
         let mut assets = json!({ "large_image": cover });
         if let Some(u) = &track_url {
             assets["large_url"] = json!(u);
         }
         if let Some(av) = avatar.filter(|av| t.artwork.starts_with("https://") && *av != t.artwork) {
             assets["small_image"] = json!(av);
-            let small = [Some(t.artist.clone()), ctx, (!facts.is_empty()).then(|| facts.clone())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+            let small = if facts.is_empty() { t.artist.clone() } else { facts.clone() };
             assets["small_text"] = json!(fit(&small));
             if let Some(u) = &artist_url {
                 assets["small_url"] = json!(u);
@@ -409,8 +383,6 @@ mod tests {
                 avatar: "https://i1.sndcdn.com/avatars-x-t500x500.jpg".into(),
                 plays: 1_234_567,
                 likes: 34_000,
-                genre: "Hip-hop".into(),
-                year: "2024".into(),
             }),
         }
     }
@@ -428,7 +400,7 @@ mod tests {
         assert_eq!(a["state_url"], "https://soundcloud.com/k");
         assert_eq!(a["party"]["size"], json!([3, 12]));
         assert!(a["assets"].get("large_text").is_none());
-        assert_eq!(a["assets"]["small_text"], "Kaeru · из моих лайков · ▶ 1.2M · ♥ 34k · #hip-hop · 2024");
+        assert_eq!(a["assets"]["small_text"], "▶ 1.2M · ♥ 34k");
     }
 
     #[test]

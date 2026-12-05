@@ -590,7 +590,7 @@ impl Daemon {
                 n
             });
             let _ = d.send(discord::Cmd::Update(np));
-            // Track facts for the card (avatar, plays, likes, genre, year): once per track.
+            // Track facts for the card (avatar, plays, likes): once per track.
             if let Some(id) = track.as_ref().map(|t| t.id).filter(|id| *id != self.meta_for) {
                 self.meta_for = id;
                 let (api, d) = (self.api.clone(), d.clone());
@@ -665,8 +665,6 @@ fn discord_meta(t: &cirrus_core::models::Track) -> discord::Meta {
             .unwrap_or_default(),
         plays: t.playback_count.unwrap_or(0),
         likes: t.likes_count.unwrap_or(0),
-        genre: t.genre.clone().unwrap_or_default(),
-        year: t.created_at.as_deref().and_then(|d| d.get(..4)).unwrap_or_default().to_string(),
     }
 }
 
