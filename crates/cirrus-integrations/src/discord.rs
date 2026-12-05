@@ -96,8 +96,8 @@ fn label(s: &str) -> String {
 /// The activity JSON, or None to clear.
 ///
 /// Uses everything Discord's Listening card can show: clickable title (track page) and artist
-/// (profile), the cover with the artist's avatar as the small badge, a hover text with
-/// plays and likes, "(3 of 12)" for the place in the queue, a progress
+/// (profile), the cover with the artist's avatar as the small badge, plays and likes
+/// as the third line, "(3 of 12)" for the place in the queue, a progress
 /// bar, and two buttons.
 pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, now_ms: u64) -> Option<Value> {
     let np = np?;
@@ -141,16 +141,17 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
     let avatar = meta.map(|m| m.avatar.clone()).filter(|u| u.starts_with("https://"));
     let cover = if t.artwork.starts_with("https://") { Some(t.artwork.clone()) } else { avatar.clone() };
     if let Some(cover) = cover {
-        // No large_text: Discord prints it as a third line under the artist. Where it plays from
-        // and the numbers go into the avatar badge's hover text instead.
+        // large_text is printed as the third line under the artist: plays and likes go there.
         let mut assets = json!({ "large_image": cover });
+        if !facts.is_empty() {
+            assets["large_text"] = json!(fit(&facts));
+        }
         if let Some(u) = &track_url {
             assets["large_url"] = json!(u);
         }
         if let Some(av) = avatar.filter(|av| t.artwork.starts_with("https://") && *av != t.artwork) {
             assets["small_image"] = json!(av);
-            let small = if facts.is_empty() { t.artist.clone() } else { facts.clone() };
-            assets["small_text"] = json!(fit(&small));
+            assets["small_text"] = json!(fit(&t.artist));
             if let Some(u) = &artist_url {
                 assets["small_url"] = json!(u);
             }
@@ -399,8 +400,8 @@ mod tests {
         assert_eq!(a["buttons"][1]["label"], "Ещё от Kaeru");
         assert_eq!(a["state_url"], "https://soundcloud.com/k");
         assert_eq!(a["party"]["size"], json!([3, 12]));
-        assert!(a["assets"].get("large_text").is_none());
-        assert_eq!(a["assets"]["small_text"], "▶ 1.2M · ♥ 34k");
+        assert_eq!(a["assets"]["large_text"], "▶ 1.2M · ♥ 34k");
+        assert_eq!(a["assets"]["small_text"], "Kaeru");
     }
 
     #[test]
