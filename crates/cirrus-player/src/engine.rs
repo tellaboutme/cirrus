@@ -1,0 +1,144 @@
+//! libmpv audio engine. One event thread blocked in `mpv_wait_event(-1)`: no polling, no timers.
+
+use libmpv2::{Format, Mpv, events::Event, mpv_end_file_reason};
+use std::sync::Arc;
+use tokio::sync::mpsc::UnboundedSender;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum EngineEvent {
+    /// A file is loaded and playing (or paused) from its start position.
+    Loaded,
+    /// Playback resumed after a seek or buffering.
+    Restarted,
+    Paused(bool),
+    Buffering(bool),
+    Ended(EndReason),
+    Shutdown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EndReason {
+    Eof,
+    Error,
+    /// Replaced by another loadfile or stopped by us.
+    Stopped,
+}
+
+const OBS_PAUSE: u64 = 1;
+const OBS_CACHE: u64 = 2;
+
+pub struct Engine {
+    mpv: Arc<Mpv>,
+}
+
+impl Engine {
+    pub fn new(events: UnboundedSender<EngineEvent>, volume: u8) -> Result<Self, String> {
+        let mpv = Mpv::with_initializer(|i| {
+            for (k, v) in [
+                ("vid", "no"),
+                ("video", "no"),
+                ("audio-display", "no"),
+                ("terminal", "no"),
+                ("input-default-bindings", "no"),
+                ("input-vo-keyboard", "no"),
+                ("osc", "no"),
+                ("ytdl", "no"),
+                ("load-scripts", "no"),
+                ("config", "no"),
+                ("idle", "yes"),
+                ("cache", "yes"),
+                ("demuxer-max-bytes", "4MiB"),
+                ("demuxer-max-back-bytes", "1MiB"),
+                ("demuxer-readahead-secs", "20"),
+                ("gapless-audio", "weak"),
+                ("audio-client-name", "cirrus"),
+                ("volume-max", "100"),
+                ("user-agent", "Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0"),
+            ] {
+                i.set_option(k, v)?;
+            }
+            i.set_option("volume", volume as i64)?;
+            Ok(())
+        })
+        .map_err(|e| format!("mpv init: {e}"))?;
+        mpv.observe_property("pause", Format::Flag, OBS_PAUSE).map_err(|e| e.to_string())?;
+        mpv.observe_property("paused-for-cache", Format::Flag, OBS_CACHE).map_err(|e| e.to_string())?;
+        let mpv = Arc::new(mpv);
+        let m = mpv.clone();
+        std::thread::Builder::new()
+            .name("mpv-events".into())
+            .spawn(move || event_loop(&m, &events))
+            .map_err(|e| e.to_string())?;
+        Ok(Self { mpv })
+    }
+
+    pub fn load(&self, url: &str, start_ms: u64, paused: bool) -> Result<(), String> {
+        self.mpv.set_property("pause", paused).map_err(|e| e.to_string())?;
+        let opts = format!("start={:.3}", start_ms as f64 / 1000.0);
+        self.mpv.command("loadfile", &[url, "replace", "-1", &opts]).map_err(|e| e.to_string())
+    }
+
+    pub fn stop(&self) {
+        let _ = self.mpv.command("stop", &[]);
+    }
+
+    pub fn set_paused(&self, paused: bool) {
+        let _ = self.mpv.set_property("pause", paused);
+    }
+
+    pub fn seek(&self, ms: u64) {
+        let s = format!("{:.3}", ms as f64 / 1000.0);
+        let _ = self.mpv.command("seek", &[&s, "absolute"]);
+    }
+
+    pub fn set_volume(&self, v: u8) {
+        let _ = self.mpv.set_property("volume", v.min(100) as i64);
+    }
+
+    /// Current position, asked on demand (time-pos is never observed: it would wake us every frame).
+    pub fn position_ms(&self) -> Option<u64> {
+        self.mpv.get_property::<f64>("time-pos").ok().map(|s| (s.max(0.0) * 1000.0) as u64)
+    }
+
+    pub fn quit(&self) {
+        let _ = self.mpv.command("quit", &[]);
+    }
+}
+
+fn event_loop(mpv: &Mpv, tx: &UnboundedSender<EngineEvent>) {
+    loop {
+        let ev = match mpv.wait_event(-1.0) {
+            None => continue,
+            Some(Ok(e)) => e,
+            Some(Err(e)) => {
+                tracing::debug!("mpv event error: {e}");
+                continue;
+            }
+        };
+        let out = match ev {
+            Event::FileLoaded => Some(EngineEvent::Loaded),
+            Event::PlaybackRestart => Some(EngineEvent::Restarted),
+            Event::EndFile(r) => Some(EngineEvent::Ended(match r {
+                mpv_end_file_reason::Eof => EndReason::Eof,
+                mpv_end_file_reason::Error => EndReason::Error,
+                _ => EndReason::Stopped,
+            })),
+            Event::PropertyChange { reply_userdata: OBS_PAUSE, change: libmpv2::events::PropertyData::Flag(f), .. } => {
+                Some(EngineEvent::Paused(f))
+            }
+            Event::PropertyChange { reply_userdata: OBS_CACHE, change: libmpv2::events::PropertyData::Flag(f), .. } => {
+                Some(EngineEvent::Buffering(f))
+            }
+            Event::Shutdown => {
+                let _ = tx.send(EngineEvent::Shutdown);
+                return;
+            }
+            _ => None,
+        };
+        if let Some(e) = out
+            && tx.send(e).is_err()
+        {
+            return;
+        }
+    }
+}

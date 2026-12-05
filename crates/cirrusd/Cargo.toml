@@ -9,6 +9,11 @@ workspace = true
 
 [dependencies]
 cirrus-core = { version = "0.1.0", path = "../cirrus-core" }
+cirrus-integrations = { version = "0.1.0", path = "../cirrus-integrations" }
+cirrus-player = { version = "0.1.0", path = "../cirrus-player" }
+cirrus-proto = { version = "0.1.0", path = "../cirrus-proto" }
+postcard = { version = "1.2.0", features = ["use-std"] }
+serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["rt", "macros", "time", "net", "io-util", "signal", "sync"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }

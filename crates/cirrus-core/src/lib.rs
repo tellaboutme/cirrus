@@ -40,3 +40,15 @@ impl From<reqwest::Error> for Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// What the player needs about a track (see `cirrus_proto::TrackRef`).
+pub fn track_ref(t: &models::Track) -> cirrus_proto::TrackRef {
+    cirrus_proto::TrackRef {
+        id: t.id,
+        title: t.title.clone(),
+        artist: t.artist().to_string(),
+        artwork: t.artwork(models::ArtSize::S500).unwrap_or_default(),
+        duration_ms: t.full_duration.unwrap_or(t.duration).max(t.duration),
+        permalink_url: t.permalink_url.clone(),
+    }
+}

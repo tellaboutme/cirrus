@@ -260,6 +260,7 @@ version = "0.1.0"
 dependencies = [
  "aes",
  "cbc",
+ "cirrus-proto",
  "dirs",
  "pbkdf2",
  "reqwest",
@@ -279,17 +280,23 @@ dependencies = [
 name = "cirrus-integrations"
 version = "0.1.0"
 dependencies = [
+ "cirrus-proto",
  "discord-rich-presence",
  "ksni",
  "mpris-server",
  "notify-rust",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
 name = "cirrus-player"
 version = "0.1.0"
 dependencies = [
+ "cirrus-proto",
  "libmpv2",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -305,6 +312,11 @@ name = "cirrusd"
 version = "0.1.0"
 dependencies = [
  "cirrus-core",
+ "cirrus-integrations",
+ "cirrus-player",
+ "cirrus-proto",
+ "postcard",
+ "serde",
  "tokio",
  "tracing",
  "tracing-subscriber",

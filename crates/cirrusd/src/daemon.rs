@@ -1,0 +1,483 @@
+//! The player daemon: one event loop on a current-thread runtime. Wakes only on events.
+
+use cirrus_core::{Api, models::Playability, track_ref};
+use cirrus_integrations::mpris::{Mpris, Shared};
+use cirrus_player::engine::EndReason;
+use cirrus_player::{Engine, EngineEvent, Queue};
+use cirrus_proto::{Event, QueueView, Repeat, Request, Status, TrackRef, unix_ms};
+use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+use tokio::sync::{broadcast, mpsc};
+
+/// Signed stream URLs live ~2 h; reuse for at most this long.
+const URL_TTL: Duration = Duration::from_secs(90 * 60);
+const MAX_SKIPS: u32 = 8;
+
+pub enum Msg {
+    Req(Request),
+    Engine(EngineEvent),
+    Resolved { generation: u64, id: u64, url: Result<String, String> },
+    Prefetched { id: u64, url: String },
+    Station(Result<Vec<TrackRef>, String>),
+    /// Current track cannot be played: skip it (sent to self to avoid async recursion).
+    Skip(String),
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Saved {
+    queue: QueueView,
+    position_ms: u64,
+    volume: u8,
+    shuffle: bool,
+    repeat: Repeat,
+    autoplay: bool,
+}
+
+fn state_path() -> Option<PathBuf> {
+    Some(dirs_state()?.join("cirrus/state.bin"))
+}
+
+fn dirs_state() -> Option<PathBuf> {
+    std::env::var_os("XDG_STATE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))
+}
+
+pub struct Daemon {
+    api: Api,
+    engine: Engine,
+    queue: Queue,
+    status: Status,
+    loaded: bool,
+    generation: u64,
+    start_ms: u64,
+    seeking: bool,
+    retried: Option<u64>,
+    skips: u32,
+    station_pending: bool,
+    urls: HashMap<u64, (String, Instant)>,
+    tx: mpsc::UnboundedSender<Msg>,
+    events: broadcast::Sender<Event>,
+    shared: Rc<RefCell<Shared>>,
+    mpris: Option<Rc<Mpris>>,
+    pub quit: bool,
+}
+
+impl Daemon {
+    pub fn new(
+        api: Api,
+        engine: Engine,
+        tx: mpsc::UnboundedSender<Msg>,
+        events: broadcast::Sender<Event>,
+        shared: Rc<RefCell<Shared>>,
+    ) -> Self {
+        let saved: Saved = state_path()
+            .and_then(|p| std::fs::read(p).ok())
+            .and_then(|b| postcard::from_bytes(&b).ok())
+            .unwrap_or(Saved { volume: 70, autoplay: true, ..Default::default() });
+        let mut queue = Queue::new();
+        queue.restore(saved.queue, saved.shuffle, saved.repeat);
+        let status = Status {
+            playing: false,
+            position_ms: saved.position_ms,
+            at_unix_ms: unix_ms(),
+            volume: saved.volume,
+            shuffle: saved.shuffle,
+            repeat: saved.repeat,
+            autoplay: saved.autoplay,
+            buffering: false,
+        };
+        engine.set_volume(saved.volume);
+        Self {
+            api,
+            engine,
+            queue,
+            status,
+            loaded: false,
+            generation: 0,
+            start_ms: 0,
+            seeking: false,
+            retried: None,
+            skips: 0,
+            station_pending: false,
+            urls: HashMap::new(),
+            tx,
+            events,
+            shared,
+            mpris: None,
+            quit: false,
+        }
+    }
+
+    pub fn initial_volume(&self) -> u8 {
+        self.status.volume
+    }
+
+    pub fn set_mpris(&mut self, m: Rc<Mpris>) {
+        self.mpris = Some(m);
+    }
+
+    pub fn snapshot(&self) -> Event {
+        Event::Snapshot { status: self.status.clone(), queue: self.queue.view() }
+    }
+
+    pub async fn handle(&mut self, m: Msg) {
+        match m {
+            Msg::Req(r) => self.request(r).await,
+            Msg::Engine(e) => self.engine_event(e).await,
+            Msg::Resolved { generation, id, url } => {
+                if generation != self.generation {
+                    return;
+                }
+                match url {
+                    Ok(u) => {
+                        self.urls.insert(id, (u.clone(), Instant::now()));
+                        if let Err(e) = self.engine.load(&u, self.start_ms, !self.status.playing) {
+                            self.skip(&format!("mpv: {e}")).await;
+                        }
+                    }
+                    Err(e) => self.skip(&e).await,
+                }
+            }
+            Msg::Skip(why) => self.skip(&why).await,
+            Msg::Prefetched { id, url } => {
+                self.urls.insert(id, (url, Instant::now()));
+            }
+            Msg::Station(r) => {
+                self.station_pending = false;
+                match r {
+                    Ok(tracks) => {
+                        let have: std::collections::HashSet<u64> = self.queue.ids().collect();
+                        let fresh: Vec<_> = tracks.into_iter().filter(|t| !have.contains(&t.id)).collect();
+                        if fresh.is_empty() {
+                            self.stop().await;
+                            return;
+                        }
+                        self.queue.enqueue(fresh);
+                        self.publish_queue();
+                        if self.queue.advance(false).is_some() {
+                            self.play_current(0, false).await;
+                        }
+                    }
+                    Err(e) => {
+                        self.notice(format!("autoplay: {e}"));
+                        self.stop().await;
+                    }
+                }
+            }
+        }
+    }
+
+    async fn request(&mut self, r: Request) {
+        match r {
+            Request::Play { tracks, start, context } => {
+                self.queue.replace(tracks, start, context);
+                self.publish_queue();
+                self.skips = 0;
+                self.play_current(0, false).await;
+            }
+            Request::PlayNext(t) => {
+                let was_empty = self.queue.current().is_none();
+                self.queue.play_next(t);
+                self.publish_queue();
+                if was_empty {
+                    self.play_current(0, false).await;
+                }
+            }
+            Request::Enqueue(t) => {
+                let was_empty = self.queue.current().is_none();
+                self.queue.enqueue(t);
+                self.publish_queue();
+                if was_empty {
+                    self.play_current(0, false).await;
+                }
+            }
+            Request::JumpTo(i) => {
+                if self.queue.jump(i).is_some() {
+                    self.publish_queue();
+                    self.play_current(0, false).await;
+                }
+            }
+            Request::TogglePause => {
+                let p = self.status.playing;
+                self.set_paused(p).await;
+            }
+            Request::SetPaused(p) => self.set_paused(p).await,
+            Request::Next => self.next(false).await,
+            Request::Prev => {
+                if self.loaded && self.engine.position_ms().unwrap_or(0) > 3000 {
+                    self.seek(0).await;
+                } else if self.queue.back().is_some() {
+                    self.publish_queue();
+                    self.play_current(0, false).await;
+                }
+            }
+            Request::SeekTo { ms } => self.seek(ms).await,
+            Request::SetVolume(v) => {
+                self.status.volume = v.min(100);
+                self.engine.set_volume(self.status.volume);
+                self.publish(false).await;
+                self.save();
+            }
+            Request::SetShuffle(on) => {
+                self.queue.set_shuffle(on);
+                self.status.shuffle = on;
+                self.publish_queue();
+                self.publish(false).await;
+                self.save();
+            }
+            Request::SetRepeat(r) => {
+                self.queue.repeat = r;
+                self.status.repeat = r;
+                self.publish(false).await;
+                self.save();
+            }
+            Request::SetAutoplay(on) => {
+                self.status.autoplay = on;
+                self.publish(false).await;
+                self.save();
+            }
+            Request::Snapshot => {
+                self.refresh_position();
+                let _ = self.events.send(self.snapshot());
+            }
+            Request::Quit => {
+                self.refresh_position();
+                self.save();
+                self.engine.quit();
+                self.quit = true;
+            }
+        }
+    }
+
+    async fn set_paused(&mut self, paused: bool) {
+        if !self.loaded {
+            if !paused && self.queue.current().is_some() {
+                let pos = self.status.position_ms;
+                self.play_current(pos, false).await;
+            }
+            return;
+        }
+        self.engine.set_paused(paused);
+        // mpv reports the change back as EngineEvent::Paused; publish then.
+    }
+
+    async fn seek(&mut self, ms: u64) {
+        if self.loaded {
+            self.seeking = true;
+            self.engine.seek(ms);
+        } else {
+            self.status.position_ms = ms;
+            self.publish(true).await;
+        }
+    }
+
+    async fn next(&mut self, auto: bool) {
+        if self.queue.advance(auto).is_some() {
+            self.publish_queue();
+            self.play_current(0, false).await;
+        } else if auto && self.status.autoplay && !self.station_pending {
+            if let Some(seed) = self.queue.current().map(|t| t.id) {
+                self.station_pending = true;
+                let api = self.api.clone();
+                let tx = self.tx.clone();
+                tokio::task::spawn_local(async move {
+                    let r = async {
+                        let p = api.station(seed, 30).await.map_err(|e| e.to_string())?;
+                        Ok(p.collection.iter().filter(|t| t.playability() == Playability::Playable).map(track_ref).collect())
+                    }
+                    .await;
+                    let _ = tx.send(Msg::Station(r));
+                });
+            }
+        } else if auto {
+            self.stop().await;
+        }
+    }
+
+    async fn stop(&mut self) {
+        self.engine.stop();
+        self.loaded = false;
+        self.status.playing = false;
+        self.status.buffering = false;
+        self.status.position_ms = 0;
+        self.publish(false).await;
+    }
+
+    async fn skip(&mut self, why: &str) {
+        let title = self.queue.current().map(|t| t.title.clone()).unwrap_or_default();
+        tracing::warn!("skipping {title}: {why}");
+        self.notice(format!("skipped “{title}”: {why}"));
+        self.skips += 1;
+        if self.skips > MAX_SKIPS {
+            self.notice("too many tracks failed in a row; stopped".into());
+            self.stop().await;
+            return;
+        }
+        self.next(true).await;
+    }
+
+    async fn play_current(&mut self, start_ms: u64, paused: bool) {
+        let Some(t) = self.queue.current().cloned() else {
+            self.stop().await;
+            return;
+        };
+        self.generation += 1;
+        self.start_ms = start_ms;
+        self.loaded = false;
+        self.retried = self.retried.filter(|id| *id == t.id);
+        self.status.playing = !paused;
+        self.status.buffering = true;
+        self.status.position_ms = start_ms;
+        self.publish(false).await;
+        self.save();
+        if let Some((u, at)) = self.urls.get(&t.id)
+            && at.elapsed() < URL_TTL
+        {
+            let u = u.clone();
+            if let Err(e) = self.engine.load(&u, start_ms, paused) {
+                let _ = self.tx.send(Msg::Skip(format!("mpv: {e}")));
+            }
+            return;
+        }
+        let api = self.api.clone();
+        let tx = self.tx.clone();
+        let generation = self.generation;
+        tokio::task::spawn_local(async move {
+            let url = resolve(&api, t.id).await;
+            let _ = tx.send(Msg::Resolved { generation, id: t.id, url });
+        });
+    }
+
+    fn prefetch_next(&self) {
+        let v = self.queue.view();
+        let Some(next) = v.current.and_then(|c| v.tracks.get(c + 1)) else { return };
+        if self.urls.get(&next.id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) {
+            return;
+        }
+        let (api, tx, id) = (self.api.clone(), self.tx.clone(), next.id);
+        tokio::task::spawn_local(async move {
+            if let Ok(url) = resolve(&api, id).await {
+                let _ = tx.send(Msg::Prefetched { id, url });
+            }
+        });
+    }
+
+    async fn engine_event(&mut self, e: EngineEvent) {
+        match e {
+            EngineEvent::Loaded => {
+                self.loaded = true;
+                self.skips = 0;
+                self.status.position_ms = self.start_ms;
+                self.publish(false).await;
+                self.prefetch_next();
+            }
+            EngineEvent::Restarted => {
+                self.status.buffering = false;
+                let seeked = std::mem::take(&mut self.seeking);
+                self.publish(seeked).await;
+            }
+            EngineEvent::Paused(p) => {
+                if self.loaded {
+                    self.status.playing = !p;
+                    self.publish(false).await;
+                    if p {
+                        self.save();
+                    }
+                }
+            }
+            EngineEvent::Buffering(b) => {
+                if self.loaded {
+                    self.status.buffering = b;
+                    self.publish(false).await;
+                }
+            }
+            EngineEvent::Ended(EndReason::Eof) if self.loaded => {
+                self.loaded = false;
+                self.next(true).await;
+            }
+            EngineEvent::Ended(EndReason::Error) => {
+                let id = self.queue.current().map(|t| t.id);
+                let pos = self.status.position_now(unix_ms());
+                self.loaded = false;
+                match id {
+                    Some(id) if self.retried != Some(id) => {
+                        // Most likely an expired signed URL: resolve again and continue where we were.
+                        self.retried = Some(id);
+                        self.urls.remove(&id);
+                        let paused = !self.status.playing;
+                        self.play_current(pos, paused).await;
+                    }
+                    _ => self.skip("the stream failed").await,
+                }
+            }
+            EngineEvent::Ended(_) => {}
+            EngineEvent::Shutdown => self.quit = true,
+        }
+    }
+
+    fn refresh_position(&mut self) {
+        if self.loaded
+            && let Some(p) = self.engine.position_ms()
+        {
+            self.status.position_ms = p;
+        }
+        self.status.at_unix_ms = unix_ms();
+    }
+
+    async fn publish(&mut self, seeked: bool) {
+        self.refresh_position();
+        {
+            let v = self.queue.view();
+            let mut s = self.shared.borrow_mut();
+            s.status = self.status.clone();
+            s.track = self.queue.current().cloned();
+            s.has_next = v.current.is_some_and(|c| c + 1 < v.tracks.len()) || self.status.repeat != Repeat::Off;
+            s.has_prev = s.track.is_some();
+        }
+        let _ = self.events.send(Event::Status(self.status.clone()));
+        if let Some(m) = &self.mpris {
+            m.update(seeked).await;
+        }
+    }
+
+    fn publish_queue(&self) {
+        let _ = self.events.send(Event::Queue(self.queue.view()));
+    }
+
+    fn notice(&self, s: String) {
+        let _ = self.events.send(Event::Notice(s));
+    }
+
+    fn save(&self) {
+        let Some(p) = state_path() else { return };
+        let saved = Saved {
+            queue: self.queue.view(),
+            position_ms: self.status.position_now(unix_ms()),
+            volume: self.status.volume,
+            shuffle: self.status.shuffle,
+            repeat: self.status.repeat,
+            autoplay: self.status.autoplay,
+        };
+        if let Ok(b) = postcard::to_stdvec(&saved) {
+            let _ = std::fs::create_dir_all(p.parent().unwrap_or(&p));
+            let tmp = p.with_extension("tmp");
+            if std::fs::write(&tmp, b).is_ok() {
+                let _ = std::fs::rename(tmp, p);
+            }
+        }
+    }
+}
+
+async fn resolve(api: &Api, id: u64) -> Result<String, String> {
+    let t = api.track(id).await.map_err(|e| e.to_string())?;
+    if t.playability() != Playability::Playable {
+        return Err("not available".into());
+    }
+    let tr = t.best_transcoding().ok_or("no stream")?;
+    api.stream_url(&t, tr).await.map_err(|e| e.to_string())
+}
