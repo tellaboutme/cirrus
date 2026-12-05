@@ -48,16 +48,23 @@ pub enum Cmd {
     Meta(Meta),
 }
 
-/// "Playing" for Discord means audio is actually coming out (not loading, not buffering).
+/// Loading/buffering counts as playing (the card would otherwise flip to "paused" at every
+/// track change).
 pub fn now_playing(track: Option<&TrackRef>, s: &Status) -> Option<NowPlaying> {
     Some(NowPlaying {
         track: track?.clone(),
-        playing: s.playing && !s.buffering,
+        playing: s.playing,
         position_ms: s.position_now(unix_ms()),
         queue: None,
         context: String::new(),
         meta: None,
     })
+}
+
+/// 1:05, 12:40, 1:02:03
+fn clock(ms: u64) -> String {
+    let s = ms / 1000;
+    if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) }
 }
 
 fn fit(s: &str) -> String {
@@ -101,10 +108,9 @@ fn label(s: &str) -> String {
 /// bar, and two buttons.
 pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, now_ms: u64) -> Option<Value> {
     let np = np?;
-    // Discord has no "paused" state: any listening activity shows a running timer. So a paused
-    // track is cleared rather than shown with a clock that keeps going.
-    let _ = show_paused;
-    if !np.playing {
+    // Discord has no "paused" state and any timestamps make a running clock: a paused track is
+    // shown without them (no bar), with "⏸ Paused · 1:12 / 2:48" leading the third line.
+    if !np.playing && !show_paused {
         return None;
     }
     let ru = lang == "ru";
@@ -129,6 +135,14 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
 
     // numbers: "▶ 1.2M · ♥ 34k"
     let mut facts = vec![];
+    if !np.playing {
+        let paused = if ru { "⏸ На паузе" } else { "⏸ Paused" };
+        if t.duration_ms > 0 {
+            facts.push(format!("{paused} · {} / {}", clock(np.position_ms), clock(t.duration_ms)));
+        } else {
+            facts.push(paused.to_string());
+        }
+    }
     if let Some(m) = meta {
         if m.plays > 0 {
             facts.push(format!("▶ {}", compact(m.plays)));
@@ -159,7 +173,9 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
         a["assets"] = assets;
     }
     let start = now_ms as i64 - np.position_ms as i64;
-    a["timestamps"] = if t.duration_ms > 0 { json!({"start": start, "end": start + t.duration_ms as i64}) } else { json!({"start": start}) };
+    if np.playing {
+        a["timestamps"] = if t.duration_ms > 0 { json!({"start": start, "end": start + t.duration_ms as i64}) } else { json!({"start": start}) };
+    }
     // "(3 of 12)" after the artist
     if let Some((i, n)) = np.queue.filter(|(_, n)| *n > 1) {
         a["party"] = json!({ "id": format!("cirrus-{}", t.id), "size": [i + 1, n] });
@@ -414,9 +430,12 @@ mod tests {
 
     #[test]
     fn paused_rules() {
-        // Paused (or still loading) never shows: Discord would keep a clock running.
+        // Paused: no clock, the pause and the frozen position lead the third line.
         assert!(build_activity(Some(&np(false)), false, "en", 0).is_none());
-        assert!(build_activity(Some(&np(false)), true, "en", 0).is_none());
+        let a = build_activity(Some(&np(false)), true, "ru", 5_000_000).unwrap();
+        assert!(a.get("timestamps").is_none());
+        assert_eq!(a["assets"]["large_text"], "⏸ На паузе · 0:10 / 3:20 · ▶ 1.2M · ♥ 34k");
+        assert_eq!(a["details"], "Night Drive");
     }
 
     #[test]
