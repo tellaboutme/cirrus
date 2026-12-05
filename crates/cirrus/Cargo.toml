@@ -8,3 +8,16 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+cirrus-core = { version = "0.1.0", path = "../cirrus-core" }
+cirrus-proto = { version = "0.1.0", path = "../cirrus-proto" }
+dirs = "7.0.0"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit-wayland", "renderer-software"] }
+tokio = { version = "1.54.1", features = ["rt", "net", "io-util", "sync", "time", "macros"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[build-dependencies]
+slint-build = "1.19.1"

@@ -1,0 +1,543 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Icon, IconButton, PillButton, Slider } from "widgets.slint";
+
+export struct Row {
+    // 0 track, 1 divider (collapsed/expanded group of unavailable tracks), 2 unavailable track
+    kind: int,
+    num: int,
+    title: string,
+    artist: string,
+    duration: string,
+    likes: string,
+    art: image,
+    has-art: bool,
+    wave: image,
+    has-wave: bool,
+    playing: bool,
+    group: int,
+    count: int,
+    expanded: bool,
+}
+
+component Cover inherits Rectangle {
+    in property <image> art;
+    in property <bool> has-art;
+    border-radius: Theme.cover-radius;
+    clip: true;
+    background: Theme.raised;
+    Image {
+        source: root.art;
+        width: parent.width;
+        height: parent.height;
+        image-fit: cover;
+        opacity: root.has-art ? 1 : 0;
+        animate opacity { duration: 160ms; }
+    }
+}
+
+component TrackRow inherits Rectangle {
+    in property <Row> item;
+    in property <float> progress;
+    callback clicked();
+    callback needs-art();
+    height: Theme.row-h;
+    border-radius: Theme.radius;
+    background: ta.has-hover ? Theme.surface : transparent;
+    opacity: item.kind == 2 ? 0.42 : 1;
+    animate background { duration: Theme.fast; }
+    init => { root.needs-art(); }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 16px;
+        Rectangle {
+            width: 28px;
+            if item.playing: Icon {
+                source: @image-url("icons/play.svg");
+                width: 10px;
+                height: 10px;
+                x: parent.width - self.width;
+                tint: Theme.accent;
+            }
+            if !item.playing: Text {
+                width: parent.width;
+                height: parent.height;
+                text: item.num > 0 ? item.num : "";
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                font-family: Theme.mono;
+                font-size: 12px;
+                color: Theme.faint;
+            }
+        }
+        Cover {
+            width: Theme.cover;
+            height: Theme.cover;
+            y: (parent.height - self.height) / 2;
+            art: item.art;
+            has-art: item.has-art;
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: item.title;
+                overflow: elide;
+                font-family: Theme.sans;
+                font-weight: 500;
+                font-size: 14px;
+                color: item.playing ? Theme.accent : Theme.text;
+            }
+            Text {
+                text: item.artist;
+                overflow: elide;
+                font-family: Theme.sans;
+                font-size: 13px;
+                color: Theme.muted;
+            }
+        }
+        Rectangle {
+            width: 220px;
+            if item.has-wave: Rectangle {
+                y: (parent.height - 28px) / 2;
+                height: 28px;
+                Image {
+                    source: item.wave;
+                    width: 220px;
+                    height: 28px;
+                    colorize: Theme.faint;
+                    opacity: 0.55;
+                }
+                if item.playing: Rectangle {
+                    x: 0;
+                    width: 220px * clamp(root.progress, 0, 1);
+                    clip: true;
+                    Image {
+                        x: 0;
+                        source: item.wave;
+                        width: 220px;
+                        height: 28px;
+                        colorize: Theme.accent;
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            width: 64px;
+            spacing: 4px;
+            alignment: end;
+            if item.likes != "": Icon {
+                source: @image-url("icons/heart.svg");
+                width: 11px;
+                height: 11px;
+                y: (parent.height - self.height) / 2;
+                tint: Theme.muted;
+            }
+            Text {
+                text: item.likes;
+                vertical-alignment: center;
+                font-family: Theme.mono;
+                font-size: 12px;
+                color: Theme.muted;
+            }
+        }
+        Text {
+            width: 52px;
+            text: item.duration;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            font-family: Theme.mono;
+            font-size: 13px;
+            color: Theme.muted;
+        }
+    }
+}
+
+// Collapsed group of unavailable tracks: a hairline with a quiet count in the middle.
+component DividerRow inherits Rectangle {
+    in property <Row> item;
+    callback clicked();
+    height: Theme.divider-h;
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 12px;
+        Rectangle {
+            horizontal-stretch: 1;
+            Rectangle { y: parent.height / 2; height: 1px; background: Theme.line; }
+        }
+        Text {
+            text: @tr("{n} unavailable" | "{n} unavailable" % item.count);
+            vertical-alignment: center;
+            font-family: Theme.sans;
+            font-size: 12px;
+            color: ta.has-hover ? Theme.muted : Theme.faint;
+            animate color { duration: Theme.fast; }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            Rectangle { y: parent.height / 2; height: 1px; background: Theme.line; }
+        }
+    }
+}
+
+component NavTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    callback clicked();
+    width: label.preferred-width;
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    label := Text {
+        text: root.text;
+        vertical-alignment: center;
+        font-family: Theme.sans;
+        font-weight: 500;
+        font-size: 14px;
+        color: root.active || ta.has-hover ? Theme.text : Theme.muted;
+        animate color { duration: Theme.fast; }
+    }
+    Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        border-radius: 1px;
+        background: Theme.accent;
+        opacity: root.active ? 1 : 0;
+        animate opacity { duration: Theme.medium; easing: ease-in-out; }
+    }
+}
+
+component TopBar inherits Rectangle {
+    in property <int> page;
+    in property <image> avatar;
+    in-out property <string> query;
+    callback nav(int);
+    callback search(string);
+    height: Theme.topbar-h;
+    HorizontalLayout {
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
+        spacing: 28px;
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 8px;
+            Rectangle {
+                width: 9px;
+                Rectangle { y: (parent.height - 9px) / 2; width: 9px; height: 9px; border-radius: 4.5px; background: Theme.accent; }
+            }
+            Text {
+                text: "cirrus";
+                vertical-alignment: center;
+                font-family: Theme.serif;
+                font-weight: 500;
+                font-size: 17px;
+                color: Theme.text;
+            }
+        }
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 22px;
+            NavTab { text: @tr("Feed"); active: root.page == 0; clicked => { root.nav(0); } }
+            NavTab { text: @tr("Likes"); active: root.page == 1; clicked => { root.nav(1); } }
+            NavTab { text: @tr("Playlists"); active: root.page == 2; clicked => { root.nav(2); } }
+            NavTab { text: @tr("Profile"); active: root.page == 3; clicked => { root.nav(3); } }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Rectangle {
+            width: 300px;
+            horizontal-stretch: 0;
+            Rectangle {
+                y: (parent.height - self.height) / 2;
+                height: 34px;
+                border-radius: 17px;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: input.has-focus ? Theme.faint : Theme.line;
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 8px;
+                    Icon { source: @image-url("icons/search.svg"); width: 15px; height: 15px; y: (parent.height - self.height) / 2; tint: Theme.faint; }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        input := TextInput {
+                            text <=> root.query;
+                            vertical-alignment: center;
+                            font-family: Theme.sans;
+                            font-size: 14px;
+                            color: Theme.text;
+                            selection-background-color: Theme.accent.with-alpha(0.35);
+                            accepted => { root.search(self.text); }
+                        }
+                        if root.query == "": Text {
+                            width: parent.width;
+                            height: parent.height;
+                            horizontal-alignment: left;
+                            text: @tr("Tracks, people, playlists");
+                            vertical-alignment: center;
+                            font-family: Theme.sans;
+                            font-size: 14px;
+                            color: Theme.faint;
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            width: 30px;
+            Rectangle {
+                y: (parent.height - 30px) / 2;
+                width: 30px;
+                height: 30px;
+                border-radius: 15px;
+                clip: true;
+                background: Theme.raised;
+                Image { source: root.avatar; width: 30px; height: 30px; image-fit: cover; }
+            }
+        }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+}
+
+export global Player {
+    in property <bool> has-track;
+    in property <string> title;
+    in property <string> artist;
+    in property <image> art;
+    in property <bool> has-art;
+    in property <bool> playing;
+    in property <float> progress;
+    in property <string> position;
+    in property <string> duration;
+    in property <float> volume: 0.7;
+    in property <bool> shuffle;
+    // 0 off, 1 all, 2 one
+    in property <int> repeat;
+    in property <bool> liked;
+    callback toggle();
+    callback next();
+    callback prev();
+    callback seek(float);
+    callback set-volume(float);
+    callback toggle-shuffle();
+    callback cycle-repeat();
+    callback toggle-like();
+}
+
+component PlayerBar inherits Rectangle {
+    height: Theme.player-h;
+    background: Theme.surface;
+    Rectangle { y: 0; height: 1px; background: Theme.line; }
+    HorizontalLayout {
+        padding-left: 22px;
+        padding-right: 22px;
+        spacing: 16px;
+        // now playing
+        HorizontalLayout {
+            width: 320px;
+            spacing: 12px;
+            Cover {
+                width: 48px;
+                height: 48px;
+                y: (parent.height - self.height) / 2;
+                art: Player.art;
+                has-art: Player.has-art;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text { text: Player.title; overflow: elide; font-family: Theme.sans; font-weight: 500; font-size: 14px; color: Theme.text; }
+                Text { text: Player.artist; overflow: elide; font-family: Theme.sans; font-size: 13px; color: Theme.muted; }
+            }
+        }
+        // transport + progress
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                alignment: center;
+                spacing: 14px;
+                IconButton {
+                    icon: @image-url("icons/shuffle.svg");
+                    tint: Player.shuffle ? Theme.accent : Theme.muted;
+                    hover-tint: Player.shuffle ? Theme.accent : Theme.text;
+                    clicked => { Player.toggle-shuffle(); }
+                }
+                IconButton { icon: @image-url("icons/prev.svg"); size: 20px; clicked => { Player.prev(); } }
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 20px;
+                    background: pp.pressed ? Theme.muted : Theme.text;
+                    pp := TouchArea { mouse-cursor: pointer; clicked => { Player.toggle(); } }
+                    Icon {
+                        source: Player.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg");
+                        width: 16px;
+                        height: 16px;
+                        x: (parent.width - self.width) / 2 + (Player.playing ? 0 : 1px);
+                        tint: Theme.bg;
+                    }
+                }
+                IconButton { icon: @image-url("icons/next.svg"); size: 20px; clicked => { Player.next(); } }
+                IconButton {
+                    icon: Player.repeat == 2 ? @image-url("icons/repeat-one.svg") : @image-url("icons/repeat.svg");
+                    tint: Player.repeat > 0 ? Theme.accent : Theme.muted;
+                    hover-tint: Player.repeat > 0 ? Theme.accent : Theme.text;
+                    clicked => { Player.cycle-repeat(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                Text { width: 40px; text: Player.position; horizontal-alignment: right; vertical-alignment: center; font-family: Theme.mono; font-size: 11px; color: Theme.faint; }
+                Slider {
+                    horizontal-stretch: 1;
+                    value: Player.progress;
+                    changed(v) => { Player.seek(v); }
+                }
+                Text { width: 40px; text: Player.duration; vertical-alignment: center; font-family: Theme.mono; font-size: 11px; color: Theme.faint; }
+            }
+        }
+        // like + volume
+        HorizontalLayout {
+            width: 320px;
+            alignment: end;
+            spacing: 10px;
+            padding-top: (Theme.player-h - 32px) / 2;
+            padding-bottom: (Theme.player-h - 32px) / 2;
+            IconButton {
+                icon: Player.liked ? @image-url("icons/heart-fill.svg") : @image-url("icons/heart.svg");
+                tint: Player.liked ? Theme.accent : Theme.muted;
+                hover-tint: Player.liked ? Theme.accent : Theme.text;
+                clicked => { Player.toggle-like(); }
+            }
+            IconButton {
+                icon: Player.volume <= 0.001 ? @image-url("icons/mute.svg") : @image-url("icons/volume.svg");
+                clicked => { Player.set-volume(Player.volume > 0 ? 0 : 0.7); }
+            }
+            Slider {
+                width: 96px;
+                y: (parent.height - self.height) / 2;
+                value: Player.volume;
+                fill: Theme.muted;
+                changed(v) => { Player.set-volume(v); }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "cirrus";
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 900px;
+    min-height: 600px;
+    background: Theme.bg;
+    default-font-family: Theme.sans;
+
+    in property <int> page: 1;
+    in property <image> avatar;
+    in property <string> heading;
+    in property <string> meta;
+    in property <[Row]> rows;
+    in property <bool> loading;
+    in property <string> error;
+    in-out property <string> query;
+
+    callback nav(int);
+    callback search(string);
+    callback row-clicked(int);
+    callback row-needs-art(int);
+    callback play-all(bool);
+
+    VerticalLayout {
+        TopBar {
+            page: root.page;
+            avatar: root.avatar;
+            query <=> root.query;
+            nav(p) => { root.nav(p); }
+            search(q) => { root.search(q); }
+        }
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            padding-top: 30px;
+            spacing: 22px;
+            HorizontalLayout {
+                spacing: 22px;
+                VerticalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    Text {
+                        text: root.heading;
+                        font-family: Theme.serif;
+                        font-weight: 500;
+                        font-size: 44px;
+                        letter-spacing: -0.4px;
+                        color: Theme.text;
+                    }
+                    Text { text: root.meta; font-family: Theme.mono; font-size: 13px; color: Theme.muted; }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                VerticalLayout {
+                    alignment: end;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        PillButton { text: @tr("Play"); icon: @image-url("icons/play.svg"); primary: true; clicked => { root.play-all(false); } }
+                        PillButton { text: @tr("Shuffle"); icon: @image-url("icons/shuffle.svg"); clicked => { root.play-all(true); } }
+                    }
+                }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                Rectangle { y: 0; height: 1px; background: Theme.line; }
+                ListView {
+                    y: 1px;
+                    height: parent.height - 1px;
+                    for row[i] in root.rows: Rectangle {
+                        height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
+                        if row.kind == 1: DividerRow {
+                            item: row;
+                            clicked => { root.row-clicked(i); }
+                        }
+                        if row.kind != 1: TrackRow {
+                            item: row;
+                            progress: Player.progress;
+                            clicked => { root.row-clicked(i); }
+                            needs-art => { root.row-needs-art(i); }
+                        }
+                    }
+                }
+                if root.loading && root.rows.length == 0: Text {
+                    text: @tr("Loading…");
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    font-size: 14px;
+                    color: Theme.faint;
+                }
+                if root.error != "": Text {
+                    text: root.error;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    font-size: 14px;
+                    color: Theme.danger;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        PlayerBar { }
+    }
+}

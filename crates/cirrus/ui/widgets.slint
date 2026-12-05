@@ -1,0 +1,102 @@
+import { Theme } from "theme.slint";
+
+export component Icon inherits Image {
+    in property <color> tint: Theme.muted;
+    colorize: tint;
+    width: 18px;
+    height: 18px;
+    image-fit: contain;
+}
+
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <color> tint: Theme.muted;
+    in property <color> hover-tint: Theme.text;
+    in property <length> size: 18px;
+    callback clicked();
+    width: 32px;
+    height: 32px;
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+    Icon {
+        source: root.icon;
+        width: root.size;
+        height: root.size;
+        tint: ta.has-hover ? root.hover-tint : root.tint;
+        animate colorize { duration: Theme.fast; }
+    }
+}
+
+export component PillButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> primary;
+    callback clicked();
+    height: 38px;
+    border-radius: self.height / 2;
+    background: primary ? (ta.pressed ? Theme.accent.darker(10%) : Theme.accent) : (ta.has-hover ? Theme.surface : transparent);
+    border-width: primary ? 0 : 1px;
+    border-color: Theme.line;
+    animate background { duration: Theme.fast; }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 8px;
+        alignment: center;
+        Icon {
+            source: root.icon;
+            width: 14px;
+            height: 14px;
+            y: (parent.height - self.height) / 2;
+            tint: root.primary ? Theme.accent-ink : Theme.text;
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-family: Theme.sans;
+            font-weight: 600;
+            font-size: 14px;
+            color: root.primary ? Theme.accent-ink : Theme.text;
+        }
+    }
+}
+
+// Thin horizontal slider for progress and volume. `value` 0..1.
+export component Slider inherits Rectangle {
+    in property <float> value;
+    in property <color> fill: Theme.accent;
+    in property <length> track: 3px;
+    callback changed(float);
+    height: 16px;
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.changed(clamp(self.mouse-x / root.width, 0, 1)); }
+        moved => { if self.pressed { root.changed(clamp(self.mouse-x / root.width, 0, 1)); } }
+    }
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: ta.has-hover ? root.track + 2px : root.track;
+        border-radius: self.height / 2;
+        background: Theme.line;
+        Rectangle {
+            x: 0;
+            width: parent.width * clamp(root.value, 0, 1);
+            border-radius: parent.border-radius;
+            background: root.fill;
+        }
+    }
+    if ta.has-hover: Rectangle {
+        x: root.width * clamp(root.value, 0, 1) - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: Theme.text;
+    }
+}
