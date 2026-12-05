@@ -567,11 +567,11 @@ fn show_dir(ui: &AppWindow, page: Page, tab: i32, push: bool, from_left: bool) {
         let chips: Vec<SharedString> = page_tabs(&page, own, s.lang).into_iter().map(Into::into).collect();
         ui.set_chips(if chips.is_empty() { ModelRc::default() } else { ModelRc::new(VecModel::from(chips)) });
     }
-    // Page transition (new page, or any step through history — also between tabs of one page):
-    // jump to the start position without animation, then glide in. A finished swipe is reset here.
+    // Page transition only for another page; tabs of one page swap just the list (see swap_at).
+    // A finished swipe is reset here.
     ui.set_swiping(false);
     ui.set_swipe(0.0);
-    if !same_page || !push {
+    if !same_page {
         ui.set_enter_back(from_left);
         ui.set_entered(false);
         let w = ui.as_weak();
@@ -989,7 +989,8 @@ fn wire(ui: &AppWindow) {
             let Some(ui) = w.upgrade() else { return };
             let Some(st) = state() else { return };
             let page = st.borrow().page.clone();
-            show(&ui, page, i, false);
+            // A tab is a step in history (mouse back returns to it), but not a page transition.
+            show(&ui, page, i, true);
         });
     }
     {
