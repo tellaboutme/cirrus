@@ -1,6 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Icon, IconButton, PillButton, Slider, Switch, Chip, Field, Edit } from "widgets.slint";
+import { Icon, IconButton, PillButton, Slider, Switch, Chip, ToggleChip, Field, Edit } from "widgets.slint";
 export { Edit }
 
 export struct Row {
@@ -21,6 +21,14 @@ export struct Row {
     playing: bool,
     count: int,
     expanded: bool,
+    // animated list changes: the row grows in / folds away, `stagger` steps of delay
+    enter: bool,
+    leave: bool,
+    stagger: int,
+    // feed: who reposted the track ("" = their own upload)
+    reposter: string,
+    reposter-art: image,
+    has-reposter-art: bool,
 }
 
 export struct Stat {
@@ -151,6 +159,9 @@ component TrackRow inherits Rectangle {
     callback menu(length, length);
     // the pointer came to rest on the row (the app resolves the stream ahead of a click)
     callback hover();
+    callback reposter();
+    // width the waveform is drawn at (the app renders it pixel for pixel)
+    callback wave-size(length);
     property <bool> hot: ta.has-hover;
     changed hot => { if self.hot { root.hover(); } }
     property <bool> show-wave: root.width > 820px;
@@ -162,7 +173,8 @@ component TrackRow inherits Rectangle {
     background: ta.has-hover || item.playing ? Theme.surface : transparent;
     opacity: item.kind == 2 ? 0.42 : 1;
     animate background { duration: Theme.fast; }
-    init => { root.needs-art(); }
+    init => { root.needs-art(); if root.show-wave { root.wave-size(root.ww); } }
+    changed ww => { if root.show-wave { root.wave-size(root.ww); } }
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
@@ -207,12 +219,77 @@ component TrackRow inherits Rectangle {
                 font-size: 14px;
                 color: item.playing ? Theme.accent : Theme.text;
             }
-            Text {
-                text: item.artist;
-                overflow: elide;
-                font-weight: 500;
-                font-size: 13px;
-                color: Theme.muted;
+            HorizontalLayout {
+                spacing: 8px;
+                Text {
+                    text: item.artist;
+                    overflow: elide;
+                    font-weight: 500;
+                    font-size: 13px;
+                    color: Theme.muted;
+                    vertical-alignment: center;
+                    horizontal-stretch: 0;
+                }
+                // reposted by: a small lilac tag, the reposter's face and name; opens their profile
+                if item.reposter != "": rp := Rectangle {
+                    height: 18px;
+                    width: min(rp-row.preferred-width, 170px);
+                    y: (parent.height - self.height) / 2;
+                    horizontal-stretch: 0;
+                    border-radius: 9px;
+                    background: rp-ta.has-hover ? Theme.accent.transparentize(0.74) : Theme.accent.transparentize(0.88);
+                    animate background { duration: Theme.fast; }
+                    clip: true;
+                    rp-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.reposter(); }
+                    }
+                    rp-row := HorizontalLayout {
+                        padding-left: 2px;
+                        padding-right: 8px;
+                        spacing: 5px;
+                        alignment: start;
+                        Rectangle {
+                            width: 14px;
+                            height: 14px;
+                            y: 2px;
+                            border-radius: 7px;
+                            clip: true;
+                            background: Theme.accent.transparentize(0.6);
+                            if item.has-reposter-art: Image {
+                                source: item.reposter-art;
+                                width: 14px;
+                                height: 14px;
+                                image-fit: cover;
+                            }
+                            if !item.has-reposter-art: Icon {
+                                source: @image-url("icons/repost.svg");
+                                width: 9px;
+                                height: 9px;
+                                x: 2.5px;
+                                y: 2.5px;
+                                tint: Theme.accent;
+                            }
+                        }
+                        if item.has-reposter-art: Icon {
+                            source: @image-url("icons/repost.svg");
+                            width: 11px;
+                            height: 11px;
+                            y: 3.5px;
+                            tint: Theme.accent;
+                        }
+                        Text {
+                            text: item.reposter;
+                            overflow: elide;
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: rp-ta.has-hover ? Theme.text : Theme.accent;
+                            animate color { duration: Theme.fast; }
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
             }
         }
         if root.show-wave: Rectangle {
@@ -225,7 +302,7 @@ component TrackRow inherits Rectangle {
                     width: root.ww;
                     height: 28px;
                     colorize: Theme.faint;
-                    opacity: 0.6;
+                    opacity: 0.75;
                 }
                 if item.playing: Rectangle {
                     x: 0;
@@ -565,6 +642,7 @@ component PlayerBar inherits Rectangle {
                 IconButton {
                     icon: @image-url("icons/shuffle.svg");
                     tint: Player.shuffle ? Theme.accent : Theme.muted;
+                    on: Player.shuffle;
                     hover-tint: Player.shuffle ? Theme.accent : Theme.text;
                     clicked => { Player.toggle-shuffle(); }
                 }
@@ -587,6 +665,7 @@ component PlayerBar inherits Rectangle {
                 IconButton {
                     icon: Player.repeat == 2 ? @image-url("icons/repeat-one.svg") : @image-url("icons/repeat.svg");
                     tint: Player.repeat > 0 ? Theme.accent : Theme.muted;
+                    on: Player.repeat > 0;
                     hover-tint: Player.repeat > 0 ? Theme.accent : Theme.text;
                     clicked => { Player.cycle-repeat(); }
                 }
@@ -1217,6 +1296,8 @@ export component AppWindow inherits Window {
     callback suggestion-chosen(int);
     callback row-clicked(int);
     callback row-hover(int);
+    callback row-reposter(int);
+    callback wave-width(float);
     in property <bool> window-focused: true;
     // how far the current list is scrolled (folds the artist header away)
     in-out property <length> list-scroll;
@@ -1373,9 +1454,9 @@ export component AppWindow inherits Window {
                                     }
                                     if root.page == 0: VerticalLayout {
                                         alignment: center;
-                                        Chip {
+                                        ToggleChip {
                                             text: @tr("Reposts");
-                                            active: root.feed-reposts;
+                                            on: root.feed-reposts;
                                             clicked => { root.toggle-reposts(); root.refocus(); }
                                         }
                                     }
@@ -1442,26 +1523,51 @@ export component AppWindow inherits Window {
                                         width: parent.width + 16px + self.lane;
                                         height: parent.height;
                                         changed viewport-y => { root.list-scroll = -self.viewport-y; }
-                                        changed viewport-height => { root.list-long = self.viewport-height > self.height + 420px; }
+                                        changed content-height => { root.list-long = self.content-height > self.height + 420px; }
                                         animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-                                        for row[i] in root.rows: Rectangle {
-                                            height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
-                                            if row.kind == 1: DividerRow {
-                                                x: 0;
-                                                width: parent.width - list.lane;
-                                                item: row;
-                                                clicked => { root.row-clicked(i); root.refocus(); }
+                                        for row[i] in root.rows: slot := Rectangle {
+                                            property <length> full: row.kind == 1 ? Theme.divider-h : Theme.row-h;
+                                            // a new row starts folded and opens on the next frame
+                                            property <bool> grown: !row.enter;
+                                            property <bool> folded: row.leave || !self.grown;
+                                            property <duration> wait: row.stagger * 28ms;
+                                            // (the list cannot follow a height that grows from 0: new rows take their
+                                            // place at once and drop in, old ones fold away)
+                                            height: row.leave ? 0px : self.full;
+                                            clip: row.leave;
+                                            // leaving: fade first, then the gap closes; entering: the gap opens,
+                                            // then the row drops in and fades up
+                                            animate height { duration: 320ms; delay: row.leave ? slot.wait + 130ms : slot.wait; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                                            Timer {
+                                                interval: 16ms;
+                                                running: !slot.grown;
+                                                triggered => { slot.grown = true; }
                                             }
-                                            if row.kind != 1: TrackRow {
-                                                x: 0;
-                                                width: parent.width - list.lane;
-                                                item: row;
-                                                progress: Player.progress;
-                                                clicked => { root.row-clicked(i); root.refocus(); }
-                                                needs-art => { root.row-needs-art(i); }
-                                                hover => { root.row-hover(i); }
-                                                like => { root.row-like(i); }
-                                                menu(x, y) => { root.row-menu(i, x, y); }
+                                            Rectangle {
+                                                y: slot.folded && !row.leave ? -14px : 0px;
+                                                height: slot.full;
+                                                opacity: slot.folded ? 0 : 1;
+                                                animate y { duration: 380ms; delay: slot.wait + 90ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                                                animate opacity { duration: row.leave ? 150ms : 280ms; delay: row.leave ? slot.wait : slot.wait + 90ms; easing: ease-out; }
+                                                if row.kind == 1: DividerRow {
+                                                    x: 0;
+                                                    width: slot.width - list.lane;
+                                                    item: row;
+                                                    clicked => { root.row-clicked(i); root.refocus(); }
+                                                }
+                                                if row.kind != 1: TrackRow {
+                                                    x: 0;
+                                                    width: slot.width - list.lane;
+                                                    item: row;
+                                                    progress: Player.progress;
+                                                    clicked => { root.row-clicked(i); root.refocus(); }
+                                                    needs-art => { root.row-needs-art(i); }
+                                                    hover => { root.row-hover(i); }
+                                                    like => { root.row-like(i); }
+                                                    menu(x, y) => { root.row-menu(i, x, y); }
+                                                    wave-size(w) => { root.wave-width(w / 1px); }
+                                                    reposter => { root.row-reposter(i); }
+                                                }
                                             }
                                         }
                                     }
@@ -1469,7 +1575,7 @@ export component AppWindow inherits Window {
                                         y: root.list-entered ? 0px : 12px;
                                         height: parent.height;
                                         changed viewport-y => { root.list-scroll = -self.viewport-y; }
-                                        changed viewport-height => { root.list-long = self.viewport-height > self.height + 420px; }
+                                        changed content-height => { root.list-long = self.content-height > self.height + 420px; }
                                         animate y { duration: root.list-entered ? 320ms : 140ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
                                         property <length> gap: 22px;
                                         property <int> cols: max(2, floor((self.width + gap) / (190px + gap)));

@@ -114,6 +114,8 @@ pub struct Item {
     pub user_id: u64,
     /// Came into the feed as someone's repost.
     pub repost: bool,
+    /// Who reposted it: id, name, avatar URL.
+    pub reposter: Option<(u64, String, String)>,
 }
 
 impl Item {
@@ -137,6 +139,7 @@ pub fn item(t: &Track) -> Item {
         wave_url: t.waveform_url.clone().unwrap_or_default(),
         user_id: t.user.as_ref().map(|u| u.id).unwrap_or(0),
         repost: false,
+        reposter: None,
     }
 }
 

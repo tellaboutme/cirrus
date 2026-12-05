@@ -494,7 +494,7 @@ impl Daemon {
         self.status.buffering = true;
         self.status.position_ms = start_ms;
         // Network first (the slow part), then tell everyone.
-        match self.urls.get(&t.id).filter(|(_, at)| at.elapsed() < URL_TTL).map(|(u, _)| u.clone()) {
+        match self.urls.get(&t.id).filter(|(u, at)| url_fresh(u, *at)).map(|(u, _)| u.clone()) {
             Some(u) => self.load_url(&u, start_ms, paused),
             None => {
                 // The previous file must not keep playing (or report "loaded") under this title.
@@ -532,7 +532,7 @@ impl Daemon {
 
     fn prefetch_next(&self) {
         let Some(next) = self.queue.peek_next() else { return };
-        if self.urls.get(&next.id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) {
+        if self.urls.get(&next.id).is_some_and(|(u, at)| url_fresh(u, *at)) {
             return;
         }
         let (api, tx, id, yt) = (self.api.clone(), self.tx.clone(), next.id, self.settings.youtube_fallback);
@@ -547,7 +547,7 @@ impl Daemon {
         if self.urls.len() > 300 {
             self.urls.retain(|_, (_, at)| at.elapsed() < URL_TTL);
         }
-        if self.urls.get(&id).is_some_and(|(_, at)| at.elapsed() < URL_TTL) || self.warming.len() >= 3 || !self.warming.insert(id) {
+        if self.urls.get(&id).is_some_and(|(u, at)| url_fresh(u, *at)) || self.warming.len() >= 3 || !self.warming.insert(id) {
             return;
         }
         let (api, tx, yt) = (self.api.clone(), self.tx.clone(), self.settings.youtube_fallback);
@@ -732,17 +732,37 @@ fn discord_meta(t: &cirrus_core::models::Track) -> discord::Meta {
     }
 }
 
+/// A resolved source is still usable: stream URLs expire, cached files may have been pruned.
+fn url_fresh(u: &str, at: Instant) -> bool {
+    if u.starts_with('/') {
+        std::path::Path::new(u).exists()
+    } else {
+        at.elapsed() < URL_TTL
+    }
+}
+
 async fn resolve(api: &Api, id: u64, youtube: bool) -> Result<String, String> {
+    let t0 = std::time::Instant::now();
     let mut t = api.track(id).await.map_err(|e| e.to_string())?;
+    tracing::debug!("track {id}: info in {:?}", t0.elapsed());
     if t.playability() != Playability::Playable {
         // DRM-only or blocked here: another open upload of the same recording on SoundCloud,
         // else the same recording on YouTube.
-        match api.find_alternative(&t).await.ok().flatten() {
+        // the YouTube search runs alongside, so a miss on SoundCloud costs no extra wait
+        let dur = t.full_duration.unwrap_or(t.duration).max(t.duration);
+        let (alt, ()) = tokio::join!(api.find_alternative(&t), async {
+            if youtube {
+                crate::youtube::prepare(id, t.artist(), &t.title, dur).await;
+            }
+        });
+        let alt = alt.ok().flatten();
+        tracing::debug!("track {id}: open upload lookup done at {:?}", t0.elapsed());
+        match alt {
             Some(alt) => {
                 tracing::info!("track {id}: playing open upload {}", alt.id);
                 t = alt;
             }
-            None if youtube && cirrus_core::models::ytdlp_installed() => {
+            None if youtube => {
                 let dur = t.full_duration.unwrap_or(t.duration).max(t.duration);
                 return crate::youtube::audio_url(id, t.artist(), &t.title, dur).await.ok_or_else(|| "not available".to_string());
             }

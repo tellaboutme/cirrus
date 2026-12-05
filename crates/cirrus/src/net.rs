@@ -66,6 +66,8 @@ pub struct Sugg {
 }
 
 pub enum UiMsg {
+    /// Waveform levels of a track (`media::FINE` values, 0..=1).
+    Wave { key: String, bars: Vec<f32> },
     Me { name: String, id: u64 },
     SignedOut,
     Liked(HashSet<u64>),
@@ -198,11 +200,16 @@ impl Net {
             let mut raw = Vec::new();
             for s in all {
                 let repost = s.is_repost();
+                let by = s.user.as_ref().filter(|_| repost).map(|u| {
+                    let av = cirrus_core::models::art_url(u.avatar_url.as_deref().unwrap_or(""), cirrus_core::models::ArtSize::S67);
+                    (u.id, u.username.clone(), if u.avatar_url.as_deref().is_some_and(|a| !a.contains("default_avatar")) { av } else { String::new() })
+                });
                 if let Some(t) = s.track
                     && seen.insert(t.id)
                 {
                     let mut it = item(&t);
                     it.repost = repost;
+                    it.reposter = by;
                     items.push(it);
                     raw.push(t);
                 }
@@ -465,8 +472,8 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                 }
                 NetCmd::Wave { key, url } => {
                     tokio::task::spawn_local(async move {
-                        if let Some(px) = media::wave(&n.http, &url).await {
-                            (n.post)(UiMsg::Image { key, px });
+                        if let Some(bars) = media::wave(&n.http, &url).await {
+                            (n.post)(UiMsg::Wave { key, bars });
                         }
                     });
                 }

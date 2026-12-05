@@ -52,62 +52,79 @@ pub async fn cover(http: &reqwest_like::Client, url: &str, size: u32) -> Option<
     .ok()?
 }
 
-pub const WAVE_W: u32 = 220;
-pub const WAVE_H: u32 = 28;
-pub const BARS: usize = 48;
+/// Fine bars kept per track; the picture is drawn from them at the exact on-screen width.
+pub const FINE: usize = 256;
 
-/// Downsamples SoundCloud waveform samples to `BARS` bars (0..=1), stretched to the track's own
-/// dynamic range so quiet and loud parts are visible (raw samples sit near the top for most tracks).
-pub fn bars(samples: &[f32], _max: f32) -> Vec<f32> {
+/// SoundCloud waveform samples → `FINE` levels in 0..=1, stretched to the track's own dynamic
+/// range (raw samples sit near the top for most tracks, which reads as a flat wall).
+pub fn bars(samples: &[f32]) -> Vec<f32> {
     if samples.is_empty() {
-        return vec![0.2; BARS];
+        return vec![0.3; FINE];
     }
-    let peaks: Vec<f32> = (0..BARS)
+    let peaks: Vec<f32> = (0..FINE)
         .map(|i| {
-            let a = i * samples.len() / BARS;
-            let b = ((i + 1) * samples.len() / BARS).max(a + 1).min(samples.len());
+            let a = i * samples.len() / FINE;
+            let b = ((i + 1) * samples.len() / FINE).max(a + 1).min(samples.len());
             samples[a..b].iter().sum::<f32>() / (b - a) as f32
         })
         .collect();
     let mut sorted = peaks.clone();
     sorted.sort_by(|a, b| a.total_cmp(b));
-    let lo = sorted[BARS / 20];
-    let hi = sorted[BARS - 1].max(lo + 1.0);
-    peaks.iter().map(|p| (0.15 + 0.85 * ((p - lo) / (hi - lo)).clamp(0.0, 1.0)).clamp(0.08, 1.0)).collect()
+    let lo = sorted[FINE / 10];
+    let hi = sorted[FINE - 1].max(lo + 1.0);
+    peaks.iter().map(|p| ((p - lo) / (hi - lo)).clamp(0.0, 1.0)).collect()
 }
 
-/// Bars rendered white-on-transparent (the UI colorizes them).
-pub fn render_wave(bars: &[f32]) -> Pixels {
-    let (w, h) = (WAVE_W, WAVE_H);
+/// Bars white-on-transparent at exactly `w`×`h` physical pixels (the UI shows the image 1:1 and
+/// colorizes it): whole-pixel bars and gaps, soft anti-aliased ends, centred on the row.
+pub fn render_wave(fine: &[f32], w: u32, h: u32, scale: f32) -> Pixels {
+    let w = w.max(8);
+    let h = h.max(4);
     let mut rgba = vec![0u8; (w * h * 4) as usize];
-    let step = w as f32 / bars.len() as f32;
-    let bar_w = 3u32;
-    for (i, v) in bars.iter().enumerate() {
-        let bh = ((v * h as f32).round() as u32).clamp(2, h);
-        let x0 = (i as f32 * step) as u32;
-        let y0 = (h - bh) / 2;
-        for x in x0..(x0 + bar_w).min(w) {
-            for y in y0..y0 + bh {
+    let bar = ((2.0 * scale).round() as u32).max(1);
+    let gap = ((2.0 * scale).round() as u32).max(1);
+    let pitch = bar + gap;
+    let n = ((w + gap) / pitch).max(1) as usize;
+    let x_off = (w - (n as u32 * pitch - gap).min(w)) / 2;
+    let fh = h as f32;
+    for k in 0..n {
+        let a = k * fine.len() / n;
+        let b = ((k + 1) * fine.len() / n).max(a + 1).min(fine.len());
+        let part = &fine[a..b];
+        let mean = part.iter().sum::<f32>() / part.len() as f32;
+        let max = part.iter().copied().fold(0.0, f32::max);
+        // a little of the peak keeps transients visible; the power curve gives quiet parts room
+        let v = (0.55 * max + 0.45 * mean).clamp(0.0, 1.0).powf(1.7);
+        let bh = (fh * (0.12 + 0.88 * v)).max(2.0 * scale);
+        let top = (fh - bh) / 2.0;
+        let bot = top + bh;
+        let x0 = x_off + k as u32 * pitch;
+        for y in 0..h {
+            let (y0, y1) = (y as f32, y as f32 + 1.0);
+            let cover = (y1.min(bot) - y0.max(top)).clamp(0.0, 1.0);
+            if cover <= 0.0 {
+                continue;
+            }
+            let alpha = (cover * 255.0).round() as u8;
+            for x in x0..(x0 + bar).min(w) {
                 let o = ((y * w + x) * 4) as usize;
-                rgba[o..o + 4].copy_from_slice(&[255, 255, 255, 255]);
+                rgba[o..o + 4].copy_from_slice(&[255, 255, 255, alpha]);
             }
         }
     }
     Pixels { rgba, w, h }
 }
 
-pub async fn wave(http: &reqwest_like::Client, url: &str) -> Option<Pixels> {
+pub async fn wave(http: &reqwest_like::Client, url: &str) -> Option<Vec<f32>> {
     // SoundCloud gives …_m.png; the same path with .json has the samples.
     let json_url = if let Some(stem) = url.strip_suffix(".png") { format!("{stem}.json") } else { url.to_string() };
     let bytes = cached_bytes(http, "wave", &json_url).await?;
     #[derive(serde::Deserialize)]
     struct W {
         samples: Vec<f32>,
-        height: Option<f32>,
     }
     let w: W = serde_json::from_slice(&bytes).ok()?;
-    let max = w.height.unwrap_or_else(|| w.samples.iter().copied().fold(1.0, f32::max));
-    Some(render_wave(&bars(&w.samples, max)))
+    Some(bars(&w.samples))
 }
 
 /// Keeps the on-disk cache under `limit_mb` (oldest files first). Run once at startup.
@@ -157,11 +174,13 @@ mod tests {
     #[test]
     fn bars_shape() {
         let s: Vec<f32> = (0..1800).map(|i| (i % 140) as f32).collect();
-        let b = bars(&s, 140.0);
-        assert_eq!(b.len(), BARS);
-        assert!(b.iter().all(|v| (0.08..=1.0).contains(v)));
-        assert_eq!(bars(&[], 1.0).len(), BARS);
-        let p = render_wave(&b);
-        assert_eq!(p.rgba.len(), (WAVE_W * WAVE_H * 4) as usize);
+        let b = bars(&s);
+        assert_eq!(b.len(), FINE);
+        assert!(b.iter().all(|v| (0.0..=1.0).contains(v)));
+        assert_eq!(bars(&[]).len(), FINE);
+        for (w, scale) in [(301, 1.0), (560, 1.0), (450, 1.5)] {
+            let p = render_wave(&b, w, 28, scale);
+            assert_eq!(p.rgba.len(), (w * 28 * 4) as usize);
+        }
     }
 }

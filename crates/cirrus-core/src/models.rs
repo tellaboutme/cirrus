@@ -137,7 +137,8 @@ pub static FALLBACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 
 /// Turn the YouTube fallback on if wanted and yt-dlp is installed.
 pub fn set_fallback(want: bool) {
-    FALLBACK.store(want && ytdlp_installed(), std::sync::atomic::Ordering::Relaxed);
+    // own YouTube client; yt-dlp is only the slow backup
+    FALLBACK.store(want, std::sync::atomic::Ordering::Relaxed);
 }
 
 pub fn ytdlp_installed() -> bool {

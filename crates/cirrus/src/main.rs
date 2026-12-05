@@ -35,7 +35,7 @@ enum Slot {
 }
 
 enum MenuTarget {
-    Track(Item),
+    Track(Box<Item>),
     Card(CardItem),
 }
 
@@ -82,6 +82,13 @@ struct State {
     sugg_sel: i32,
     query: String,
     images: HashMap<String, slint::Image>,
+    /// Waveform levels by image key; pictures are drawn from them at the current width.
+    wave_bars: HashMap<String, Vec<f32>>,
+    /// On-screen waveform width (logical px) and the window scale.
+    wave_w: f32,
+    scale: f32,
+    /// Rows folding away: the slots to show once they are gone.
+    morph_to: Option<Vec<Slot>>,
     image_order: Vec<String>,
     image_bytes: usize,
     pending: HashSet<String>,
@@ -115,6 +122,17 @@ thread_local! {
     static LIST_ENTER: slint::Timer = slint::Timer::default();
     static SWIPE: slint::Timer = slint::Timer::default();
     static HOVER: slint::Timer = slint::Timer::default();
+    static WAVES: slint::Timer = slint::Timer::default();
+    static MORPH: slint::Timer = slint::Timer::default();
+    static SETTLE: slint::Timer = slint::Timer::default();
+}
+
+/// Order of a slot in the list: a group's divider sits just before its first track.
+fn slot_key(s: &Slot) -> usize {
+    match s {
+        Slot::Divider(first, _) => first * 2,
+        Slot::Track(i) => i * 2 + 1,
+    }
 }
 
 fn state() -> Option<Rc<RefCell<State>>> {
@@ -193,6 +211,7 @@ impl State {
                 let id = it.track.id;
                 let art = self.images.get(&format!("a{id}"));
                 let wave = self.images.get(&format!("w{id}"));
+                let rep_art = it.reposter.as_ref().and_then(|r| self.images.get(&format!("r{}", r.0)));
                 let (c1, c2) = tints(id);
                 let playing_id = it.play.as_ref().map(|p| p.id).unwrap_or(id);
                 Row {
@@ -210,14 +229,140 @@ impl State {
                     wave: wave.cloned().unwrap_or_default(),
                     has_wave: wave.is_some(),
                     playing: self.current_id.is_some_and(|c| c == id || c == playing_id),
-                    count: 0,
-                    expanded: false,
+                    reposter: it.reposter.as_ref().map(|r| r.1.clone()).unwrap_or_default().into(),
+                    reposter_art: rep_art.cloned().unwrap_or_default(),
+                    has_reposter_art: rep_art.is_some(),
+                    ..Default::default()
                 }
             }
         }
     }
 
+    /// Draws a waveform picture for the current row width.
+    fn wave_image(&self, bars: &[f32]) -> slint::Image {
+        let w = if self.wave_w > 0.0 { self.wave_w } else { 300.0 };
+        to_image(media::render_wave(bars, (w * self.scale).round() as u32, (28.0 * self.scale).round() as u32, self.scale))
+    }
+
+    /// The rows got wider or narrower: redraw the listed waveforms (others are redrawn on demand).
+    fn redraw_waves(&mut self) {
+        self.images.retain(|k, _| !k.starts_with('w'));
+        self.image_order.retain(|k| !k.starts_with('w'));
+        let ids: Vec<u64> = self.items.iter().map(|it| it.track.id).collect();
+        for id in ids {
+            let key = format!("w{id}");
+            if let Some(b) = self.wave_bars.get(&key) {
+                let img = self.wave_image(b);
+                self.put_image(key, img);
+            }
+        }
+        for r in 0..self.rows.row_count() {
+            if let Some(Slot::Track(i)) = self.slots.get(r).copied()
+                && let Some(mut row) = self.rows.row_data(r)
+            {
+                let img = self.images.get(&format!("w{}", self.items[i].track.id));
+                row.has_wave = img.is_some();
+                row.wave = img.cloned().unwrap_or_default();
+                self.rows.set_row_data(r, row);
+            }
+        }
+    }
+
+    /// Like `refresh_rows`, but animated: rows that appear grow out of the list one after another,
+    /// rows that go away fold up first (reposts on/off, a group of unavailable tracks opened).
+    fn morph_rows(&mut self) {
+        if let Some(to) = self.morph_to.take() {
+            self.apply_slots(to);
+        }
+        let old = self.slots.clone();
+        self.rebuild_slots();
+        let new = std::mem::replace(&mut self.slots, old);
+        let keep: HashSet<usize> = new.iter().map(slot_key).collect();
+        let mut n = 0;
+        for r in 0..self.slots.len() {
+            if !keep.contains(&slot_key(&self.slots[r]))
+                && let Some(mut row) = self.rows.row_data(r)
+            {
+                row.leave = true;
+                row.enter = false;
+                row.stagger = n.min(8);
+                n += 1;
+                self.rows.set_row_data(r, row);
+            }
+        }
+        if n == 0 {
+            self.apply_slots(new);
+            return;
+        }
+        self.morph_to = Some(new);
+        let wait = 470 + 28 * n.min(8) as u64;
+        MORPH.with(|t| {
+            t.start(slint::TimerMode::SingleShot, Duration::from_millis(wait), || {
+                if let Some(st) = state() {
+                    let mut s = st.borrow_mut();
+                    if let Some(to) = s.morph_to.take() {
+                        s.apply_slots(to);
+                    }
+                }
+            })
+        });
+    }
+
+    /// Turns the listed rows into `new` with the fewest model changes; new rows animate in.
+    fn apply_slots(&mut self, new: Vec<Slot>) {
+        let old = std::mem::take(&mut self.slots);
+        let (mut i, mut j, mut pos, mut n) = (0, 0, 0, 0);
+        while i < old.len() || j < new.len() {
+            let ko = old.get(i).map(slot_key);
+            let kn = new.get(j).map(slot_key);
+            match (ko, kn) {
+                (Some(a), Some(b)) if a == b => {
+                    if matches!(new[j], Slot::Divider(..)) || old[i] != new[j] {
+                        let row = self.row(new[j], 0);
+                        self.rows.set_row_data(pos, row);
+                    }
+                    i += 1;
+                    j += 1;
+                    pos += 1;
+                }
+                (Some(a), b) if b.is_none_or(|b| a < b) => {
+                    self.rows.remove(pos);
+                    i += 1;
+                }
+                _ => {
+                    let mut row = self.row(new[j], 0);
+                    row.enter = true;
+                    row.stagger = n.min(10);
+                    n += 1;
+                    self.rows.insert(pos, row);
+                    j += 1;
+                    pos += 1;
+                }
+            }
+        }
+        self.slots = new;
+        if n > 0 {
+            // forget the entrance once it has played, so scrolling back does not replay it
+            SETTLE.with(|t| {
+                t.start(slint::TimerMode::SingleShot, Duration::from_millis(900), || {
+                    if let Some(st) = state() {
+                        let s = st.borrow();
+                        for r in 0..s.rows.row_count() {
+                            if let Some(mut row) = s.rows.row_data(r)
+                                && row.enter
+                            {
+                                row.enter = false;
+                                s.rows.set_row_data(r, row);
+                            }
+                        }
+                    }
+                })
+            });
+        }
+    }
+
     fn refresh_rows(&mut self) {
+        self.morph_to = None;
         self.rebuild_slots();
         let mut n = 0;
         let rows: Vec<Row> = self
@@ -400,6 +545,10 @@ fn main() {
         images: HashMap::new(),
         image_order: Vec::new(),
         image_bytes: 0,
+        wave_bars: HashMap::new(),
+        wave_w: 0.0,
+        scale: 1.0,
+        morph_to: None,
         pending: HashSet::new(),
         current_id: None,
         now: None,
@@ -457,6 +606,17 @@ fn main() {
     };
     let tab = std::env::var("CIRRUS_TAB").ok().and_then(|t| t.parse().ok()).unwrap_or(0);
     show(&ui, start, tab, false);
+    // CIRRUS_DEMO_TOGGLE=<ms>: flips the feed's reposts filter after <ms> (screenshots of the animation).
+    let demo = std::env::var("CIRRUS_DEMO_TOGGLE").ok().and_then(|v| v.parse::<u64>().ok());
+    let demo_timer = slint::Timer::default();
+    if let Some(ms) = demo {
+        let w = ui.as_weak();
+        demo_timer.start(slint::TimerMode::Repeated, Duration::from_millis(ms), move || {
+            if let Some(ui) = w.upgrade() {
+                ui.invoke_toggle_reposts();
+            }
+        });
+    }
     ui.run().expect("event loop");
     // Window closed: the UI process ends; cirrusd keeps playing.
     std::process::exit(0);
@@ -473,7 +633,7 @@ fn set_prefs(ui: &AppWindow, s: &Settings) {
     p.set_notifications(s.notifications);
     p.set_autoplay(s.autoplay);
     p.set_youtube(s.youtube_fallback);
-    p.set_youtube_ok(cirrus_core::models::ytdlp_installed());
+    p.set_youtube_ok(true);
     cirrus_core::models::set_fallback(s.youtube_fallback);
     p.set_close_to_tray(s.close_to_tray);
     p.set_redirect_uri(cirrus_core::official::REDIRECT.into());
@@ -647,6 +807,7 @@ fn fill_queue(s: &mut State) {
             wave_url: String::new(),
             user_id: s.track_users.get(&t.id).copied().unwrap_or(0),
             repost: false,
+            reposter: None,
         })
         .collect();
     s.refresh_rows();
@@ -902,7 +1063,18 @@ fn wire(ui: &AppWindow) {
             let Some(Slot::Track(idx)) = s.slots.get(i as usize).copied() else { return };
             let it = s.items[idx].clone();
             s.want(format!("a{}", it.track.id), &it.art_url, COVER_PX);
+            if let Some((rid, _, url)) = &it.reposter {
+                s.want(format!("r{rid}"), url, 28);
+            }
             let wk = format!("w{}", it.track.id);
+            if !s.images.contains_key(&wk)
+                && let Some(b) = s.wave_bars.get(&wk)
+            {
+                let img = s.wave_image(b);
+                s.put_image(wk.clone(), img);
+                s.update_rows_for(it.track.id);
+                return;
+            }
             if !it.wave_url.is_empty() && !s.images.contains_key(&wk) && s.pending.insert(wk.clone()) {
                 s.send(NetCmd::Wave { key: wk, url: it.wave_url.clone() });
             }
@@ -920,7 +1092,7 @@ fn wire(ui: &AppWindow) {
                     if !s.expanded.remove(&start) {
                         s.expanded.insert(start);
                     }
-                    s.refresh_rows();
+                    s.morph_rows();
                 }
                 Some(Slot::Track(idx)) => {
                     if s.page == Page::Queue {
@@ -942,6 +1114,34 @@ fn wire(ui: &AppWindow) {
                 }
                 None => {}
             }
+        });
+    }
+    {
+        // Waveforms are drawn at the exact width the rows give them (never stretched).
+        let w = ui.as_weak();
+        ui.on_wave_width(move |px| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(st) = state() else { return };
+            let mut s = st.borrow_mut();
+            let scale = ui.window().scale_factor();
+            if (px - s.wave_w).abs() < 0.5 && scale == s.scale {
+                return;
+            }
+            let first = s.wave_w == 0.0;
+            s.wave_w = px;
+            s.scale = scale;
+            if first {
+                s.redraw_waves();
+                return;
+            }
+            // while the window is being dragged the old pictures stretch; redraw once it rests
+            WAVES.with(|t| {
+                t.start(slint::TimerMode::SingleShot, Duration::from_millis(120), || {
+                    if let Some(st) = state() {
+                        st.borrow_mut().redraw_waves();
+                    }
+                })
+            });
         });
     }
     {
@@ -1078,6 +1278,23 @@ fn wire(ui: &AppWindow) {
     });
     {
         let w = ui.as_weak();
+        ui.on_row_reposter(move |i| {
+            let Some(ui) = w.upgrade() else { return };
+            let Some(st) = state() else { return };
+            let id = {
+                let s = st.borrow();
+                match s.slots.get(i as usize) {
+                    Some(Slot::Track(k)) => s.items[*k].reposter.as_ref().map(|r| r.0),
+                    _ => None,
+                }
+            };
+            if let Some(id) = id {
+                show(&ui, Page::User(id), 0, true);
+            }
+        });
+    }
+    {
+        let w = ui.as_weak();
         ui.on_side_clicked(move |i| {
             let Some(ui) = w.upgrade() else { return };
             let Some(st) = state() else { return };
@@ -1105,8 +1322,7 @@ fn wire(ui: &AppWindow) {
             ui.set_feed_reposts(set.feed_reposts);
             s.settings = set.clone();
             s.daemon(Request::SetSettings(set));
-            s.refresh_rows();
-            list_enter(&ui);
+            s.morph_rows();
         });
     }
     {
@@ -1431,7 +1647,7 @@ fn open_track_menu(ui: &AppWindow, it: Item, x: f32, y: f32) {
     }
     m.push(entry(icon("link"), s.tr("Copy link", "Скопировать ссылку"), A_COPY, false));
     s.menu_model.set_vec(m);
-    s.menu_target = Some(MenuTarget::Track(it));
+    s.menu_target = Some(MenuTarget::Track(Box::new(it)));
     ui.set_menu_x(x);
     ui.set_menu_y(y);
     ui.set_menu_open(true);
@@ -1704,6 +1920,17 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
             if key.starts_with('a') || key.starts_with('w') {
                 s.update_rows_for(id);
             }
+            if key.starts_with('r') {
+                for r in 0..s.slots.len() {
+                    if let Slot::Track(i) = s.slots[r]
+                        && s.items[i].reposter.as_ref().is_some_and(|x| x.0 == id)
+                    {
+                        let mut row = s.row(s.slots[r], 0);
+                        row.enter = false;
+                        s.rows.set_row_data(r, row);
+                    }
+                }
+            }
             for (i, c) in s.cards.iter().enumerate() {
                 if c.key() == key {
                     s.card_model.set_row_data(i, s.card(c));
@@ -1714,6 +1941,16 @@ fn on_msg(ui: &AppWindow, m: UiMsg) {
                     s.sugg_model.set_row_data(i, s.sugg(sg));
                 }
             }
+        }
+        UiMsg::Wave { key, bars } => {
+            s.pending.remove(&key);
+            let img = s.wave_image(&bars);
+            if s.wave_bars.len() > 3000 {
+                s.wave_bars.clear();
+            }
+            s.wave_bars.insert(key.clone(), bars);
+            s.put_image(key.clone(), img);
+            s.update_rows_for(key[1..].parse().unwrap_or(0));
         }
         UiMsg::Avatar(px) => {
             ui.set_avatar(to_image(px));

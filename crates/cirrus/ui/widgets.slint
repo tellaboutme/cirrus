@@ -14,6 +14,8 @@ export component IconButton inherits Rectangle {
     in property <color> hover-tint: Theme.text;
     in property <length> size: 20px;
     in property <length> box: 36px;
+    // a toggle that is on (shuffle, repeat): a small lilac dot under the icon
+    in property <bool> on;
     callback clicked();
     width: root.box;
     height: root.box;
@@ -30,6 +32,16 @@ export component IconButton inherits Rectangle {
         height: root.size;
         tint: ta.has-hover ? root.hover-tint : root.tint;
         animate colorize { duration: Theme.fast; }
+    }
+    Rectangle {
+        property <length> d: root.on ? 4px : 0px;
+        width: self.d;
+        height: self.d;
+        x: (root.width - self.d) / 2;
+        y: root.height - 4px - self.d / 2;
+        border-radius: self.d / 2;
+        background: Theme.accent;
+        animate d { duration: 260ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
     }
 }
 
@@ -150,6 +162,55 @@ export component Chip inherits Rectangle {
         color: root.active ? Theme.bg : Theme.text;
         vertical-alignment: center;
         horizontal-alignment: center;
+    }
+}
+
+// On/off filter: an empty ring when off; when on, the ring fills lilac, a check pops in with a
+// small overshoot and the chip takes a lilac tint.
+export component ToggleChip inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked();
+    height: 32px;
+    width: label.preferred-width + 46px;
+    border-radius: 16px;
+    background: root.on ? Theme.accent.transparentize(0.86) : (ta.has-hover ? Theme.raised : Theme.surface);
+    border-width: 1px;
+    border-color: root.on ? Theme.accent.transparentize(0.6) : transparent;
+    animate background, border-color { duration: 220ms; easing: ease-out; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    dot := Rectangle {
+        x: 9px;
+        y: (root.height - 16px) / 2;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        border-width: root.on ? 0px : 1.5px;
+        border-color: ta.has-hover ? Theme.muted : Theme.faint;
+        background: root.on ? Theme.accent : transparent;
+        animate background { duration: 200ms; easing: ease-out; }
+        Image {
+            property <length> s: root.on ? 12px : 2px;
+            source: @image-url("icons/check.svg");
+            colorize: Theme.bg;
+            width: self.s;
+            height: self.s;
+            x: (parent.width - self.s) / 2;
+            y: (parent.height - self.s) / 2;
+            opacity: root.on ? 1 : 0;
+            animate s { duration: 300ms; easing: cubic-bezier(0.34, 1.7, 0.64, 1); }
+            animate opacity { duration: 150ms; }
+        }
+    }
+    label := Text {
+        x: 33px;
+        height: root.height;
+        text: root.text;
+        font-size: 13px;
+        font-weight: 600;
+        color: root.on ? Theme.text : Theme.muted;
+        animate color { duration: 200ms; }
+        vertical-alignment: center;
     }
 }
 
