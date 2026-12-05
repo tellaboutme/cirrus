@@ -21,6 +21,8 @@ const RECONNECT: [u64; 4] = [2, 5, 10, 20];
 const META_WAIT: Duration = Duration::from_millis(700);
 /// Bursts of updates (play, then loaded, then audio) are merged over this window.
 const COALESCE: Duration = Duration::from_millis(60);
+/// A pause longer than this takes the card down (nobody is listening any more).
+const PAUSE_KEEP: Duration = Duration::from_secs(10 * 60);
 const TS_TOLERANCE_MS: i64 = 2500;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -65,12 +67,6 @@ pub fn now_playing(track: Option<&TrackRef>, s: &Status) -> Option<NowPlaying> {
         context: String::new(),
         meta: None,
     })
-}
-
-/// 1:05, 12:40, 1:02:03
-fn clock(ms: u64) -> String {
-    let s = ms / 1000;
-    if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) }
 }
 
 fn fit(s: &str) -> String {
@@ -139,16 +135,11 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
         a["state_url"] = json!(u);
     }
 
-    // numbers: "▶ 1.2M · ♥ 34k"
-    let mut facts = vec![];
-    if !np.playing {
-        let paused = if ru { "⏸ На паузе" } else { "⏸ Paused" };
-        if t.duration_ms > 0 {
-            facts.push(format!("{paused} · {} / {}", clock(np.position_ms), clock(t.duration_ms)));
-        } else {
-            facts.push(paused.to_string());
-        }
-    }
+    // Card layout (Listening): title, artist, then `large_text` as a third line (it is also the
+    // cover's tooltip). That line stays empty while playing; paused, it reads "⏸ Paused" alone.
+    // Plays and likes are not repeated on the card: they are the tooltip of the artist's avatar
+    // badge on the cover's corner ("Artist · ▶ 1.2M · ♥ 34k").
+    let mut facts = vec![fit(&t.artist)];
     if let Some(m) = meta {
         if m.plays > 0 {
             facts.push(format!("▶ {}", compact(m.plays)));
@@ -161,17 +152,16 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
     let avatar = meta.map(|m| m.avatar.clone()).filter(|u| u.starts_with("https://"));
     let cover = if t.artwork.starts_with("https://") { Some(t.artwork.clone()) } else { avatar.clone() };
     if let Some(cover) = cover {
-        // large_text is printed as the third line under the artist: plays and likes go there.
         let mut assets = json!({ "large_image": cover });
-        if !facts.is_empty() {
-            assets["large_text"] = json!(fit(&facts));
+        if !np.playing {
+            assets["large_text"] = json!(if ru { "⏸ На паузе" } else { "⏸ Paused" });
         }
         if let Some(u) = &track_url {
             assets["large_url"] = json!(u);
         }
         if let Some(av) = avatar.filter(|av| t.artwork.starts_with("https://") && *av != t.artwork) {
             assets["small_image"] = json!(av);
-            assets["small_text"] = json!(fit(&t.artist));
+            assets["small_text"] = json!(fit(&facts));
             if let Some(u) = &artist_url {
                 assets["small_url"] = json!(u);
             }
@@ -297,6 +287,8 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
     let mut metas: std::collections::HashMap<u64, Meta> = std::collections::HashMap::new();
     let mut last_track = 0u64;
     let mut hold: Option<(u64, tokio::time::Instant)> = None;
+    // when the current pause began; past PAUSE_KEEP the card is cleared
+    let mut paused_at: Option<tokio::time::Instant> = None;
     let mut np_at = unix_ms();
     let mut sock: Option<UnixStream> = None;
     let mut shown: Option<Value> = None;
@@ -307,7 +299,8 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
     let mut nonce = 0u64;
     let mut buf = [0u8; 4096];
     loop {
-        let wake = [retry_at, send_at].into_iter().flatten().min();
+        let expire = paused_at.map(|p| p + PAUSE_KEEP).filter(|_| shown.is_some());
+        let wake = [retry_at, send_at, expire].into_iter().flatten().min();
         tokio::select! {
             cmd = rx.recv() => {
                 let Some(cmd) = cmd else { break };
@@ -321,7 +314,12 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                         }
                     }
                     Cmd::ShowWhenPaused(p) => show_paused = p,
-                    Cmd::Update(n) => { np = n; np_at = unix_ms(); }
+                    Cmd::Update(n) => {
+                        np = n;
+                        np_at = unix_ms();
+                        let paused = np.as_ref().is_some_and(|n| !n.playing);
+                        if !paused { paused_at = None; } else if paused_at.is_none() { paused_at = Some(tokio::time::Instant::now()); }
+                    }
                     Cmd::Meta(m) => {
                         if metas.len() > 256 { metas.clear(); }
                         metas.insert(m.id, m);
@@ -374,6 +372,9 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                         }
                     }
                 }
+                if expire.is_some_and(|e| e <= now) {
+                    send_at = Some(now);
+                }
                 if send_at.is_some_and(|s| s <= now) {
                     send_at = None;
                     // Re-extrapolate the position to "now" so timestamps stay right.
@@ -383,14 +384,14 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                         n
                     });
                     last_track = cur.as_ref().map(|n| n.track.id).unwrap_or(0);
-                    let want = build_activity(cur.as_ref(), show_paused, lang, unix_ms());
+                    let long_pause = paused_at.is_some_and(|p| now.duration_since(p) >= PAUSE_KEEP);
+                    let want = if long_pause { None } else { build_activity(cur.as_ref(), show_paused, lang, unix_ms()) };
                     if !same_activity(&want, &shown) && let Some(s) = sock.as_mut() {
                         nonce += 1;
                         if s.write_all(&set_activity(&want, nonce)).await.is_ok() {
                             tracing::debug!(
-                                "discord: card sent ({}, facts: {})",
-                                if want.is_some() { "track" } else { "cleared" },
-                                want.as_ref().and_then(|w| w.pointer("/assets/large_text")).is_some()
+                                "discord: card sent ({})",
+                                if want.is_some() { "track" } else { "cleared" }
                             );
                             shown = want;
                             sent.push_back(now);
@@ -445,8 +446,9 @@ mod tests {
         assert_eq!(a["buttons"][1]["label"], "Ещё от Kaeru");
         assert_eq!(a["state_url"], "https://soundcloud.com/k");
         assert_eq!(a["party"]["size"], json!([3, 12]));
-        assert_eq!(a["assets"]["large_text"], "▶ 1.2M · ♥ 34k");
-        assert_eq!(a["assets"]["small_text"], "Kaeru");
+        // playing: no third line; the numbers live in the avatar badge's tooltip
+        assert!(a["assets"].get("large_text").is_none());
+        assert_eq!(a["assets"]["small_text"], "Kaeru · ▶ 1.2M · ♥ 34k");
     }
 
     #[test]
@@ -463,7 +465,8 @@ mod tests {
         assert!(build_activity(Some(&np(false)), false, "en", 0).is_none());
         let a = build_activity(Some(&np(false)), true, "ru", 5_000_000).unwrap();
         assert!(a.get("timestamps").is_none());
-        assert_eq!(a["assets"]["large_text"], "⏸ На паузе · 0:10 / 3:20 · ▶ 1.2M · ♥ 34k");
+        assert_eq!(a["assets"]["large_text"], "⏸ На паузе");
+        assert_eq!(a["assets"]["small_text"], "Kaeru · ▶ 1.2M · ♥ 34k");
         assert_eq!(a["details"], "Night Drive");
     }
 
