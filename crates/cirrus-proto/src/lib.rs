@@ -49,6 +49,54 @@ pub enum Request {
     Snapshot,
     /// Stop playback and exit the daemon.
     Quit,
+    /// Sent by the UI once after connecting.
+    RegisterUi,
+    /// Show the window: raise the running UI or start one (tray, MPRIS Raise).
+    ShowUi,
+    SetSettings(Settings),
+}
+
+/// User settings shared by daemon and UI (stored by cirrus-core in ~/.config/cirrus/settings.toml).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub discord: bool,
+    pub discord_when_paused: bool,
+    pub notifications: bool,
+    pub autoplay: bool,
+    /// Closing the window exits the UI process; music keeps playing in the daemon.
+    pub close_to_tray: bool,
+    /// "auto", "en" or "ru".
+    pub language: String,
+    pub cache_limit_mb: u32,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            discord: true,
+            discord_when_paused: true,
+            notifications: false,
+            autoplay: true,
+            close_to_tray: true,
+            language: "auto".into(),
+            cache_limit_mb: 300,
+        }
+    }
+}
+
+impl Settings {
+    /// Resolved UI language code ("en" or "ru").
+    pub fn lang(&self) -> &'static str {
+        match self.language.as_str() {
+            "ru" => "ru",
+            "en" => "en",
+            _ => {
+                let l = std::env::var("LC_ALL").or_else(|_| std::env::var("LC_MESSAGES")).or_else(|_| std::env::var("LANG")).unwrap_or_default();
+                if l.starts_with("ru") { "ru" } else { "en" }
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -80,6 +128,9 @@ pub enum Event {
     Queue(QueueView),
     /// Something the user should see (e.g. "track skipped: no stream").
     Notice(String),
+    Settings(Settings),
+    /// The window should come to the front.
+    Raise,
 }
 
 pub fn socket_path() -> PathBuf {

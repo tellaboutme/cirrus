@@ -18,10 +18,10 @@ fn usage() -> ! {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).with_writer(std::io::stderr).init();
     if std::env::args().len() == 1 {
         return tokio::task::LocalSet::new().run_until(run_daemon()).await;
     }
-    tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).with_writer(std::io::stderr).init();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let r = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["login", "--import-bsc"] => login_bsc().await,
@@ -138,7 +138,12 @@ async fn run_daemon() {
 
     // MPRIS → requests
     let (mtx, mut mrx) = tokio::sync::mpsc::unbounded_channel::<Request>();
-    match cirrus_integrations::mpris::Mpris::new(shared, mtx, || {}).await {
+    let raise_tx = mtx.clone();
+    match cirrus_integrations::mpris::Mpris::new(shared, mtx.clone(), move || {
+        let _ = raise_tx.send(Request::ShowUi);
+    })
+    .await
+    {
         Ok((m, task)) => {
             tokio::task::spawn_local(task);
             d.set_mpris(m);
@@ -153,6 +158,22 @@ async fn run_daemon() {
             }
         }
     });
+
+    // Discord Rich Presence
+    let (dtx, drx) = tokio::sync::mpsc::unbounded_channel();
+    let lang = d.settings().lang();
+    tokio::task::spawn_local(cirrus_integrations::discord::run(drx, lang));
+    d.set_discord(dtx);
+
+    // Tray
+    {
+        use cirrus_integrations::ksni::TrayMethods;
+        let tray = cirrus_integrations::tray::Tray { tx: mtx.clone(), title: String::new(), playing: false, ru: lang == "ru" };
+        match tray.spawn().await {
+            Ok(h) => d.set_tray(h),
+            Err(e) => tracing::warn!("tray: {e}"),
+        }
+    }
 
     tokio::task::spawn_local(ipc::serve(listener, tx.clone(), events.clone()));
     let quit_tx = tx.clone();

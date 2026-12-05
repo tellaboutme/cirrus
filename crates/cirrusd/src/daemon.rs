@@ -1,10 +1,13 @@
 //! The player daemon: one event loop on a current-thread runtime. Wakes only on events.
 
 use cirrus_core::{Api, models::Playability, track_ref};
+use cirrus_integrations::discord;
+use cirrus_integrations::ksni::Handle;
 use cirrus_integrations::mpris::{Mpris, Shared};
+use cirrus_integrations::tray::Tray;
 use cirrus_player::engine::EndReason;
 use cirrus_player::{Engine, EngineEvent, Queue};
-use cirrus_proto::{Event, QueueView, Repeat, Request, Status, TrackRef, unix_ms};
+use cirrus_proto::{Event, QueueView, Repeat, Request, Settings, Status, TrackRef, unix_ms};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -25,6 +28,8 @@ pub enum Msg {
     Station(Result<Vec<TrackRef>, String>),
     /// Current track cannot be played: skip it (sent to self to avoid async recursion).
     Skip(String),
+    /// An IPC client that had sent RegisterUi disconnected.
+    UiGone,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -64,6 +69,12 @@ pub struct Daemon {
     events: broadcast::Sender<Event>,
     shared: Rc<RefCell<Shared>>,
     mpris: Option<Rc<Mpris>>,
+    settings: Settings,
+    discord: Option<mpsc::UnboundedSender<discord::Cmd>>,
+    tray: Option<Handle<Tray>>,
+    tray_shown: (Option<u64>, bool),
+    ui_clients: u32,
+    notified: (Option<u64>, u32),
     pub quit: bool,
 }
 
@@ -81,6 +92,7 @@ impl Daemon {
             .unwrap_or(Saved { volume: 70, autoplay: true, ..Default::default() });
         let mut queue = Queue::new();
         queue.restore(saved.queue, saved.shuffle, saved.repeat);
+        let settings = cirrus_core::settings::load();
         let status = Status {
             playing: false,
             position_ms: saved.position_ms,
@@ -88,7 +100,7 @@ impl Daemon {
             volume: saved.volume,
             shuffle: saved.shuffle,
             repeat: saved.repeat,
-            autoplay: saved.autoplay,
+            autoplay: settings.autoplay,
             buffering: false,
         };
         engine.set_volume(saved.volume);
@@ -109,6 +121,12 @@ impl Daemon {
             events,
             shared,
             mpris: None,
+            settings,
+            discord: None,
+            tray: None,
+            tray_shown: (None, false),
+            ui_clients: 0,
+            notified: (None, 0),
             quit: false,
         }
     }
@@ -119,6 +137,52 @@ impl Daemon {
 
     pub fn set_mpris(&mut self, m: Rc<Mpris>) {
         self.mpris = Some(m);
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
+    }
+
+    pub fn set_discord(&mut self, tx: mpsc::UnboundedSender<discord::Cmd>) {
+        let _ = tx.send(discord::Cmd::ShowWhenPaused(self.settings.discord_when_paused));
+        let _ = tx.send(discord::Cmd::Enable(self.settings.discord));
+        self.discord = Some(tx);
+    }
+
+    pub fn set_tray(&mut self, h: Handle<Tray>) {
+        self.tray = Some(h);
+    }
+
+    fn show_ui(&self) {
+        if self.ui_clients > 0 {
+            let _ = self.events.send(Event::Raise);
+            return;
+        }
+        let exe = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("cirrus"))).filter(|p| p.exists());
+        let mut cmd = std::process::Command::new(exe.unwrap_or_else(|| "cirrus".into()));
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        match cmd.spawn() {
+            Ok(mut child) => {
+                // Reap it when it exits, without blocking the loop.
+                tokio::task::spawn_blocking(move || child.wait());
+            }
+            Err(e) => self.notice(format!("cannot start the window: {e}")),
+        }
+    }
+
+    async fn apply_settings(&mut self, s: Settings) {
+        if let Err(e) = cirrus_core::settings::save(&s) {
+            tracing::warn!("settings: {e}");
+        }
+        if let Some(d) = &self.discord {
+            let _ = d.send(discord::Cmd::ShowWhenPaused(s.discord_when_paused));
+            let _ = d.send(discord::Cmd::Enable(s.discord));
+        }
+        self.status.autoplay = s.autoplay;
+        self.settings = s;
+        let _ = self.events.send(Event::Settings(self.settings.clone()));
+        self.publish(false).await;
     }
 
     pub fn snapshot(&self) -> Event {
@@ -144,6 +208,7 @@ impl Daemon {
                 }
             }
             Msg::Skip(why) => self.skip(&why).await,
+            Msg::UiGone => self.ui_clients = self.ui_clients.saturating_sub(1),
             Msg::Prefetched { id, url } => {
                 self.urls.insert(id, (url, Instant::now()));
             }
@@ -237,13 +302,17 @@ impl Daemon {
                 self.save();
             }
             Request::SetAutoplay(on) => {
-                self.status.autoplay = on;
-                self.publish(false).await;
-                self.save();
+                let mut s = self.settings.clone();
+                s.autoplay = on;
+                self.apply_settings(s).await;
             }
+            Request::SetSettings(s) => self.apply_settings(s).await,
+            Request::RegisterUi => self.ui_clients += 1,
+            Request::ShowUi => self.show_ui(),
             Request::Snapshot => {
                 self.refresh_position();
                 let _ = self.events.send(self.snapshot());
+                let _ = self.events.send(Event::Settings(self.settings.clone()));
             }
             Request::Quit => {
                 self.refresh_position();
@@ -443,6 +512,32 @@ impl Daemon {
         if let Some(m) = &self.mpris {
             m.update(seeked).await;
         }
+        let track = self.queue.current().cloned();
+        if let Some(d) = &self.discord {
+            let _ = d.send(discord::Cmd::Update(discord::now_playing(track.as_ref(), &self.status)));
+        }
+        let key = (track.as_ref().map(|t| t.id), self.status.playing);
+        if key != self.tray_shown
+            && let Some(h) = &self.tray
+        {
+            self.tray_shown = key;
+            let title = track.as_ref().map(|t| format!("{} — {}", t.artist, t.title)).unwrap_or_default();
+            let playing = self.status.playing;
+            h.update(move |t| {
+                t.title = title;
+                t.playing = playing;
+            })
+            .await;
+        }
+        if self.settings.notifications
+            && self.loaded
+            && self.status.playing
+            && let Some(t) = &track
+            && self.notified.0 != Some(t.id)
+        {
+            let id = cirrus_integrations::notify_track(&t.title, &t.artist, self.notified.1).await.unwrap_or(0);
+            self.notified = (Some(t.id), id);
+        }
     }
 
     fn publish_queue(&self) {
@@ -461,7 +556,7 @@ impl Daemon {
             volume: self.status.volume,
             shuffle: self.status.shuffle,
             repeat: self.status.repeat,
-            autoplay: self.status.autoplay,
+            autoplay: self.settings.autoplay,
         };
         if let Ok(b) = postcard::to_stdvec(&saved) {
             let _ = std::fs::create_dir_all(p.parent().unwrap_or(&p));

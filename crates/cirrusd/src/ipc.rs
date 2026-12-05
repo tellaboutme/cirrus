@@ -38,13 +38,32 @@ async fn client(stream: UnixStream, tx: mpsc::UnboundedSender<Msg>, mut events: 
     let _ = tx.send(Msg::Req(Request::Snapshot));
     let mut buf = Vec::with_capacity(4096);
     let mut chunk = vec![0u8; 16 * 1024];
+    let mut is_ui = false;
+    let r = client_loop(&mut rd, &mut wr, &tx, &mut events, &mut buf, &mut chunk, &mut is_ui).await;
+    if is_ui {
+        let _ = tx.send(Msg::UiGone);
+    }
+    r
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn client_loop(
+    rd: &mut tokio::net::unix::OwnedReadHalf,
+    wr: &mut tokio::net::unix::OwnedWriteHalf,
+    tx: &mpsc::UnboundedSender<Msg>,
+    events: &mut broadcast::Receiver<Event>,
+    buf: &mut Vec<u8>,
+    chunk: &mut [u8],
+    is_ui: &mut bool,
+) -> std::io::Result<()> {
     loop {
         tokio::select! {
-            n = rd.read(&mut chunk) => {
+            n = rd.read(chunk) => {
                 let n = n?;
                 if n == 0 { return Ok(()) }
                 buf.extend_from_slice(&chunk[..n]);
-                for r in decode_frames::<Request>(&mut buf)? {
+                for r in decode_frames::<Request>(buf)? {
+                    if matches!(r, Request::RegisterUi) { *is_ui = true; }
                     let _ = tx.send(Msg::Req(r));
                 }
             }

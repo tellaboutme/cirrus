@@ -6,6 +6,7 @@ pub mod client_id;
 pub mod keystore;
 pub mod models;
 pub mod secret;
+pub mod settings;
 
 pub use api::Api;
 pub use secret::Secret;
