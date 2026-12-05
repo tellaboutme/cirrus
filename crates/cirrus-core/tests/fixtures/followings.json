@@ -1,0 +1,300 @@
+{
+    "collection": [
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-aRwyxbmjK3hzoV46-8QVMUA-large.jpg",
+            "city": "",
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "creator-pro-unlimited"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "creator-pro-unlimited"
+                }
+            },
+            "description": "oftentimes on all plats\ninsta @oftentimesimsad\ni make music XD",
+            "followers_count": 860,
+            "followings_count": 5,
+            "first_name": "often",
+            "full_name": "often times",
+            "groups_count": 0,
+            "id": 1643183093,
+            "kind": "user",
+            "last_modified": "2026-01-14T23:05:29Z",
+            "last_name": "times",
+            "likes_count": 3,
+            "playlist_likes_count": 0,
+            "permalink": "oftentimesimsad",
+            "permalink_url": "https://soundcloud.com/oftentimesimsad",
+            "playlist_count": 2,
+            "reposts_count": null,
+            "track_count": 33,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1643183093",
+            "urn": "soundcloud:users:1643183093",
+            "username": "oftentimes",
+            "verified": false,
+            "visuals": {
+                "urn": "soundcloud:users:1643183093",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:255838956",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-001643183093-hNw1WT-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": true,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:1643183093",
+            "station_permalink": "artist-stations:1643183093",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://a1.sndcdn.com/images/default_avatar_large.png",
+            "city": "",
+            "comments_count": 0,
+            "country_code": "US",
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "creator-pro-unlimited"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "creator-pro-unlimited"
+                }
+            },
+            "description": null,
+            "followers_count": 634,
+            "followings_count": 7,
+            "first_name": "",
+            "full_name": "",
+            "groups_count": 0,
+            "id": 1650279017,
+            "kind": "user",
+            "last_modified": "2026-12-02T12:59:05Z",
+            "last_name": "",
+            "likes_count": 5,
+            "playlist_likes_count": 1,
+            "permalink": "sixroons",
+            "permalink_url": "https://soundcloud.com/sixroons",
+            "playlist_count": 5,
+            "reposts_count": null,
+            "track_count": 48,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1650279017",
+            "urn": "soundcloud:users:1650279017",
+            "username": "SixRoons",
+            "verified": false,
+            "visuals": null,
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": true,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:1650279017",
+            "station_permalink": "artist-stations:1650279017",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-v2W3d1AJagkcyL8m-0fDuYQ-large.jpg",
+            "city": "\u0441\u0440\u0430\u0447\u043a\u0430 \u0432 \u043f\u043e\u0434\u044a\u0435\u0437\u0434\u0435 \u0441\u0435\u043c\u0438\u043a \u043d\u0430 \u043c\u0435\u0441\u0442\u0435",
+            "comments_count": 0,
+            "country_code": "IQ",
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "free"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "free"
+                }
+            },
+            "description": "tg: lilsemmi \ntiktok: lilsemmi_xd\ninstagram: lilsemmi \nyoutube: lil1semmi",
+            "followers_count": 18845,
+            "followings_count": 56,
+            "first_name": "Lil",
+            "full_name": "Lil Semmi",
+            "groups_count": 0,
+            "id": 1210627822,
+            "kind": "user",
+            "last_modified": "2026-10-25T17:32:16Z",
+            "last_name": "Semmi",
+            "likes_count": 393,
+            "playlist_likes_count": 7,
+            "permalink": "lil-semmi-800575528",
+            "permalink_url": "https://soundcloud.com/lil-semmi-800575528",
+            "playlist_count": 5,
+            "reposts_count": null,
+            "track_count": 89,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1210627822",
+            "urn": "soundcloud:users:1210627822",
+            "username": "lilsemmi :# (\u0421\u0435\u043c\u0438\u043a)",
+            "verified": false,
+            "visuals": {
+                "urn": "soundcloud:users:1210627822",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:239497734",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-Wkf777mkinIYXyDm-4SxV2A-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": false,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:1210627822",
+            "station_permalink": "artist-stations:1210627822",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-hquwazkXRs3Ffuyo-JiaqGA-large.jpg",
+            "city": "road to heaven",
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "free"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "free"
+                }
+            },
+            "description": "she/her\n\u0442\u0433\u043a: whoiscleverdamn",
+            "followers_count": 326,
+            "followings_count": 54,
+            "first_name": "",
+            "full_name": "",
+            "groups_count": 0,
+            "id": 1527376860,
+            "kind": "user",
+            "last_modified": "2026-11-20T06:52:42Z",
+            "last_name": "",
+            "likes_count": 289,
+            "playlist_likes_count": 12,
+            "permalink": "clever44-576043972",
+            "permalink_url": "https://soundcloud.com/clever44-576043972",
+            "playlist_count": 0,
+            "reposts_count": null,
+            "track_count": 25,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1527376860",
+            "urn": "soundcloud:users:1527376860",
+            "username": "\u043a\u043b\u0435\u0432\u0435\u0440\u0440",
+            "verified": false,
+            "visuals": {
+                "urn": "soundcloud:users:1527376860",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:261605310",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-tvTcMw3avLzzeeMv-tT0mfA-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": false,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:1527376860",
+            "station_permalink": "artist-stations:1527376860",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-t6ta50JjCdtuSP16-O0l9Pg-large.jpg",
+            "city": null,
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "free"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "free"
+                }
+            },
+            "description": null,
+            "followers_count": 239,
+            "followings_count": 1,
+            "first_name": "\u043f\u0438\u0441\u044c",
+            "full_name": "\u043f\u0438\u0441\u044c \u043f\u0438\u0441\u044c",
+            "groups_count": 0,
+            "id": 1682790179,
+            "kind": "user",
+            "last_modified": "2026-04-25T07:24:31Z",
+            "last_name": "\u043f\u0438\u0441\u044c",
+            "likes_count": 2,
+            "playlist_likes_count": 0,
+            "permalink": "godmodskiyarchives",
+            "permalink_url": "https://soundcloud.com/godmodskiyarchives",
+            "playlist_count": 0,
+            "reposts_count": null,
+            "track_count": 17,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1682790179",
+            "urn": "soundcloud:users:1682790179",
+            "username": "godmodskiy (\u0430\u0440\u0445\u0438\u0432)",
+            "verified": false,
+            "visuals": {
+                "urn": "soundcloud:users:1682790179",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:262870566",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-001682790179-wKYhvn-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": false,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:1682790179",
+            "station_permalink": "artist-stations:1682790179",
+            "date_of_birth": null
+        }
+    ],
+    "next_href": "https://api-v2.soundcloud.com/users/1339045140/followings?offset=1783470610967&limit=5",
+    "query_urn": null
+}

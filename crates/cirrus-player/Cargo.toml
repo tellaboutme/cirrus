@@ -1,0 +1,11 @@
+[package]
+name = "cirrus-player"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+libmpv2 = "7.0.1"

@@ -1,0 +1,191 @@
+{
+    "collection": [
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-4yYzwz3O2GL0S0uz-81tVGA-large.jpg",
+            "city": "Rap~~Old School~Mix Meditation",
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "creator-pro-unlimited"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "creator-pro-unlimited"
+                }
+            },
+            "description": "\ud835\ude47\ud835\ude4a\ud835\ude41\ud835\ude44",
+            "followers_count": 61156,
+            "followings_count": 40,
+            "first_name": "LoFi Chill",
+            "full_name": "LoFi Chill",
+            "groups_count": 0,
+            "id": 173899647,
+            "kind": "user",
+            "last_modified": "2024-08-05T13:35:23Z",
+            "last_name": "",
+            "likes_count": 316,
+            "playlist_likes_count": 65,
+            "permalink": "lofi_chill",
+            "permalink_url": "https://soundcloud.com/lofi_chill",
+            "playlist_count": 46,
+            "reposts_count": null,
+            "track_count": 0,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A173899647",
+            "urn": "soundcloud:users:173899647",
+            "username": "LoFi",
+            "verified": true,
+            "visuals": {
+                "urn": "soundcloud:users:173899647",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:60877357",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-000173899647-t7oqn5-original.jpg",
+                        "link": "http://www.davidsanyabeats.com/"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": true,
+                "verified": true
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:173899647",
+            "station_permalink": "artist-stations:173899647",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-8D5zoj5ySzRF0jHc-oPZwDg-large.jpg",
+            "city": "",
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "free"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "free"
+                }
+            },
+            "description": "\ud83c\udfb6 | study, chill, sleep, repeat.\n\ud83c\udfa7 | Listen everywhere: \nhttps://link.lofigirl.com/m/music",
+            "followers_count": 256409,
+            "followings_count": 634,
+            "first_name": "",
+            "full_name": "",
+            "groups_count": 0,
+            "id": 144868900,
+            "kind": "user",
+            "last_modified": "2025-08-11T12:25:48Z",
+            "last_name": "",
+            "likes_count": 1030,
+            "playlist_likes_count": 7,
+            "permalink": "lofi_girl",
+            "permalink_url": "https://soundcloud.com/lofi_girl",
+            "playlist_count": 27,
+            "reposts_count": null,
+            "track_count": 748,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A144868900",
+            "urn": "soundcloud:users:144868900",
+            "username": "Lofi Girl",
+            "verified": true,
+            "visuals": {
+                "urn": "soundcloud:users:144868900",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:245907828",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-000144868900-hcHYKt-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": false,
+                "verified": true
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:144868900",
+            "station_permalink": "artist-stations:144868900",
+            "date_of_birth": null
+        },
+        {
+            "avatar_url": "https://i1.sndcdn.com/avatars-000402314322-1fup25-large.jpg",
+            "city": null,
+            "comments_count": 0,
+            "country_code": null,
+            "created_at": null,
+            "creator_subscriptions": [
+                {
+                    "product": {
+                        "id": "free"
+                    }
+                }
+            ],
+            "creator_subscription": {
+                "product": {
+                    "id": "free"
+                }
+            },
+            "description": "",
+            "followers_count": 24989,
+            "followings_count": 0,
+            "first_name": "",
+            "full_name": "",
+            "groups_count": 0,
+            "id": 315519287,
+            "kind": "user",
+            "last_modified": "2025-02-07T00:47:50Z",
+            "last_name": "",
+            "likes_count": 0,
+            "playlist_likes_count": 0,
+            "permalink": "lofichill",
+            "permalink_url": "https://soundcloud.com/lofichill",
+            "playlist_count": 1,
+            "reposts_count": null,
+            "track_count": 201,
+            "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A315519287",
+            "urn": "soundcloud:users:315519287",
+            "username": "LoFi Chill",
+            "verified": false,
+            "visuals": {
+                "urn": "soundcloud:users:315519287",
+                "enabled": true,
+                "visuals": [
+                    {
+                        "urn": "soundcloud:visuals:31164900",
+                        "entry_time": 0,
+                        "visual_url": "https://i1.sndcdn.com/visuals-000315519287-Cv4hmU-original.jpg"
+                    }
+                ],
+                "tracking": null
+            },
+            "badges": {
+                "pro": false,
+                "creator_mid_tier": false,
+                "pro_unlimited": false,
+                "verified": false
+            },
+            "station_urn": "soundcloud:system-playlists:artist-stations:315519287",
+            "station_permalink": "artist-stations:315519287",
+            "date_of_birth": null
+        }
+    ],
+    "total_results": 14738,
+    "next_href": "https://api-v2.soundcloud.com/search/users?query_urn=soundcloud%3Asearch%3Aaaef3a6501574794af8c87bec24bb1ed&limit=3&offset=3&q=lofi",
+    "query_urn": "soundcloud:search:aaef3a6501574794af8c87bec24bb1ed"
+}

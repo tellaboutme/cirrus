@@ -1,0 +1,14 @@
+[package]
+name = "cirrus-integrations"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+discord-rich-presence = "1.1.0"
+ksni = "0.3.8"
+mpris-server = "0.11.0"
+notify-rust = { version = "4.19.0", default-features = false, features = ["z-with-tokio"] }

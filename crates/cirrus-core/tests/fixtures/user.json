@@ -1,0 +1,50 @@
+{
+ "avatar_url": "https://i1.sndcdn.com/avatars-eFEh0Yzeyzc1hXfv-CTUR3w-large.jpg",
+ "city": null,
+ "comments_count": 0,
+ "country_code": null,
+ "created_at": null,
+ "creator_subscriptions": [
+  {
+   "product": {
+    "id": "free"
+   }
+  }
+ ],
+ "creator_subscription": {
+  "product": {
+   "id": "free"
+  }
+ },
+ "description": null,
+ "followers_count": 8,
+ "followings_count": 33,
+ "first_name": null,
+ "full_name": null,
+ "groups_count": 0,
+ "id": 1339045140,
+ "kind": "user",
+ "last_modified": "2025-03-06T10:24:52Z",
+ "last_name": null,
+ "likes_count": 671,
+ "playlist_likes_count": 21,
+ "permalink": "rmmqq231",
+ "permalink_url": "https://soundcloud.com/rmmqq231",
+ "playlist_count": 0,
+ "reposts_count": null,
+ "track_count": 0,
+ "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1339045140",
+ "urn": "soundcloud:users:1339045140",
+ "username": "rmmqq231",
+ "verified": false,
+ "visuals": null,
+ "badges": {
+  "pro": false,
+  "creator_mid_tier": false,
+  "pro_unlimited": false,
+  "verified": false
+ },
+ "station_urn": "soundcloud:system-playlists:artist-stations:1339045140",
+ "station_permalink": "artist-stations:1339045140",
+ "date_of_birth": null
+}

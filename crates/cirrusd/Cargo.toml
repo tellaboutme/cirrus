@@ -1,0 +1,14 @@
+[package]
+name = "cirrusd"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cirrus-core = { version = "0.1.0", path = "../cirrus-core" }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "net", "io-util", "signal", "sync"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }

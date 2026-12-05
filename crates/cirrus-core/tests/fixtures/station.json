@@ -1,0 +1,274 @@
+{
+ "collection": [
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000047015816-321tcs-large.jpg",
+   "caption": null,
+   "id": 90428539,
+   "kind": "track",
+   "last_modified": "2024-03-25T23:51:53Z",
+   "permalink": "01-dvd",
+   "permalink_url": "https://soundcloud.com/sound16/01-dvd",
+   "public": true,
+   "secret_token": null,
+   "sharing": "public",
+   "title": "01 Dvd",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A90428539",
+   "urn": "soundcloud:tracks:90428539",
+   "user_id": 3215105,
+   "full_duration": 168112,
+   "duration": 168118,
+   "display_date": "2013-05-02T11:33:23Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/dad3d9bf-9443-4dda-90dc-37f316be3e54/stream/hls",
+      "preset": "aac_160k",
+      "duration": 168118,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/71f88309-c3a0-4cb4-9b1e-0b48d947305e/stream/hls",
+      "preset": "aac_96k",
+      "duration": 168118,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/b235c186-6f70-4562-a4b0-e11661b9d96a/stream/hls",
+      "preset": "abr_sq",
+      "duration": 168118,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:90428539",
+   "station_permalink": "track-stations:90428539",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjNiOTM1MTY3LWZhZjYtNGZlZC1iMzA2LTU4OWQxNGM3ZmU5MiIsImlhdCI6MTc5NjQzODQzOX0.irXYjw55Ig0ZzmtRtusJRfhOMjCvLBJhViN94zcstVo",
+   "monetization_model": "NOT_APPLICABLE",
+   "policy": "ALLOW",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-000003788429-a22h44-large.jpg",
+    "first_name": "Nico",
+    "followers_count": 90,
+    "full_name": "Nico sound systeme..!!",
+    "id": 3215105,
+    "kind": "user",
+    "last_modified": "2016-05-09T09:34:36Z",
+    "last_name": "sound systeme..!!",
+    "permalink": "sound16",
+    "permalink_url": "https://soundcloud.com/sound16",
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A3215105",
+    "urn": "soundcloud:users:3215105",
+    "username": "affût-saez",
+    "verified": false,
+    "city": null,
+    "country_code": null,
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": false,
+     "verified": false
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:3215105",
+    "station_permalink": "artist-stations:3215105"
+   }
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-000047015816-321tcs-large.jpg",
+   "caption": null,
+   "id": 90428542,
+   "kind": "track",
+   "last_modified": "2013-05-02T11:33:23Z",
+   "permalink": "04-temflamme-pas-p-tasse",
+   "permalink_url": "https://soundcloud.com/sound16/04-temflamme-pas-p-tasse",
+   "public": true,
+   "secret_token": null,
+   "sharing": "public",
+   "title": "04 T'emflamme pas pétasse",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A90428542",
+   "urn": "soundcloud:tracks:90428542",
+   "user_id": 3215105,
+   "full_duration": 201500,
+   "duration": 201502,
+   "display_date": "2013-05-02T11:33:23Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428542/5c9ca6db-ab9a-44c5-b392-215e26f13c5d/stream/hls",
+      "preset": "aac_160k",
+      "duration": 201502,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428542/2b9f5c85-b496-4a58-a3ba-19b9931eddd6/stream/hls",
+      "preset": "aac_96k",
+      "duration": 201502,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428542/b7c925d5-e232-4918-81d0-b59259eabc5c/stream/hls",
+      "preset": "abr_sq",
+      "duration": 201502,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:90428542",
+   "station_permalink": "track-stations:90428542",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImU1YTdmZTNmLWYyODUtNGIwNi1iODZiLTMxNjZiMTQwOTI2OCIsImlhdCI6MTc5NjQzODQzOX0.JTnuTKe4mX1aVOEQ19VyxFXp3gFCGICCFtd_B9Pu8qI",
+   "monetization_model": "NOT_APPLICABLE",
+   "policy": "ALLOW",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-000003788429-a22h44-large.jpg",
+    "first_name": "Nico",
+    "followers_count": 90,
+    "full_name": "Nico sound systeme..!!",
+    "id": 3215105,
+    "kind": "user",
+    "last_modified": "2016-05-09T09:34:36Z",
+    "last_name": "sound systeme..!!",
+    "permalink": "sound16",
+    "permalink_url": "https://soundcloud.com/sound16",
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A3215105",
+    "urn": "soundcloud:users:3215105",
+    "username": "affût-saez",
+    "verified": false,
+    "city": null,
+    "country_code": null,
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": false,
+     "verified": false
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:3215105",
+    "station_permalink": "artist-stations:3215105"
+   }
+  },
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-yfkTgrT0EV1wHebU-XqfWCA-large.jpg",
+   "caption": null,
+   "id": 1182060838,
+   "kind": "track",
+   "last_modified": "2021-12-21T23:24:57Z",
+   "permalink": "enfant-de-putain-salope-ta",
+   "permalink_url": "https://soundcloud.com/user-33619286/enfant-de-putain-salope-ta",
+   "public": true,
+   "secret_token": null,
+   "sharing": "public",
+   "title": "Enfant De Putain  Salope Ta Mère - Sexy Sushi",
+   "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1182060838",
+   "urn": "soundcloud:tracks:1182060838",
+   "user_id": 1025689060,
+   "full_duration": 157336,
+   "duration": 157353,
+   "display_date": "2021-12-21T23:24:46Z",
+   "media": {
+    "transcodings": [
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1182060838/c34213f4-c3df-4074-8168-892094c8c538/stream/hls",
+      "preset": "aac_160k",
+      "duration": 157353,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1182060838/6e8051e0-5295-4ed6-a1f3-d412381278ea/stream/hls",
+      "preset": "aac_96k",
+      "duration": 157353,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+      },
+      "quality": "lq",
+      "is_legacy_transcoding": false
+     },
+     {
+      "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1182060838/93bae56f-1ebc-44b7-8a8e-29e837e47477/stream/hls",
+      "preset": "abr_sq",
+      "duration": 157353,
+      "snipped": false,
+      "format": {
+       "protocol": "hls",
+       "mime_type": "audio/mpegurl"
+      },
+      "quality": "sq",
+      "is_legacy_transcoding": false
+     }
+    ]
+   },
+   "station_urn": "soundcloud:system-playlists:track-stations:1182060838",
+   "station_permalink": "track-stations:1182060838",
+   "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImVkMWYzZmYwLTI5NGQtNDQ1Ny04NmFlLWI5NzIzZGNlNTAyMyIsImlhdCI6MTc5NjQzODQzOX0.ZBINy4JG05tV_2kn355K1chCS90JsYA5TQSB3xh8ZZM",
+   "monetization_model": "NOT_APPLICABLE",
+   "policy": "ALLOW",
+   "user": {
+    "avatar_url": "https://a1.sndcdn.com/images/default_avatar_large.png",
+    "first_name": "",
+    "followers_count": 240,
+    "full_name": "",
+    "id": 1025689060,
+    "kind": "user",
+    "last_modified": "2023-03-01T21:18:16Z",
+    "last_name": "",
+    "permalink": "user-33619286",
+    "permalink_url": "https://soundcloud.com/user-33619286",
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1025689060",
+    "urn": "soundcloud:users:1025689060",
+    "username": "ilona8l9na",
+    "verified": false,
+    "city": "",
+    "country_code": null,
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": false,
+     "verified": false
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:1025689060",
+    "station_permalink": "artist-stations:1025689060"
+   }
+  }
+ ]
+}

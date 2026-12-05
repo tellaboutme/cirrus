@@ -1,0 +1,787 @@
+{
+ "collection": [
+  {
+   "created_at": "2026-11-30T00:29:25Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-000047015816-321tcs-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 6,
+    "created_at": "2013-05-02T11:33:23Z",
+    "description": "",
+    "downloadable": true,
+    "download_count": 100,
+    "duration": 168118,
+    "full_duration": 168112,
+    "embeddable_by": "all",
+    "genre": "",
+    "has_downloads_left": false,
+    "id": 90428539,
+    "kind": "track",
+    "label_name": "",
+    "last_modified": "2024-03-25T23:51:53Z",
+    "license": "all-rights-reserved",
+    "likes_count": 1267,
+    "permalink": "01-dvd",
+    "permalink_url": "https://soundcloud.com/sound16/01-dvd",
+    "playback_count": 64170,
+    "public": true,
+    "publisher_metadata": null,
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": null,
+    "reposts_count": 14,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "01 Dvd",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A90428539",
+    "urn": "soundcloud:tracks:90428539",
+    "user_id": 3215105,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/DwyEeO4vyIbG_m.json",
+    "display_date": "2013-05-02T11:33:23Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/dad3d9bf-9443-4dda-90dc-37f316be3e54/stream/hls",
+       "preset": "aac_160k",
+       "duration": 168118,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/71f88309-c3a0-4cb4-9b1e-0b48d947305e/stream/hls",
+       "preset": "aac_96k",
+       "duration": 168118,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:90428539/b235c186-6f70-4562-a4b0-e11661b9d96a/stream/hls",
+       "preset": "abr_sq",
+       "duration": 168118,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:90428539",
+    "station_permalink": "track-stations:90428539",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjNiOTM1MTY3LWZhZjYtNGZlZC1iMzA2LTU4OWQxNGM3ZmU5MiIsImlhdCI6MTc5NjQzODQzN30.8-yrOX1Cdh9JzgeW1NsyPm9I9LjtyFbaeBNbimSy1HA",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-000003788429-a22h44-large.jpg",
+     "first_name": "Nico",
+     "followers_count": 90,
+     "full_name": "Nico sound systeme..!!",
+     "id": 3215105,
+     "kind": "user",
+     "last_modified": "2016-05-09T09:34:36Z",
+     "last_name": "sound systeme..!!",
+     "permalink": "sound16",
+     "permalink_url": "https://soundcloud.com/sound16",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A3215105",
+     "urn": "soundcloud:users:3215105",
+     "username": "affût-saez",
+     "verified": false,
+     "city": null,
+     "country_code": null,
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": false,
+      "verified": false
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:3215105",
+     "station_permalink": "artist-stations:3215105"
+    }
+   }
+  },
+  {
+   "created_at": "2026-11-30T00:01:12Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-000043574492-0wf5ix-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 156,
+    "created_at": "2013-02-28T17:16:27Z",
+    "description": "",
+    "downloadable": false,
+    "download_count": 0,
+    "duration": 147115,
+    "full_duration": 147109,
+    "embeddable_by": "all",
+    "genre": "",
+    "has_downloads_left": false,
+    "id": 81219253,
+    "kind": "track",
+    "label_name": "",
+    "last_modified": "2022-04-04T18:44:16Z",
+    "license": "all-rights-reserved",
+    "likes_count": 8249,
+    "permalink": "jaime-mon-pays",
+    "permalink_url": "https://soundcloud.com/sexy-sushi-1/jaime-mon-pays",
+    "playback_count": 429244,
+    "public": true,
+    "publisher_metadata": null,
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": null,
+    "reposts_count": 400,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "J'aime mon pays",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A81219253",
+    "urn": "soundcloud:tracks:81219253",
+    "user_id": 3157559,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/8K2abkANja20_m.json",
+    "display_date": "2013-02-28T17:16:27Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:81219253/6a8736f8-d715-412c-a964-b4fb0d1c5c74/stream/hls",
+       "preset": "aac_160k",
+       "duration": 147115,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:81219253/84e5f186-8343-4f01-8ff5-51a9a5fa7ee7/stream/hls",
+       "preset": "aac_96k",
+       "duration": 147115,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:81219253/cef8da56-f0f1-4a5d-831b-5fa14af8c834/stream/hls",
+       "preset": "abr_sq",
+       "duration": 147115,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:81219253",
+    "station_permalink": "track-stations:81219253",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjA0N2ZiODcyLTM3MWItNDg2YS1hZjdiLTQ3YzcxZTFlOTg5ZSIsImlhdCI6MTc5NjQzODQzN30.cWpLavfpAWFmt4msoirynJaL_kyNB4leGd-4ZLjzOhs",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-oMs3cGRNpBK1rTsu-RtIbQQ-large.jpg",
+     "first_name": "Sexy Sushi",
+     "followers_count": 20407,
+     "full_name": "Sexy Sushi",
+     "id": 3157559,
+     "kind": "user",
+     "last_modified": "2025-12-12T14:08:11Z",
+     "last_name": "",
+     "permalink": "sexy-sushi-1",
+     "permalink_url": "https://soundcloud.com/sexy-sushi-1",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A3157559",
+     "urn": "soundcloud:users:3157559",
+     "username": "SEXY SUSHI",
+     "verified": false,
+     "city": null,
+     "country_code": null,
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": false,
+      "verified": false
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:3157559",
+     "station_permalink": "artist-stations:3157559"
+    }
+   }
+  },
+  {
+   "created_at": "2026-11-27T22:58:24Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-Yz7LK36zsJtDVwKE-3Uyimw-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 128,
+    "created_at": "2024-08-30T16:52:30Z",
+    "description": "",
+    "downloadable": false,
+    "download_count": 0,
+    "duration": 205179,
+    "full_duration": 205166,
+    "embeddable_by": "all",
+    "genre": "",
+    "has_downloads_left": false,
+    "id": 1907154740,
+    "kind": "track",
+    "label_name": null,
+    "last_modified": "2024-08-30T17:05:20Z",
+    "license": "all-rights-reserved",
+    "likes_count": 13742,
+    "permalink": "sexy-sushi-lidole-des-connes",
+    "permalink_url": "https://soundcloud.com/yung-sherman/sexy-sushi-lidole-des-connes",
+    "playback_count": 659263,
+    "public": true,
+    "publisher_metadata": {
+     "id": 1907154740,
+     "urn": "soundcloud:tracks:1907154740"
+    },
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": null,
+    "reposts_count": 149,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "Sexy Sushi - L'idole des connes",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1907154740",
+    "urn": "soundcloud:tracks:1907154740",
+    "user_id": 996606883,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/maQC9vmAnoMr_m.json",
+    "display_date": "2024-08-30T16:52:30Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1907154740/8951543d-b264-40a7-9e74-4ce0a0170fe9/stream/hls",
+       "preset": "aac_96k",
+       "duration": 205179,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1907154740/314f13ad-c011-4206-995f-d974e2ec86eb/stream/hls",
+       "preset": "abr_sq",
+       "duration": 205179,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:1907154740",
+    "station_permalink": "track-stations:1907154740",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImRlOThkYTE0LWY0YWQtNGQzZS1hZThiLWVhNDFmZDkyNjgyZSIsImlhdCI6MTc5NjQzODQzN30.4ZLXaDeC_Rbwe4wOy5HbdjMvJVmyEDJ9OSRgS8BxJ9c",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-wHCo3FQ8YMHH3Vmi-XzhXTA-large.jpg",
+     "first_name": "",
+     "followers_count": 9152,
+     "full_name": "",
+     "id": 996606883,
+     "kind": "user",
+     "last_modified": "2024-03-06T16:37:10Z",
+     "last_name": "",
+     "permalink": "yung-sherman",
+     "permalink_url": "https://soundcloud.com/yung-sherman",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A996606883",
+     "urn": "soundcloud:users:996606883",
+     "username": "gotsawe",
+     "verified": false,
+     "city": null,
+     "country_code": null,
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": false,
+      "verified": false
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:996606883",
+     "station_permalink": "artist-stations:996606883"
+    }
+   }
+  },
+  {
+   "created_at": "2026-11-11T18:45:48Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-G7yDmFectDtP-0-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 111,
+    "created_at": "2026-09-04T20:19:38Z",
+    "description": null,
+    "downloadable": false,
+    "download_count": 0,
+    "duration": 86604,
+    "full_duration": 86557,
+    "embeddable_by": "all",
+    "genre": "Alternative",
+    "has_downloads_left": false,
+    "id": 2394661593,
+    "kind": "track",
+    "label_name": "TOKYOSLONDON / EMPIRE",
+    "last_modified": "2026-09-08T20:43:54Z",
+    "license": "all-rights-reserved",
+    "likes_count": 948,
+    "permalink": "4ever-girl",
+    "permalink_url": "https://soundcloud.com/overtonightofficial/4ever-girl",
+    "playback_count": 37893,
+    "public": true,
+    "publisher_metadata": {
+     "id": 2394661593,
+     "urn": "soundcloud:tracks:2394661593",
+     "artist": "overtonight",
+     "album_title": "4ever girl",
+     "contains_music": true,
+     "upc_or_ean": "199316766042",
+     "isrc": "USUYG1834612",
+     "explicit": true,
+     "p_line": "2026 TOKYOSLONDON / EMPIRE",
+     "p_line_for_display": "℗ 2026 TOKYOSLONDON / EMPIRE",
+     "c_line": "2026 TOKYOSLONDON / EMPIRE",
+     "c_line_for_display": "© 2026 TOKYOSLONDON / EMPIRE",
+     "release_title": "4ever girl"
+    },
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": "2026-09-18T00:00:00Z",
+    "reposts_count": 56,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "4ever girl",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2394661593",
+    "urn": "soundcloud:tracks:2394661593",
+    "user_id": 1170512221,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/zuNcknwirCoK_m.json",
+    "display_date": "2026-09-18T00:00:00Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/e049dfaa-4ecf-4a49-b7e2-6774ddc3cda7/stream/cbc-encrypted-hls",
+       "preset": "aac_160k",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/e049dfaa-4ecf-4a49-b7e2-6774ddc3cda7/stream/ctr-encrypted-hls",
+       "preset": "aac_160k",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/3555c20d-85c0-4788-969e-096361497466/stream/cbc-encrypted-hls",
+       "preset": "aac_96k",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/3555c20d-85c0-4788-969e-096361497466/stream/ctr-encrypted-hls",
+       "preset": "aac_96k",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/05177acc-520a-4869-863b-75ec0b4df77f/stream/cbc-encrypted-hls",
+       "preset": "abr_sq",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2394661593/05177acc-520a-4869-863b-75ec0b4df77f/stream/ctr-encrypted-hls",
+       "preset": "abr_sq",
+       "duration": 86604,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:2394661593",
+    "station_permalink": "track-stations:2394661593",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImZkOGYyODhhLTljNTEtNDEyMi04ODI0LTIyZTgzNjdhMGNkOCIsImlhdCI6MTc5NjQzODQzN30.lviw91VpdTsVNBn83fTv4DlAZpbvJYuMrWIv6oreR6M",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-lyH6GNnqy8KyeMgO-ftzLJQ-large.jpg",
+     "first_name": "",
+     "followers_count": 39245,
+     "full_name": "",
+     "id": 1170512221,
+     "kind": "user",
+     "last_modified": "2026-07-23T19:13:59Z",
+     "last_name": "",
+     "permalink": "overtonightofficial",
+     "permalink_url": "https://soundcloud.com/overtonightofficial",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1170512221",
+     "urn": "soundcloud:users:1170512221",
+     "username": "overtonight",
+     "verified": true,
+     "city": "from boston",
+     "country_code": "US",
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": true,
+      "verified": true
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:1170512221",
+     "station_permalink": "artist-stations:1170512221"
+    }
+   }
+  },
+  {
+   "created_at": "2026-11-11T18:45:43Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-CKc680USh24N-0-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 9,
+    "created_at": "2026-09-02T08:18:49Z",
+    "description": null,
+    "downloadable": false,
+    "download_count": 0,
+    "duration": 145776,
+    "full_duration": 145730,
+    "embeddable_by": "all",
+    "genre": "Alternative",
+    "has_downloads_left": false,
+    "id": 2392964982,
+    "kind": "track",
+    "label_name": "KAYSNOTO / EMPIRE",
+    "last_modified": "2026-11-03T22:40:48Z",
+    "license": "all-rights-reserved",
+    "likes_count": 154,
+    "permalink": "not-enough-feat-redize-1",
+    "permalink_url": "https://soundcloud.com/kaysnoto/not-enough-feat-redize-1",
+    "playback_count": 5386,
+    "public": true,
+    "publisher_metadata": {
+     "id": 2392964982,
+     "urn": "soundcloud:tracks:2392964982",
+     "artist": "Kaysnoto",
+     "album_title": "not enough (feat. redize)",
+     "contains_music": true,
+     "upc_or_ean": "199316762327",
+     "isrc": "USUYG1833954",
+     "explicit": true,
+     "p_line": "2026 KAYSNOTO / EMPIRE",
+     "p_line_for_display": "℗ 2026 KAYSNOTO / EMPIRE",
+     "c_line": "2026 KAYSNOTO / EMPIRE",
+     "c_line_for_display": "© 2026 KAYSNOTO / EMPIRE",
+     "release_title": "not enough (feat. redize)"
+    },
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": "2026-09-04T00:00:00Z",
+    "reposts_count": 9,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "not enough (feat. redize)",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2392964982",
+    "urn": "soundcloud:tracks:2392964982",
+    "user_id": 1421264994,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/e0d3X67hAANB_m.json",
+    "display_date": "2026-09-04T00:00:00Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/8fe91d5e-363e-4aac-942f-b60f09c740c2/stream/cbc-encrypted-hls",
+       "preset": "aac_160k",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/8fe91d5e-363e-4aac-942f-b60f09c740c2/stream/ctr-encrypted-hls",
+       "preset": "aac_160k",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/d8a60cb1-4090-41bb-b151-97bf6dd83d40/stream/cbc-encrypted-hls",
+       "preset": "aac_96k",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/d8a60cb1-4090-41bb-b151-97bf6dd83d40/stream/ctr-encrypted-hls",
+       "preset": "aac_96k",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/5523e80d-83ef-40df-810b-9571389cb9ba/stream/cbc-encrypted-hls",
+       "preset": "abr_sq",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "cbc-encrypted-hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2392964982/5523e80d-83ef-40df-810b-9571389cb9ba/stream/ctr-encrypted-hls",
+       "preset": "abr_sq",
+       "duration": 145776,
+       "snipped": false,
+       "format": {
+        "protocol": "ctr-encrypted-hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:2392964982",
+    "station_permalink": "track-stations:2392964982",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImY5ZGNiNjczLWE5MDctNGFhNi05OGExLWY5NTJhMDI1YzIwYiIsImlhdCI6MTc5NjQzODQzN30.J8pbo2GdajUMU67Qf0Bqb2-VQcuxpxmfj7YmNkobFbk",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-78ZgyShL0Od6ECcg-OPXEvQ-large.jpg",
+     "first_name": "",
+     "followers_count": 2762,
+     "full_name": "",
+     "id": 1421264994,
+     "kind": "user",
+     "last_modified": "2026-10-01T15:53:47Z",
+     "last_name": "",
+     "permalink": "kaysnoto",
+     "permalink_url": "https://soundcloud.com/kaysnoto",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1421264994",
+     "urn": "soundcloud:users:1421264994",
+     "username": "kaysnoto",
+     "verified": true,
+     "city": "",
+     "country_code": null,
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": false,
+      "verified": true
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:1421264994",
+     "station_permalink": "artist-stations:1421264994"
+    }
+   }
+  },
+  {
+   "created_at": "2026-11-02T00:28:22Z",
+   "kind": "like",
+   "track": {
+    "artwork_url": "https://i1.sndcdn.com/artworks-ObCHrQE6H6amqGe9-pXDyYA-large.jpg",
+    "caption": null,
+    "commentable": true,
+    "comment_count": 124,
+    "created_at": "2024-03-09T18:23:32Z",
+    "description": "★\n\nwe need more iz content with this exact song\n\n|| FULL LYRICS ||\n\nSpace, the final frontier\nDom dom di di da di dom dom di\nDom dom di di da di my name ET\nDom dom di di da di dom dom di\nDom dom di di da di my name ET\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nBow wow wow yippie yo, here we go\nAttention, everyone\nThere's a party in your town\nET is on the loose\nAnd he's got it goin' on\nCome do the ET dance, wiggle up your hands\nHe's everybody's friend and loves to party\nDo the ET dance, wiggle up your hands\nEverybody say yippie yo and yippie yeah\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nDom dom di di da di dom dom di\nDom dom di di da di my name ET\nDom dom di di da di dom dom di\n(Let's party) dom dom di di da di my name ET\nBow wow wow yippie yo, here we go\nLadies and gentlemen\nIt is dancin', shakin' time\nSo move from side to side\nUp and down and left to right\nCome do the ET dance, wiggle up your hands\nHe's everybody's friend and loves to party\nDo the ET dance, wiggle up your hands\nEverybody say yippie yo and yippie yeah\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\nDom dom di di da di dom dom di\nDom dom di di da di my name ET (yeah)\nDom dom di di da di dom dom di\nDom dom di di da di my name ET\n\"What are you doing, ET?\"\n\"ET phone home.\"\nBow wow wow yippie yo, here we go\nET, ET, do you wanna go party\nET is an alien and he is kinda spacy\nComin' from the universe to party and go crazy\n(Dom dom) ET is an alien and he is kinda spacy\n(Dom dom) comin' from the universe to party and go crazy\ndom dom di di da di dom dom di\nDom dom di di da di my name ET\n(Do you wanna go party) dom dom di di da di dom dom di\nDom dom di di da di my name ET\nBow wow wow yippie yo, here we go",
+    "downloadable": false,
+    "download_count": 0,
+    "duration": 169486,
+    "full_duration": 169482,
+    "embeddable_by": "all",
+    "genre": null,
+    "has_downloads_left": false,
+    "id": 1770087489,
+    "kind": "track",
+    "label_name": null,
+    "last_modified": "2024-03-09T18:23:39Z",
+    "license": "all-rights-reserved",
+    "likes_count": 3521,
+    "permalink": "e-t-toybox-sped-up",
+    "permalink_url": "https://soundcloud.com/daves-wheelchair/e-t-toybox-sped-up",
+    "playback_count": 208095,
+    "public": true,
+    "publisher_metadata": null,
+    "purchase_title": null,
+    "purchase_url": null,
+    "release_date": null,
+    "reposts_count": 50,
+    "secret_token": null,
+    "sharing": "public",
+    "state": "finished",
+    "streamable": true,
+    "tag_list": "",
+    "title": "──★ ˙ ̟🛸 !! E.T. - TOYBOX // SPED UP ^_^ 🪐⋆｡°*",
+    "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1770087489",
+    "urn": "soundcloud:tracks:1770087489",
+    "user_id": 1201730179,
+    "visuals": null,
+    "waveform_url": "https://wave.sndcdn.com/FlE0SV9HogHo_m.json",
+    "display_date": "2024-03-09T18:23:32Z",
+    "media": {
+     "transcodings": [
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1770087489/d5643a3f-9ae8-478a-9f7a-ec3b1c25c9f9/stream/hls",
+       "preset": "aac_96k",
+       "duration": 169486,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+       },
+       "quality": "lq",
+       "is_legacy_transcoding": false
+      },
+      {
+       "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1770087489/b949bdc4-9b8a-4caa-8525-56cd2064d3e0/stream/hls",
+       "preset": "abr_sq",
+       "duration": 169486,
+       "snipped": false,
+       "format": {
+        "protocol": "hls",
+        "mime_type": "audio/mpegurl"
+       },
+       "quality": "sq",
+       "is_legacy_transcoding": false
+      }
+     ]
+    },
+    "station_urn": "soundcloud:system-playlists:track-stations:1770087489",
+    "station_permalink": "track-stations:1770087489",
+    "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjU1YTNmNTEyLTJlZDQtNDIzYi04MDhjLTMyNmJlMDcwZjBjZCIsImlhdCI6MTc5NjQzODQzN30.i7DOpCNux8qoHdAGkB4BRMhBxhfJ9lmlJFOaqt_ZjaE",
+    "monetization_model": "NOT_APPLICABLE",
+    "policy": "ALLOW",
+    "user": {
+     "avatar_url": "https://i1.sndcdn.com/avatars-4W47mwY0jXgJLgy9-Q9oaNA-large.jpg",
+     "first_name": "the chemical order !! | F; ASK",
+     "followers_count": 533,
+     "full_name": "the chemical order !! | F; ASK",
+     "id": 1201730179,
+     "kind": "user",
+     "last_modified": "2026-03-19T16:14:29Z",
+     "last_name": "",
+     "permalink": "daves-wheelchair",
+     "permalink_url": "https://soundcloud.com/daves-wheelchair",
+     "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1201730179",
+     "urn": "soundcloud:users:1201730179",
+     "username": "[ 🥩 ] !! @CLOWNGUTZZ (๑>◡<๑) ☆",
+     "verified": false,
+     "city": "(⁠☆⁠▽⁠☆)   THEY/ANY  ||",
+     "country_code": "US",
+     "badges": {
+      "pro": false,
+      "creator_mid_tier": false,
+      "pro_unlimited": false,
+      "verified": false
+     },
+     "station_urn": "soundcloud:system-playlists:artist-stations:1201730179",
+     "station_permalink": "artist-stations:1201730179"
+    }
+   }
+  }
+ ],
+ "next_href": "https://api-v2.soundcloud.com/users/1339045140/track_likes?offset=2026-08-21T17%3A25%3A02.586Z%2Cuser-track-likes%2C000-00000000001339045140-00000000002202730139&limit=20",
+ "query_urn": null
+}

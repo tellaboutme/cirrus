@@ -1,0 +1,4267 @@
+{
+ "collection": [
+  {
+   "artwork_url": "https://i1.sndcdn.com/artworks-69w3TzoluUm8kQIy-D5uwGw-large.jpg",
+   "created_at": "2017-09-13T22:02:07Z",
+   "description": "𝙇𝙊𝙁𝙄 𝘾𝙃𝙄𝙇𝙇",
+   "duration": 66702006,
+   "embeddable_by": "all",
+   "genre": "Lofi Chill",
+   "id": 352480527,
+   "kind": "playlist",
+   "label_name": "DiviSoul",
+   "last_modified": "2023-04-14T19:23:39Z",
+   "license": "all-rights-reserved",
+   "likes_count": 5637,
+   "managed_by_feeds": false,
+   "permalink": "lofi-chill",
+   "permalink_url": "https://soundcloud.com/lofi_chill/sets/lofi-chill",
+   "public": true,
+   "purchase_title": "⏬ Download | License ⏬",
+   "purchase_url": "http://www.davidsanyabeats.com",
+   "release_date": "2023-02-26T00:00:00Z",
+   "reposts_count": 263,
+   "secret_token": null,
+   "sharing": "public",
+   "tag_list": "",
+   "title": "𝘾𝙃𝙄𝙇𝙇",
+   "uri": "https://api.soundcloud.com/playlists/soundcloud%3Aplaylists%3A352480527",
+   "user_id": 173899647,
+   "set_type": "",
+   "is_album": false,
+   "published_at": "2017-09-13T22:02:07Z",
+   "display_date": "2017-09-13T22:02:07Z",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-4yYzwz3O2GL0S0uz-81tVGA-large.jpg",
+    "city": "Rap~~Old School~Mix Meditation",
+    "comments_count": 0,
+    "country_code": null,
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "creator-pro-unlimited"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "creator-pro-unlimited"
+     }
+    },
+    "description": "𝙇𝙊𝙁𝙄",
+    "followers_count": 61156,
+    "followings_count": 40,
+    "first_name": "LoFi Chill",
+    "full_name": "LoFi Chill",
+    "groups_count": 0,
+    "id": 173899647,
+    "kind": "user",
+    "last_modified": "2024-08-05T13:35:23Z",
+    "last_name": "",
+    "likes_count": 316,
+    "playlist_likes_count": 65,
+    "permalink": "lofi_chill",
+    "permalink_url": "https://soundcloud.com/lofi_chill",
+    "playlist_count": 46,
+    "reposts_count": null,
+    "track_count": 0,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A173899647",
+    "urn": "soundcloud:users:173899647",
+    "username": "LoFi",
+    "verified": true,
+    "visuals": {
+     "urn": "soundcloud:users:173899647",
+     "enabled": true,
+     "visuals": [
+      {
+       "urn": "soundcloud:visuals:60877357",
+       "entry_time": 0,
+       "visual_url": "https://i1.sndcdn.com/visuals-000173899647-t7oqn5-original.jpg",
+       "link": "http://www.davidsanyabeats.com/"
+      }
+     ],
+     "tracking": null
+    },
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": true,
+     "verified": true
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:173899647",
+    "station_permalink": "artist-stations:173899647",
+    "date_of_birth": null
+   },
+   "tracks": [
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-ZgqDPcSH3XYgNjJN-TjuYug-large.jpg",
+     "caption": "Let me know what you guys think <3",
+     "commentable": true,
+     "comment_count": null,
+     "created_at": "2021-03-11T00:11:21Z",
+     "description": "⏬ www.DavidSanyaBeats.com\n \nLyrics\n \nOh My Love\nWill You Hold \nMy Heart",
+     "downloadable": false,
+     "download_count": null,
+     "duration": 125852,
+     "full_duration": 125832,
+     "embeddable_by": "all",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 1004445667,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2024-09-27T19:14:03Z",
+     "license": "all-rights-reserved",
+     "likes_count": null,
+     "permalink": "my-love",
+     "permalink_url": "https://soundcloud.com/david_sanya/my-love",
+     "playback_count": null,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1004445667,
+      "urn": "soundcloud:tracks:1004445667",
+      "artist": "David Sanya",
+      "contains_music": true,
+      "isrc": "QM42K2179505",
+      "writer_composer": "Olaoluwa Akinsanya"
+     },
+     "purchase_title": "// D O W N L O A D",
+     "purchase_url": "https://davidsanyabeats.beatstars.com/beat/my-love-w-hook-type-beat-2021-by-david-sanya-beats-7529989",
+     "release_date": null,
+     "reposts_count": 0,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "\"Lounge Music\" Christmas \"Christmas songs\"",
+     "title": "𝙈𝙮 𝙇𝙤𝙫𝙚 // 𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖 // 𝘿𝙖𝙫𝙞𝙙𝙎𝙖𝙣𝙮𝙖𝘽𝙚𝙖𝙩𝙨.𝙘𝙤𝙢",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1004445667",
+     "urn": "soundcloud:tracks:1004445667",
+     "user_id": 171315858,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/Usva4mkQsbXH_m.json",
+     "display_date": "2021-03-16T15:33:03Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1004445667/6d75f792-2ba4-43b7-b1c3-22710865ad6e/stream/hls",
+        "preset": "aac_160k",
+        "duration": 125852,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1004445667/1bc78054-140b-478b-a7d5-4ec7f5c1d7c3/stream/hls",
+        "preset": "aac_96k",
+        "duration": 125852,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1004445667/e0611df6-4714-4983-b0dd-cf6f6f4d212f/stream/hls",
+        "preset": "abr_sq",
+        "duration": 125852,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1004445667",
+     "station_permalink": "track-stations:1004445667",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjIyYzM1NWM1LWVhNGYtNDNkNC1iOTQ1LTc4ZGFiMTk4ZWJiNSIsImlhdCI6MTc5NjQzODQzOH0.XRIdipBihyGOst7eIGsd_YSWKBPvRU-Yc6aopq29gls",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-7y5CtP96sP3eFh97-e29oZQ-large.jpg",
+      "first_name": "2025~Rap~Lofi~Instru~Uk Jazz Music",
+      "followers_count": 37559,
+      "full_name": "2025~Rap~Lofi~Instru~Uk Jazz Music Sad~Lounge~Francais~Lofi~Free~Mix",
+      "id": 171315858,
+      "kind": "user",
+      "last_modified": "2025-02-08T17:52:07Z",
+      "last_name": "Sad~Lounge~Francais~Lofi~Free~Mix",
+      "permalink": "david_sanya",
+      "permalink_url": "https://soundcloud.com/david_sanya",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A171315858",
+      "urn": "soundcloud:users:171315858",
+      "username": "𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖",
+      "verified": false,
+      "city": "Chill~Sad~Sample~Instrumental~Beats",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:171315858",
+      "station_permalink": "artist-stations:171315858"
+     }
+    },
+    {
+     "artwork_url": null,
+     "caption": null,
+     "commentable": true,
+     "comment_count": null,
+     "created_at": "2022-09-18T01:12:33Z",
+     "description": "Download: https://bsta.rs/29028abea",
+     "downloadable": false,
+     "download_count": null,
+     "duration": 188990,
+     "full_duration": 188970,
+     "embeddable_by": "all",
+     "genre": "R&B & Soul",
+     "has_downloads_left": false,
+     "id": 1345949935,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2023-05-10T14:01:55Z",
+     "license": "all-rights-reserved",
+     "likes_count": null,
+     "permalink": "burden",
+     "permalink_url": "https://soundcloud.com/david_sanya/burden",
+     "playback_count": null,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1345949935,
+      "urn": "soundcloud:tracks:1345949935",
+      "artist": "David Sanya",
+      "contains_music": true,
+      "isrc": "QZMHN2248391"
+     },
+     "purchase_title": null,
+     "purchase_url": "https://davidsanyabeats.beatstars.com/beat/burden-rnb-neo-her-boom-bap-type-beat-instrumental-2022-12141938",
+     "release_date": null,
+     "reposts_count": 0,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "Lo-Fi",
+     "title": "𝘽𝙪𝙧𝙙𝙚𝙣 // 𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖 // 𝘿𝙖𝙫𝙞𝙙𝙎𝙖𝙣𝙮𝙖𝘽𝙚𝙖𝙩𝙨.𝙘𝙤𝙢",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1345949935",
+     "urn": "soundcloud:tracks:1345949935",
+     "user_id": 171315858,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/vqqB8R2ePumI_m.json",
+     "display_date": "2022-09-18T01:12:33Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1345949935/56ca8146-cf6b-49d8-9dda-4002f0e4a8fb/stream/hls",
+        "preset": "aac_160k",
+        "duration": 188990,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1345949935/a8f2563a-a984-48c5-a7a5-2621de51fe90/stream/hls",
+        "preset": "aac_96k",
+        "duration": 188990,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1345949935/9a0277cc-1317-4d66-8eae-c11d93c8e91a/stream/hls",
+        "preset": "abr_sq",
+        "duration": 188990,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1345949935",
+     "station_permalink": "track-stations:1345949935",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6Ijc2OTQ1MDQ1LTRlNGItNDM4Ni05ZGY0LWFjYzIwNjQxMTJmNSIsImlhdCI6MTc5NjQzODQzOH0.K8H8-2EmVgcS1qeaD9cV7MVS0uCKB_Nrinymor7EJ78",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-7y5CtP96sP3eFh97-e29oZQ-large.jpg",
+      "first_name": "2025~Rap~Lofi~Instru~Uk Jazz Music",
+      "followers_count": 37559,
+      "full_name": "2025~Rap~Lofi~Instru~Uk Jazz Music Sad~Lounge~Francais~Lofi~Free~Mix",
+      "id": 171315858,
+      "kind": "user",
+      "last_modified": "2025-02-08T17:52:07Z",
+      "last_name": "Sad~Lounge~Francais~Lofi~Free~Mix",
+      "permalink": "david_sanya",
+      "permalink_url": "https://soundcloud.com/david_sanya",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A171315858",
+      "urn": "soundcloud:users:171315858",
+      "username": "𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖",
+      "verified": false,
+      "city": "Chill~Sad~Sample~Instrumental~Beats",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:171315858",
+      "station_permalink": "artist-stations:171315858"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-bCMJvjrnwkfNZR5Y-Klz2Rg-large.jpg",
+     "caption": "Let me know what you guys think <3",
+     "commentable": true,
+     "comment_count": null,
+     "created_at": "2021-06-03T03:31:58Z",
+     "description": "𝘿𝙤𝙬𝙣𝙡𝙤𝙖𝙙 // www.DavidSanyaBeats.com\n\nLyrics\n\nTell me do you love\nTell me do you feel\nTell me do you hurt, do you cry, do you heal",
+     "downloadable": false,
+     "download_count": null,
+     "duration": 101009,
+     "full_duration": 100989,
+     "embeddable_by": "all",
+     "genre": "Indie",
+     "has_downloads_left": false,
+     "id": 1060951051,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2023-05-01T15:07:30Z",
+     "license": "all-rights-reserved",
+     "likes_count": null,
+     "permalink": "tell-me-2",
+     "permalink_url": "https://soundcloud.com/david_sanya/tell-me-2",
+     "playback_count": null,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1060951051,
+      "urn": "soundcloud:tracks:1060951051",
+      "artist": "David Sanya",
+      "contains_music": true,
+      "isrc": "QZMHP2084965"
+     },
+     "purchase_title": null,
+     "purchase_url": "http://davidsanyabeats.com",
+     "release_date": null,
+     "reposts_count": 0,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "Lo-Fi Sad Slow \"Slowed And Reverb\" \"Sad Songs\" \"lofi hip hop\"",
+     "title": "𝙏𝙚𝙡𝙡 𝙈𝙚 2 // 𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖 // 𝘿𝙖𝙫𝙞𝙙𝙎𝙖𝙣𝙮𝙖𝘽𝙚𝙖𝙩𝙨.𝙘𝙤𝙢",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1060951051",
+     "urn": "soundcloud:tracks:1060951051",
+     "user_id": 171315858,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/gmzKYGYPILYS_m.json",
+     "display_date": "2021-06-04T00:59:01Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1060951051/4ea4424a-4e18-4f8b-acaf-4b89dcba8d76/stream/hls",
+        "preset": "aac_160k",
+        "duration": 101009,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1060951051/b4600cbb-601a-47ae-9ff2-08adab545ebc/stream/hls",
+        "preset": "aac_96k",
+        "duration": 101009,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1060951051/8fbd2955-269a-40b5-9cb0-dde7b1567fd6/stream/hls",
+        "preset": "abr_sq",
+        "duration": 101009,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1060951051",
+     "station_permalink": "track-stations:1060951051",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImJhY2FkZDQwLWRmMGItNDc1ZC1iMWQ5LTk4ZmY1OTdlZWM0YiIsImlhdCI6MTc5NjQzODQzOH0.pnYPEcihMHN05Fz_GcRNB1kDJ830-vRY15UN45ZMXig",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-7y5CtP96sP3eFh97-e29oZQ-large.jpg",
+      "first_name": "2025~Rap~Lofi~Instru~Uk Jazz Music",
+      "followers_count": 37559,
+      "full_name": "2025~Rap~Lofi~Instru~Uk Jazz Music Sad~Lounge~Francais~Lofi~Free~Mix",
+      "id": 171315858,
+      "kind": "user",
+      "last_modified": "2025-02-08T17:52:07Z",
+      "last_name": "Sad~Lounge~Francais~Lofi~Free~Mix",
+      "permalink": "david_sanya",
+      "permalink_url": "https://soundcloud.com/david_sanya",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A171315858",
+      "urn": "soundcloud:users:171315858",
+      "username": "𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖",
+      "verified": false,
+      "city": "Chill~Sad~Sample~Instrumental~Beats",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:171315858",
+      "station_permalink": "artist-stations:171315858"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-az9jqwak0yxMvQxS-9pjXRA-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": null,
+     "created_at": "2015-08-29T21:15:03Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": null,
+     "duration": 151435,
+     "full_duration": 151432,
+     "embeddable_by": "all",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 221469452,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2023-05-24T14:10:16Z",
+     "license": "all-rights-reserved",
+     "likes_count": null,
+     "permalink": "will",
+     "permalink_url": "https://soundcloud.com/david_sanya/will",
+     "playback_count": null,
+     "public": true,
+     "publisher_metadata": {
+      "id": 221469452,
+      "urn": "soundcloud:tracks:221469452",
+      "artist": "David Sanya",
+      "contains_music": true,
+      "isrc": "QM42K1934630",
+      "writer_composer": "Olaoluwa Akinsanya"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 0,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "𝙒𝙞𝙡𝙡 // 𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖 // 𝘿𝙖𝙫𝙞𝙙𝙎𝙖𝙣𝙮𝙖𝘽𝙚𝙖𝙩𝙨.𝙘𝙤𝙢",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A221469452",
+     "urn": "soundcloud:tracks:221469452",
+     "user_id": 171315858,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/iGCeIxLMi8UQ_m.json",
+     "display_date": "2015-08-29T21:15:03Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:221469452/0c786019-c997-4f4a-bcfc-5cb7562a55b9/stream/hls",
+        "preset": "aac_160k",
+        "duration": 151435,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:221469452/ab9c7190-65c1-4181-8aa7-9fe41d399596/stream/hls",
+        "preset": "aac_96k",
+        "duration": 151435,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:221469452/f5d962cc-14a2-4f82-976b-2938a98478d1/stream/hls",
+        "preset": "abr_sq",
+        "duration": 151435,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:221469452",
+     "station_permalink": "track-stations:221469452",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjJhNzk1YmQwLTJhY2ItNGY3ZS1hZmIwLWRiMDFkYjlhZjM3YSIsImlhdCI6MTc5NjQzODQzOH0.ZytcLe-GpHuW2mQ4cc2C3aujsM0io8j5X3zaivcvoe4",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-7y5CtP96sP3eFh97-e29oZQ-large.jpg",
+      "first_name": "2025~Rap~Lofi~Instru~Uk Jazz Music",
+      "followers_count": 37559,
+      "full_name": "2025~Rap~Lofi~Instru~Uk Jazz Music Sad~Lounge~Francais~Lofi~Free~Mix",
+      "id": 171315858,
+      "kind": "user",
+      "last_modified": "2025-02-08T17:52:07Z",
+      "last_name": "Sad~Lounge~Francais~Lofi~Free~Mix",
+      "permalink": "david_sanya",
+      "permalink_url": "https://soundcloud.com/david_sanya",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A171315858",
+      "urn": "soundcloud:users:171315858",
+      "username": "𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖",
+      "verified": false,
+      "city": "Chill~Sad~Sample~Instrumental~Beats",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:171315858",
+      "station_permalink": "artist-stations:171315858"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-az9jqwak0yxMvQxS-9pjXRA-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": null,
+     "created_at": "2015-09-22T11:06:16Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": null,
+     "duration": 109393,
+     "full_duration": 109375,
+     "embeddable_by": "all",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 225023684,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2023-05-01T15:07:45Z",
+     "license": "all-rights-reserved",
+     "likes_count": null,
+     "permalink": "tired",
+     "permalink_url": "https://soundcloud.com/david_sanya/tired",
+     "playback_count": null,
+     "public": true,
+     "publisher_metadata": {
+      "id": 225023684,
+      "urn": "soundcloud:tracks:225023684",
+      "artist": "David Sanya",
+      "contains_music": true,
+      "isrc": "QM42K1876722",
+      "writer_composer": "Olaoluwa Akinsanya"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 0,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "𝙏𝙞𝙧𝙚𝙙 // 𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖 // 𝘿𝙖𝙫𝙞𝙙𝙎𝙖𝙣𝙮𝙖𝘽𝙚𝙖𝙩𝙨.𝙘𝙤𝙢",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A225023684",
+     "urn": "soundcloud:tracks:225023684",
+     "user_id": 171315858,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/7kQOkxsxaGDy_m.json",
+     "display_date": "2015-09-22T11:06:16Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:225023684/1730a610-5541-4309-a269-8d5f40c39bf1/stream/hls",
+        "preset": "aac_160k",
+        "duration": 109393,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:225023684/5fc74cd1-8fe1-44a8-bd12-9a3ecbb92c46/stream/hls",
+        "preset": "aac_96k",
+        "duration": 109393,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:225023684/df5b26c5-1a53-4311-b878-3790b3602fd4/stream/hls",
+        "preset": "abr_sq",
+        "duration": 109393,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:225023684",
+     "station_permalink": "track-stations:225023684",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjYzMmZiZTQxLTI4MWEtNGVlMS1iYzQ1LWU3NjYzMTc4OGUxMCIsImlhdCI6MTc5NjQzODQzOH0.SbUUboTGOEWFZswIolFwU8m4tRar5XzV7isuMPFjEDw",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-7y5CtP96sP3eFh97-e29oZQ-large.jpg",
+      "first_name": "2025~Rap~Lofi~Instru~Uk Jazz Music",
+      "followers_count": 37559,
+      "full_name": "2025~Rap~Lofi~Instru~Uk Jazz Music Sad~Lounge~Francais~Lofi~Free~Mix",
+      "id": 171315858,
+      "kind": "user",
+      "last_modified": "2025-02-08T17:52:07Z",
+      "last_name": "Sad~Lounge~Francais~Lofi~Free~Mix",
+      "permalink": "david_sanya",
+      "permalink_url": "https://soundcloud.com/david_sanya",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A171315858",
+      "urn": "soundcloud:users:171315858",
+      "username": "𝘿𝙖𝙫𝙞𝙙 𝙎𝙖𝙣𝙮𝙖",
+      "verified": false,
+      "city": "Chill~Sad~Sample~Instrumental~Beats",
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:171315858",
+      "station_permalink": "artist-stations:171315858"
+     }
+    },
+    {
+     "id": 951866101,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1080322432,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 940933261,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1195367947,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 266178815,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 935903548,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 979825330,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 935903554,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 253952467,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 272742307,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 982549636,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 982549735,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 979827649,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 245239950,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 293796902,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 247580069,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 248494148,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 228056190,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 935903527,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 324315894,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 221470742,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 279103450,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 276191683,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 256818975,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 239599897,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 221470761,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 235159867,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 255486705,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 242575675,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 245078945,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 244985458,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 228055237,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 235160214,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 256647588,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 248000026,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 248001584,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 880381897,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 696345517,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 433268628,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 531432348,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 876344914,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 876344833,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 876344965,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 482846061,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 416145474,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 454460829,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 876344878,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 451404624,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 426390654,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303026487,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 244510532,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 546460020,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 525193404,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 334800881,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 469108524,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 454903536,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 339866306,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 301995431,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 508562043,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 519881763,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303892691,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 309827532,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 315429370,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 321950998,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 426390603,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325386658,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 388303463,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331720853,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 347173582,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 344601860,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 339025040,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 323944737,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319606166,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303343218,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 514454193,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 505218597,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 330225204,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 505525245,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 513610125,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 301995892,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 469564986,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 318114192,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 317704658,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331383557,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 447163596,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 436650087,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 412094658,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 412094841,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 363630215,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 447163623,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 384603401,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 341193250,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 378882515,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 320352048,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 314168977,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319255899,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 436644579,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 304490713,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 326252886,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 337855117,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303697728,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 240738495,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 576368796,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 561190503,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 500811159,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319925793,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 343565056,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 327703780,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 341501314,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 340872981,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 508347075,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 505525215,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303536299,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 478799148,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 338292158,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 323424472,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325054725,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 303208794,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 346107208,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 306607281,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 305480547,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 317010239,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 323080609,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 454903593,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 498867063,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 498867120,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 498867084,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 546434649,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 339322297,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 519881964,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 454903707,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 478799178,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 526787826,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 677627226,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 560080281,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 635050281,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 563397810,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 626667738,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 585924429,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 576368748,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 564202458,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319043961,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312374209,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312372417,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312374118,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319045473,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331472572,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 417172323,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 510406731,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 525654591,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 524230431,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 378882545,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 510563724,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 505218582,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312374236,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 454903749,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 436644441,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 420946482,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 348416959,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 344293966,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 343983612,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 340175856,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 337227699,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 333960941,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 332160243,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 330567663,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 328900070,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 328052936,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 327311928,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325741353,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 324633466,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 324302120,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 322751798,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 322315031,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 321588402,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 321132548,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 318842592,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 318487908,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 313357899,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 310592044,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 307795910,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 305139429,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 304190463,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 301995464,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 301995402,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 248630100,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 715573627,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 739671502,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 715573615,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 739671538,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 728881018,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 727103383,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 712834930,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 700874464,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 696345049,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 371893484,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 371879282,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 371879300,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 371879291,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 443193618,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 379532696,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 443204985,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 112421313,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1485006895,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1484263966,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1479604825,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1471206109,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1464926191,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1464925054,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1464923005,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1464913555,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1458120478,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1453119901,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1451533075,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1447629274,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1436874571,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1436873308,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1436866669,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1425615667,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1425598699,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1417248955,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1415744023,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1408557925,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1408557358,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1398060430,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1388358286,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1388336281,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1388334493,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1381672135,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1373781151,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1373779624,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1373776348,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1361893069,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1356631534,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1356630853,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1356630490,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1348847671,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1347555322,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1346836699,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1346834881,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1346836030,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1346833375,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1338793069,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1338788872,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1338790756,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1338784606,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1334538136,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1331839591,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1331838769,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1331836387,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1331833999,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1326616261,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1326615397,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1326614224,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1320827611,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1309931188,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1296059626,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1280732413,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1280001973,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1279308985,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1261675738,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1261665238,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1241470177,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1225946236,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1225945186,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1225908031,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1216919221,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1214201659,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1214201179,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1212782401,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1208190082,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1208089420,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1203695125,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1203364954,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1203363502,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1200489427,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1200476239,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1199538094,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1199537554,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1199507662,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1199506951,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1193857486,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1191464689,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1185729091,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1177754053,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1177752148,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1171319344,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1165612540,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1161403090,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1157504551,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1152595330,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1152593812,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1147691104,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1147689355,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1140672724,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1140672139,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1140671614,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1136500444,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1136499349,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1136496613,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1129786123,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1126992112,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1123552399,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1122956404,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1121662531,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1117033132,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1115755168,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1107118735,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1107001765,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1098761050,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1098758581,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1092886432,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1089931513,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1089930151,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1082530804,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1082525821,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1080921046,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1074466618,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1074453046,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1068177163,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1068175171,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1068167881,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1063806715,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1062018109,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1060643872,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1058816137,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1057394542,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1057375732,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1057373770,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1054641928,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1051009075,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1051007272,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1047060517,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1047050332,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1047044086,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1046316037,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1041209491,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1041206335,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1039470844,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1037191765,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1036568818,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1036566595,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1036566166,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1034071627,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1034058475,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1032571630,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1030910803,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1030090117,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1027923835,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1025155621,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1024676026,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1022888944,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1018433410,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1013677180,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1006865356,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1000463941,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 951687979,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 988875409,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 944397931,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 945319492,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319043982,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319043972,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319043955,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312374098,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 312372390,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802158,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319045467,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319045459,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319044664,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319044654,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319044645,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319044639,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 319043990,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331470776,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 326781179,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802442,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802427,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802420,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802416,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 325802171,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 334507273,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 334506251,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 334506248,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 334506243,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331470790,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331470783,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 331470780,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 530112726,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 482323830,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 340761243,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 338072724,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 338072498,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 338072477,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 886215253,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 796971364,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 763757347,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 697899298,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 697899175,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 697899151,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 697899145,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 697899121,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 526787793,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 737208373,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 848115829,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 848115859,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 899521204,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 849118462,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 866548396,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 853674529,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 753368521,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 796971091,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    }
+   ],
+   "track_count": 416
+  },
+  {
+   "artwork_url": null,
+   "created_at": "2020-04-22T07:58:59Z",
+   "description": "",
+   "duration": 24354836,
+   "embeddable_by": "all",
+   "genre": "chill",
+   "id": 1037516941,
+   "kind": "playlist",
+   "label_name": "",
+   "last_modified": "2026-11-06T04:01:25Z",
+   "license": "all-rights-reserved",
+   "likes_count": 9302,
+   "managed_by_feeds": false,
+   "permalink": "chill",
+   "permalink_url": "https://soundcloud.com/arron-nguyen-796203732/sets/chill",
+   "public": true,
+   "purchase_title": null,
+   "purchase_url": null,
+   "release_date": null,
+   "reposts_count": 303,
+   "secret_token": null,
+   "sharing": "public",
+   "tag_list": "",
+   "title": "Lofi Vietnam 2026 - Chill Vietnam 2026",
+   "uri": "https://api.soundcloud.com/playlists/soundcloud%3Aplaylists%3A1037516941",
+   "user_id": 620616084,
+   "set_type": "",
+   "is_album": false,
+   "published_at": "2020-04-22T07:58:59Z",
+   "display_date": "2020-04-22T07:58:59Z",
+   "user": {
+    "avatar_url": "https://i1.sndcdn.com/avatars-000612075219-tcwnwq-large.jpg",
+    "city": null,
+    "comments_count": 0,
+    "country_code": null,
+    "created_at": null,
+    "creator_subscriptions": [
+     {
+      "product": {
+       "id": "free"
+      }
+     }
+    ],
+    "creator_subscription": {
+     "product": {
+      "id": "free"
+     }
+    },
+    "description": null,
+    "followers_count": 294,
+    "followings_count": 1,
+    "first_name": "Arron",
+    "full_name": "Arron Nguyen",
+    "groups_count": 0,
+    "id": 620616084,
+    "kind": "user",
+    "last_modified": "2021-12-15T09:32:01Z",
+    "last_name": "Nguyen",
+    "likes_count": 11,
+    "playlist_likes_count": 3,
+    "permalink": "arron-nguyen-796203732",
+    "permalink_url": "https://soundcloud.com/arron-nguyen-796203732",
+    "playlist_count": 12,
+    "reposts_count": null,
+    "track_count": 0,
+    "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A620616084",
+    "urn": "soundcloud:users:620616084",
+    "username": "Arron Nguyen",
+    "verified": false,
+    "visuals": null,
+    "badges": {
+     "pro": false,
+     "creator_mid_tier": false,
+     "pro_unlimited": false,
+     "verified": false
+    },
+    "station_urn": "soundcloud:system-playlists:artist-stations:620616084",
+    "station_permalink": "artist-stations:620616084",
+    "date_of_birth": null
+   },
+   "tracks": [
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-g4lIohEOwcRXl2oX-4uAwJQ-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 22,
+     "created_at": "2025-07-02T05:34:23Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 198958,
+     "full_duration": 198949,
+     "embeddable_by": "me",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 2123048421,
+     "kind": "track",
+     "label_name": "",
+     "last_modified": "2026-09-11T03:56:21Z",
+     "license": "all-rights-reserved",
+     "likes_count": 5103,
+     "permalink": "n-ng-d-i-ch-n-m-y-lofi-nguy-n",
+     "permalink_url": "https://soundcloud.com/abcxyz16/n-ng-d-i-ch-n-m-y-lofi-nguy-n",
+     "playback_count": 1369055,
+     "public": true,
+     "publisher_metadata": {
+      "id": 2123048421,
+      "urn": "soundcloud:tracks:2123048421",
+      "publisher": "",
+      "explicit": false,
+      "p_line": "℗ ",
+      "p_line_for_display": "℗ "
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 68,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Nắng Dưới Chân Mây |Lofi .|- Nguyễn Hữu Kha",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2123048421",
+     "urn": "soundcloud:tracks:2123048421",
+     "user_id": 1210135090,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/AC4bBrWNSjGg_m.json",
+     "display_date": "2025-07-02T05:34:23Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2123048421/d2df9b65-2958-4eb0-a7f0-f3849a412dfb/stream/hls",
+        "preset": "aac_96k",
+        "duration": 198958,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2123048421/08efef61-2af0-4c98-b238-81e657aa7ca7/stream/hls",
+        "preset": "abr_sq",
+        "duration": 198958,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:2123048421",
+     "station_permalink": "track-stations:2123048421",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjBhYzVhYjYyLTNkOWQtNGQ4ZC05MWY2LTlmNjZjMjUyMTBkNyIsImlhdCI6MTc5NjQzODQzOH0.9NHVtthw7WSkqEz7vK0J2yMOLEZSbQv32seUWXYh268",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-UMWQ688VTtMQbCie-iW56zA-large.jpg",
+      "first_name": "Randy",
+      "followers_count": 504,
+      "full_name": "Randy 25555",
+      "id": 1210135090,
+      "kind": "user",
+      "last_modified": "2026-11-06T04:11:11Z",
+      "last_name": "25555",
+      "permalink": "abcxyz16",
+      "permalink_url": "https://soundcloud.com/abcxyz16",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1210135090",
+      "urn": "soundcloud:users:1210135090",
+      "username": "Olise",
+      "verified": false,
+      "city": null,
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:1210135090",
+      "station_permalink": "artist-stations:1210135090"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-243gl1mutjFP2j8f-bjMKrQ-large.png",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 14,
+     "created_at": "2025-10-13T09:17:55Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 245754,
+     "full_duration": 245734,
+     "embeddable_by": "all",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 2189004535,
+     "kind": "track",
+     "label_name": "",
+     "last_modified": "2025-10-13T09:18:43Z",
+     "license": "all-rights-reserved",
+     "likes_count": 2830,
+     "permalink": "hoa-si-toi-lofi-ver-thai-hoc",
+     "permalink_url": "https://soundcloud.com/alexxlofi/hoa-si-toi-lofi-ver-thai-hoc",
+     "playback_count": 555486,
+     "public": true,
+     "publisher_metadata": {
+      "id": 2189004535,
+      "urn": "soundcloud:tracks:2189004535",
+      "artist": "Duc Truong Nguyen",
+      "contains_music": true,
+      "isrc": "QZKDK2512234",
+      "explicit": false,
+      "writer_composer": "Duc Truong Nguyen"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 51,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "Pop Lo-Fi",
+     "title": "Họa Sĩ Tồi (Lofi Ver.) - Thái Học",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A2189004535",
+     "urn": "soundcloud:tracks:2189004535",
+     "user_id": 1377419107,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/i4niW9L2nwAn_m.json",
+     "display_date": "2025-10-13T09:17:55Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2189004535/2d57e6df-e515-4500-9297-fc781bc7f866/stream/hls",
+        "preset": "aac_160k",
+        "duration": 245754,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2189004535/ce0bdebb-8511-4fd8-a4de-4d27754ba0a3/stream/hls",
+        "preset": "aac_96k",
+        "duration": 245754,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:2189004535/b88fae8a-d36b-436f-aa17-8f5ae8298da1/stream/hls",
+        "preset": "abr_sq",
+        "duration": 245754,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:2189004535",
+     "station_permalink": "track-stations:2189004535",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjY2OGFlMTFlLWFhZWUtNGViYy04YjUwLThhODY5ZmFkYWUxYiIsImlhdCI6MTc5NjQzODQzOH0.7pMNzkYu2cc4o0gExo_FzR6wONWfDDgDaS4-CmBLPtY",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-kY3hAzBimDXavy0h-qItxIA-large.jpg",
+      "first_name": "",
+      "followers_count": 4920,
+      "full_name": "",
+      "id": 1377419107,
+      "kind": "user",
+      "last_modified": "2025-08-11T04:54:08Z",
+      "last_name": "",
+      "permalink": "alexxlofi",
+      "permalink_url": "https://soundcloud.com/alexxlofi",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1377419107",
+      "urn": "soundcloud:users:1377419107",
+      "username": "Duc Truong Nguyen",
+      "verified": false,
+      "city": "Hanoi",
+      "country_code": "VN",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": true,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:1377419107",
+      "station_permalink": "artist-stations:1377419107"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-SB157j9uMfydYj6N-A0ikSw-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 3,
+     "created_at": "2024-07-30T04:48:23Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 279716,
+     "full_duration": 279719,
+     "embeddable_by": "all",
+     "genre": "",
+     "has_downloads_left": false,
+     "id": 1884300426,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2024-07-30T04:48:33Z",
+     "license": "all-rights-reserved",
+     "likes_count": 706,
+     "permalink": "khi-yeu-nao-dau-ai-muon-lofi-dieu-nhien-lan-yeu-cuoi-cung-luc-troi-do-con-mua-tiktok",
+     "permalink_url": "https://soundcloud.com/dieunhienmusic/khi-yeu-nao-dau-ai-muon-lofi-dieu-nhien-lan-yeu-cuoi-cung-luc-troi-do-con-mua-tiktok",
+     "playback_count": 275088,
+     "public": true,
+     "publisher_metadata": {
+      "id": 1884300426,
+      "urn": "soundcloud:tracks:1884300426",
+      "contains_music": true
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 13,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "\"nhạc lofi\" \"nhạc chill\"",
+     "title": "Khi Yêu Nào Đâu Ai Muốn Lofi (Diệu Nhiên) - Lần Yêu Cuối Cùng Lúc Trời Đổ Cơn Mưa Tiktok",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A1884300426",
+     "urn": "soundcloud:tracks:1884300426",
+     "user_id": 1359036996,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/zNsVLHEDwU6c_m.json",
+     "display_date": "2024-07-30T04:48:23Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1884300426/5615a59e-b47e-4e05-838a-097c5d82d524/stream/hls",
+        "preset": "aac_160k",
+        "duration": 279716,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1884300426/5e536f7e-fb27-406d-95f7-79912204e149/stream/hls",
+        "preset": "aac_96k",
+        "duration": 279716,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:1884300426/8eebe307-7a12-4709-9470-70af69fdc97b/stream/hls",
+        "preset": "abr_sq",
+        "duration": 279716,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:1884300426",
+     "station_permalink": "track-stations:1884300426",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6IjNiZjA3MGMwLTFjNWItNGNkMy1iOGYyLTgxNDRiNzRiNjQ1ZiIsImlhdCI6MTc5NjQzODQzOH0.MMkYNS1Ts2ESBnhZHst0d3XgZezg3ZZAt3OiUibmaa8",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-SEpriIgkKO7wc5Xx-x7R9Pg-large.jpg",
+      "first_name": "Nhung",
+      "followers_count": 211,
+      "full_name": "Nhung Lê",
+      "id": 1359036996,
+      "kind": "user",
+      "last_modified": "2024-02-15T10:01:38Z",
+      "last_name": "Lê",
+      "permalink": "dieunhienmusic",
+      "permalink_url": "https://soundcloud.com/dieunhienmusic",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A1359036996",
+      "urn": "soundcloud:users:1359036996",
+      "username": "Diệu Nhiên Music",
+      "verified": false,
+      "city": "Ha Noi",
+      "country_code": "VN",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:1359036996",
+      "station_permalink": "artist-stations:1359036996"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-SlO0buQPyFKecaer-PzIBcg-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 1057,
+     "created_at": "2020-02-13T13:33:44Z",
+     "description": "MV Youtube: https://www.youtube.com/watch?v=IDksv0Z-dTk\nZingMp3: https://zingmp3.vn/bai-hat/Tinh-Dau-Tang-Duy-Tan/ZWB0EUU6.html",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 298188,
+     "full_duration": 298188,
+     "embeddable_by": "all",
+     "genre": "Lo-fi",
+     "has_downloads_left": false,
+     "id": 759881374,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2022-05-02T16:52:03Z",
+     "license": "all-rights-reserved",
+     "likes_count": 67543,
+     "permalink": "tinh-dau-tang-duy-tan",
+     "permalink_url": "https://soundcloud.com/t-ng-duy-t-n-official/tinh-dau-tang-duy-tan",
+     "playback_count": 8700250,
+     "public": true,
+     "publisher_metadata": {
+      "id": 759881374,
+      "urn": "soundcloud:tracks:759881374",
+      "artist": "Tăng Duy Tân",
+      "contains_music": true,
+      "writer_composer": "Tăng Duy Tân"
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": "2020-03-12T00:00:00Z",
+     "reposts_count": 1935,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "",
+     "title": "Tình Đầu - Tăng Duy Tân",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A759881374",
+     "urn": "soundcloud:tracks:759881374",
+     "user_id": 515050899,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/GkEsUyDDd2xb_m.json",
+     "display_date": "2020-02-13T13:33:44Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:759881374/9aa22efe-e0cc-40b0-b29b-99c4447da8e0/stream/hls",
+        "preset": "aac_160k",
+        "duration": 298188,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:759881374/4359ec5a-64be-4d7b-996a-b4c09225a9ec/stream/hls",
+        "preset": "aac_96k",
+        "duration": 298188,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:759881374/168fc74d-12da-4d7f-a109-c4f93c9dd38d/stream/hls",
+        "preset": "abr_sq",
+        "duration": 298188,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:759881374",
+     "station_permalink": "track-stations:759881374",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImFiNjkzODI2LTAzN2MtNDAwZi1iYTU5LTI1Zjc3MjY4MjM5ZCIsImlhdCI6MTc5NjQzODQzOH0.o88Zzyx30HIP3njSn7OHJHxpBU0zxrlKnMjKHWUKOJw",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-zx6eBlYHIPhjcdXj-EH6GBA-large.jpg",
+      "first_name": "Tăng Duy Tân Official",
+      "followers_count": 7852,
+      "full_name": "Tăng Duy Tân Official",
+      "id": 515050899,
+      "kind": "user",
+      "last_modified": "2020-08-30T11:36:59Z",
+      "last_name": "",
+      "permalink": "t-ng-duy-t-n-official",
+      "permalink_url": "https://soundcloud.com/t-ng-duy-t-n-official",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A515050899",
+      "urn": "soundcloud:users:515050899",
+      "username": "Tăng Duy Tân",
+      "verified": false,
+      "city": "Ho Chi Minh",
+      "country_code": "VN",
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:515050899",
+      "station_permalink": "artist-stations:515050899"
+     }
+    },
+    {
+     "artwork_url": "https://i1.sndcdn.com/artworks-000666585649-5a81y5-large.jpg",
+     "caption": null,
+     "commentable": true,
+     "comment_count": 88,
+     "created_at": "2020-01-13T00:35:13Z",
+     "description": "",
+     "downloadable": false,
+     "download_count": 0,
+     "duration": 384575,
+     "full_duration": 384575,
+     "embeddable_by": "all",
+     "genre": "Indie",
+     "has_downloads_left": false,
+     "id": 742520818,
+     "kind": "track",
+     "label_name": null,
+     "last_modified": "2022-02-17T17:36:53Z",
+     "license": "all-rights-reserved",
+     "likes_count": 6044,
+     "permalink": "nhung-gi-anh-noi-bozitt-official-audio",
+     "permalink_url": "https://soundcloud.com/bo-bun-249868260/nhung-gi-anh-noi-bozitt-official-audio",
+     "playback_count": 1225785,
+     "public": true,
+     "publisher_metadata": {
+      "id": 742520818,
+      "urn": "soundcloud:tracks:742520818",
+      "contains_music": true
+     },
+     "purchase_title": null,
+     "purchase_url": null,
+     "release_date": null,
+     "reposts_count": 202,
+     "secret_token": null,
+     "sharing": "public",
+     "state": "finished",
+     "streamable": true,
+     "tag_list": "bozitt NGAN NhungGiAnhNoi",
+     "title": "Những Gì Anh Nói - bozitt (official audio)",
+     "uri": "https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A742520818",
+     "urn": "soundcloud:tracks:742520818",
+     "user_id": 500922039,
+     "visuals": null,
+     "waveform_url": "https://wave.sndcdn.com/CCTQePEotllE_m.json",
+     "display_date": "2020-01-13T00:35:13Z",
+     "media": {
+      "transcodings": [
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:742520818/c7c094c9-8362-4ed5-8c33-92179cf385f3/stream/hls",
+        "preset": "aac_160k",
+        "duration": 384575,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:742520818/2918d9ee-04d0-4ddf-8688-bf05f34402be/stream/hls",
+        "preset": "aac_96k",
+        "duration": 384575,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mp4; codecs=\"mp4a.40.2\""
+        },
+        "quality": "lq",
+        "is_legacy_transcoding": false
+       },
+       {
+        "url": "https://api-v2.soundcloud.com/media/soundcloud:tracks:742520818/ac60e3e7-2fe1-4e9a-9ba8-cb285f991f84/stream/hls",
+        "preset": "abr_sq",
+        "duration": 384575,
+        "snipped": false,
+        "format": {
+         "protocol": "hls",
+         "mime_type": "audio/mpegurl"
+        },
+        "quality": "sq",
+        "is_legacy_transcoding": false
+       }
+      ]
+     },
+     "station_urn": "soundcloud:system-playlists:track-stations:742520818",
+     "station_permalink": "track-stations:742520818",
+     "track_authorization": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW8iOiJQTCIsInN1YiI6IiIsInJpZCI6ImQxODk2YzRlLTA5NWMtNGNmZC1hZjVmLThiMjk0ZWJjZjA1YSIsImlhdCI6MTc5NjQzODQzOH0.Lw4AzkOifOCiuH7QnNPes49lwGZ8QKrgVqKuzjA56vk",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW",
+     "user": {
+      "avatar_url": "https://i1.sndcdn.com/avatars-000710058175-4cgzfa-large.jpg",
+      "first_name": "Nguyễn Hữu",
+      "followers_count": 1184,
+      "full_name": "Nguyễn Hữu Đạt",
+      "id": 500922039,
+      "kind": "user",
+      "last_modified": "2019-10-19T03:30:20Z",
+      "last_name": "Đạt",
+      "permalink": "bo-bun-249868260",
+      "permalink_url": "https://soundcloud.com/bo-bun-249868260",
+      "uri": "https://api.soundcloud.com/users/soundcloud%3Ausers%3A500922039",
+      "urn": "soundcloud:users:500922039",
+      "username": "Bozitt",
+      "verified": false,
+      "city": null,
+      "country_code": null,
+      "badges": {
+       "pro": false,
+       "creator_mid_tier": false,
+       "pro_unlimited": false,
+       "verified": false
+      },
+      "station_urn": "soundcloud:system-playlists:artist-stations:500922039",
+      "station_permalink": "artist-stations:500922039"
+     }
+    },
+    {
+     "id": 748007212,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 808764361,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 839537746,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 436858956,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 544373970,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 339416501,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 977393422,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 935669287,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 984162430,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 970578727,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 406365603,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 865913284,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 933910027,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 889177348,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 847372117,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 895839433,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 912119242,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 367588886,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1045923199,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1021012144,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1024904917,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 996841444,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 876787981,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1031210980,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 994937515,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1042634713,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1098129229,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 888128563,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1126948735,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1005989821,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1213301686,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1119204943,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1134213136,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1149357229,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1043865031,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1105218106,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1116948805,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1169303005,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1172210701,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1061185498,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1399133689,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1123279195,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1456176946,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 2123104113,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1584345103,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1382073457,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1691625510,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1695286527,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 969286762,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 879234664,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1503270544,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1506877177,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1725923643,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1798398904,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1651830588,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1227921007,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1974343451,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1814695221,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1814477916,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1781560017,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 2046108476,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 2170994229,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 2163916632,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 950570503,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 2258695103,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1368505285,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1026512527,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 779527600,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1100407657,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1251824728,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 978037396,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    },
+    {
+     "id": 1090184182,
+     "kind": "track",
+     "monetization_model": "NOT_APPLICABLE",
+     "policy": "ALLOW"
+    }
+   ],
+   "track_count": 77
+  }
+ ],
+ "total_results": 388913,
+ "next_href": "https://api-v2.soundcloud.com/search/playlists?query_urn=soundcloud%3Asearch%3A2aaa69db19e6426888bc5c242ef5f339&limit=3&offset=3&q=lofi",
+ "query_urn": "soundcloud:search:2aaa69db19e6426888bc5c242ef5f339"
+}
