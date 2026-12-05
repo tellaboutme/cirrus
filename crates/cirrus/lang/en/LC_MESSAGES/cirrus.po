@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "{n} unavailable"
+msgid_plural "{n} unavailable"
+msgstr[0] "{n} unavailable"
+msgstr[1] "{n} unavailable"

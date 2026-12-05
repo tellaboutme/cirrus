@@ -17,19 +17,12 @@ impl Tray {
     }
 }
 
-/// 22×22 lilac dot, ARGB32 big-endian as SNI expects.
-fn icon() -> ksni::Icon {
-    let n = 22i32;
-    let mut data = Vec::with_capacity((n * n * 4) as usize);
-    let c = (n as f32 - 1.0) / 2.0;
-    for y in 0..n {
-        for x in 0..n {
-            let d = ((x as f32 - c).powi(2) + (y as f32 - c).powi(2)).sqrt();
-            let a = ((7.5 - d).clamp(0.0, 1.0) * 255.0) as u8;
-            data.extend_from_slice(&[a, 0xb5, 0xa0, 0xc8]);
-        }
-    }
-    ksni::Icon { width: n, height: n, data }
+/// The cirrus mark in lilac, ARGB32 big-endian as SNI expects (rendered from ui/icons/logo.svg).
+fn icons() -> Vec<ksni::Icon> {
+    [(24, &include_bytes!("tray-24.argb")[..]), (48, &include_bytes!("tray-48.argb")[..])]
+        .into_iter()
+        .map(|(n, d)| ksni::Icon { width: n, height: n, data: d.to_vec() })
+        .collect()
 }
 
 impl ksni::Tray for Tray {
@@ -40,7 +33,7 @@ impl ksni::Tray for Tray {
         "cirrus".into()
     }
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
-        vec![icon()]
+        icons()
     }
     fn tool_tip(&self) -> ksni::ToolTip {
         ksni::ToolTip { title: "cirrus".into(), description: self.title.clone(), ..Default::default() }

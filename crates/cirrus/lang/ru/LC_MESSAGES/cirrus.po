@@ -4,41 +4,117 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgctxt "DividerRow"
 msgid "{n} unavailable"
 msgid_plural "{n} unavailable"
 msgstr[0] "{n} недоступен"
 msgstr[1] "{n} недоступно"
 msgstr[2] "{n} недоступно"
 
-msgctxt "TopBar"
+msgid "Add to playlist"
+msgstr "Добавить в плейлист"
+
+msgid "Autoplay similar tracks"
+msgstr "Автоплей похожих треков"
+
+msgid "Cache for covers and waveforms"
+msgstr "Кэш обложек и вейвформ"
+
+msgid "cirrus stays in the tray"
+msgstr "cirrus остаётся в трее"
+
+msgid "Closing the window keeps the music playing"
+msgstr "Закрытие окна не останавливает музыку"
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Discord status"
+msgstr "Статус в Discord"
+
 msgid "Feed"
 msgstr "Лента"
 
-msgctxt "TopBar"
+msgid "Follow"
+msgstr "Подписаться"
+
+msgid "Following"
+msgstr "Вы подписаны"
+
+msgid "Import from BetterSoundCloud"
+msgstr "Импорт из BetterSoundCloud"
+
+msgid "Keep the status while paused"
+msgstr "Показывать статус на паузе"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Like"
+msgstr "Лайк"
+
+msgid "Liked"
+msgstr "В лайках"
+
 msgid "Likes"
 msgstr "Лайки"
 
-msgctxt "TopBar"
-msgid "Playlists"
-msgstr "Плейлисты"
+msgid "Loading…"
+msgstr "Загрузка…"
 
-msgctxt "TopBar"
-msgid "Profile"
-msgstr "Профиль"
+msgid "New playlist name"
+msgstr "Название нового плейлиста"
 
-msgctxt "TopBar"
-msgid "Tracks, people, playlists"
-msgstr "Треки, люди, плейлисты"
+msgid "Nothing here yet"
+msgstr "Здесь пока пусто"
 
-msgctxt "AppWindow"
+msgid "Not signed in"
+msgstr "Вход не выполнен"
+
 msgid "Play"
 msgstr "Слушать"
 
-msgctxt "AppWindow"
+msgid "Playlists"
+msgstr "Плейлисты"
+
+msgid "Queue"
+msgstr "Очередь"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Show the current track on your Discord profile"
+msgstr "Текущий трек в профиле Discord"
+
 msgid "Shuffle"
 msgstr "Перемешать"
 
-msgctxt "AppWindow"
-msgid "Loading…"
-msgstr "Загрузка…"
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "SoundCloud account"
+msgstr "Аккаунт SoundCloud"
+
+msgid "Space — play/pause · ← → — seek · ↑ ↓ — volume · / — search · Esc — back"
+msgstr "Пробел — пауза · ← → — перемотка · ↑ ↓ — громкость · / — поиск · Esc — назад"
+
+msgid "System"
+msgstr "Системный"
+
+msgid "Track notifications"
+msgstr "Уведомления о треках"
+
+msgid "When the queue ends"
+msgstr "Когда очередь закончится"
+
+msgid "150 MB"
+msgstr "150 МБ"
+
+msgid "300 MB"
+msgstr "300 МБ"
+
+msgid "600 MB"
+msgstr "600 МБ"
+

@@ -63,6 +63,10 @@ impl Engine {
         .map_err(|e| format!("mpv init: {e}"))?;
         mpv.observe_property("pause", Format::Flag, OBS_PAUSE).map_err(|e| e.to_string())?;
         mpv.observe_property("paused-for-cache", Format::Flag, OBS_CACHE).map_err(|e| e.to_string())?;
+        // mpv's own warnings/errors go to our log (EngineEvent is not involved).
+        let lvl = std::ffi::CString::new("warn").expect("cstr");
+        // SAFETY: valid handle, NUL-terminated level string that outlives the call.
+        unsafe { libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), lvl.as_ptr()) };
         let mpv = Arc::new(mpv);
         let m = mpv.clone();
         std::thread::Builder::new()
@@ -128,6 +132,10 @@ fn event_loop(mpv: &Mpv, tx: &UnboundedSender<EngineEvent>) {
             }
             Event::PropertyChange { reply_userdata: OBS_CACHE, change: libmpv2::events::PropertyData::Flag(f), .. } => {
                 Some(EngineEvent::Buffering(f))
+            }
+            Event::LogMessage { prefix, level, text, .. } => {
+                tracing::warn!("mpv [{prefix}] {level}: {}", text.trim_end());
+                None
             }
             Event::Shutdown => {
                 let _ = tx.send(EngineEvent::Shutdown);

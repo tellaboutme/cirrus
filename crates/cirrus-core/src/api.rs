@@ -145,6 +145,38 @@ impl Api {
         }
     }
 
+    /// A write request (PUT/POST/DELETE). Never retried automatically except for a rotated client_id:
+    /// writes happen only on the user's click and must not be duplicated.
+    pub async fn write(&self, method: reqwest::Method, path: &str, body: Option<serde_json::Value>) -> Result<serde_json::Value> {
+        let url = format!("{API}{path}");
+        let _permit = self.limit.acquire().await.map_err(|_| Error::Closed)?;
+        for refresh in [false, true] {
+            let id = self.client_id(refresh).await?;
+            let mut rq = self.http.request(method.clone(), with_client_id(&url, &id));
+            if let Some(t) = self.token.read().await.as_ref() {
+                rq = rq.header(header::AUTHORIZATION, format!("OAuth {}", t.expose()));
+            }
+            if let Some(b) = &body {
+                rq = rq.json(b);
+            }
+            let resp = rq.send().await?;
+            let status = resp.status();
+            if status.is_success() {
+                let bytes = resp.bytes().await?;
+                return Ok(serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null));
+            }
+            if status == StatusCode::FORBIDDEN && !refresh {
+                continue;
+            }
+            return Err(match status {
+                StatusCode::UNAUTHORIZED => Error::TokenRejected,
+                StatusCode::NOT_FOUND => Error::NotFound,
+                s => Error::Http(s.as_u16()),
+            });
+        }
+        Err(Error::Http(403))
+    }
+
     pub async fn page<T: DeserializeOwned>(&self, path_or_url: &str) -> Result<Page<T>> {
         self.get(path_or_url).await
     }
@@ -189,6 +221,11 @@ impl Api {
         self.page(&format!("/me/library/all?limit={limit}&linked_partitioning=1")).await
     }
 
+    /// A playlist as stored (later tracks are `{id}` stubs): enough to edit its track list.
+    pub async fn playlist_raw(&self, id: Id) -> Result<Playlist> {
+        self.get(&format!("/playlists/{id}")).await
+    }
+
     pub async fn playlist(&self, id: Id) -> Result<Playlist> {
         let mut p: Playlist = self.get(&format!("/playlists/{id}")).await?;
         self.fill_stubs(&mut p.tracks).await?;
@@ -231,6 +268,15 @@ impl Api {
         Ok(p.collection)
     }
 
+    /// Another public upload of the same recording that plays without DRM (same normalized title,
+    /// duration within 1.5 s). Widevine/FairPlay streams are never decrypted; this only finds a
+    /// different, openly streamable upload, as a person searching SoundCloud would.
+    pub async fn find_alternative(&self, t: &Track) -> Result<Option<Track>> {
+        let q = format!("{} {}", t.artist(), t.title);
+        let p = self.search_tracks(&q, 20).await?;
+        Ok(p.collection.into_iter().find(|c| c.id != t.id && same_recording(t, c) && c.playability() == crate::models::Playability::Playable))
+    }
+
     /// "Related tracks" station for autoplay when the queue ends.
     pub async fn station(&self, track: Id, limit: u32) -> Result<Page<Track>> {
         self.page(&format!("/stations/soundcloud:track-stations:{track}/tracks?limit={limit}&linked_partitioning=1")).await
@@ -246,6 +292,51 @@ impl Api {
         }
         let s: StreamUrl = self.get(&u).await?;
         Ok(s.url)
+    }
+
+    // ---- writes (only on the user's click) ----
+
+    pub async fn like_track(&self, me: Id, track: Id, on: bool) -> Result<()> {
+        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
+        self.write(m, &format!("/users/{me}/track_likes/{track}"), None).await.map(|_| ())
+    }
+
+    pub async fn like_playlist(&self, me: Id, playlist: Id, on: bool) -> Result<()> {
+        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
+        self.write(m, &format!("/users/{me}/playlist_likes/{playlist}"), None).await.map(|_| ())
+    }
+
+    pub async fn repost_track(&self, track: Id, on: bool) -> Result<()> {
+        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
+        self.write(m, &format!("/me/track_reposts/{track}"), None).await.map(|_| ())
+    }
+
+    pub async fn follow(&self, user: Id, on: bool) -> Result<()> {
+        let m = if on { reqwest::Method::PUT } else { reqwest::Method::DELETE };
+        self.write(m, &format!("/me/followings/{user}"), None).await.map(|_| ())
+    }
+
+    /// Replaces the track list of one of the user's playlists.
+    pub async fn set_playlist_tracks(&self, playlist: Id, tracks: &[Id]) -> Result<()> {
+        let body = serde_json::json!({ "playlist": { "tracks": tracks } });
+        self.write(reqwest::Method::PUT, &format!("/playlists/{playlist}"), Some(body)).await.map(|_| ())
+    }
+
+    /// Creates a private playlist.
+    pub async fn create_playlist(&self, title: &str, tracks: &[Id]) -> Result<Playlist> {
+        let body = serde_json::json!({ "playlist": { "title": title, "sharing": "private", "tracks": tracks } });
+        let v = self.write(reqwest::Method::POST, "/playlists", Some(body)).await?;
+        serde_json::from_value(v).map_err(|e| Error::Parse(e.to_string()))
+    }
+
+    /// Ids of all liked tracks of the signed-in user (cheap, for heart states).
+    pub async fn liked_track_ids(&self) -> Result<Vec<Id>> {
+        let p: Page<Id> = self.page("/me/track_likes/ids?limit=5000&linked_partitioning=1").await?;
+        self.all(p, 20000).await
+    }
+
+    pub async fn playlist_likes(&self, user: Id, limit: u32) -> Result<Page<PlaylistLike>> {
+        self.page(&format!("/users/{user}/playlist_likes?limit={limit}&linked_partitioning=1")).await
     }
 
     /// Fetches every page of a collection (bounded by `max_items`).
@@ -265,6 +356,38 @@ impl Api {
         }
         Ok(out)
     }
+}
+
+/// Lowercase letters and digits only, without "(feat. …)", "[…]" and the artist prefix.
+pub fn norm_title(title: &str, artist: &str) -> String {
+    let mut t = title.to_lowercase();
+    for (open, close) in [('(', ')'), ('[', ']')] {
+        while let (Some(a), Some(b)) = (t.find(open), t.find(close)) {
+            if b <= a {
+                break;
+            }
+            let inner = &t[a + 1..b];
+            if inner.contains("feat") || inner.contains("ft.") || inner.contains("prod") || inner.contains("official") {
+                t.replace_range(a..=b, "");
+            } else {
+                break;
+            }
+        }
+    }
+    let a = artist.to_lowercase();
+    if !a.is_empty()
+        && let Some(rest) = t.strip_prefix(&a)
+    {
+        t = rest.to_string();
+    }
+    t.chars().filter(|c| c.is_alphanumeric()).collect()
+}
+
+fn same_recording(a: &Track, b: &Track) -> bool {
+    let (da, db) = (a.full_duration.unwrap_or(a.duration), b.full_duration.unwrap_or(b.duration));
+    let na = norm_title(&a.title, a.artist());
+    let nb = norm_title(&b.title, b.artist());
+    !na.is_empty() && na == nb && da.abs_diff(db) <= 1500
 }
 
 fn enc(s: &str) -> String {
@@ -296,5 +419,18 @@ mod tests {
         assert_eq!(backoff(2, None, 1.0), Duration::from_millis(2500));
         assert_eq!(backoff(1, Some(7), 0.5), Duration::from_secs(7));
         assert_eq!(backoff(1, Some(999), 0.0), Duration::from_secs(60));
+    }
+}
+
+#[cfg(test)]
+mod alt_tests {
+    use super::norm_title;
+
+    #[test]
+    fn titles_normalize() {
+        assert_eq!(norm_title("4ever girl", "overtonight"), norm_title("4 ever girl", ""));
+        assert_eq!(norm_title("not enough (feat. redize)", "kaysnoto"), "notenough");
+        assert_eq!(norm_title("Kaysnoto - not enough", "kaysnoto"), "notenough");
+        assert_ne!(norm_title("not enough (sped up)", ""), "notenough");
     }
 }

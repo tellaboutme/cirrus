@@ -211,6 +211,11 @@ pub fn art_url(url: &str, size: ArtSize) -> String {
     }
 }
 
+/// Small avatar URL, or None for SoundCloud's grey default avatar.
+pub fn art_url_opt(url: Option<&str>) -> Option<String> {
+    url.filter(|u| !u.is_empty() && !u.contains("default_avatar")).map(|u| art_url(u, ArtSize::S67))
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 pub struct Playlist {
     pub id: Id,
@@ -242,6 +247,12 @@ pub struct Page<T> {
 pub struct TrackLike {
     pub created_at: Option<String>,
     pub track: Track,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PlaylistLike {
+    pub created_at: Option<String>,
+    pub playlist: Option<Playlist>,
 }
 
 /// `/stream` item.

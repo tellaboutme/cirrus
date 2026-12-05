@@ -12,10 +12,14 @@ export component IconButton inherits Rectangle {
     in property <image> icon;
     in property <color> tint: Theme.muted;
     in property <color> hover-tint: Theme.text;
-    in property <length> size: 18px;
+    in property <length> size: 20px;
+    in property <length> box: 36px;
     callback clicked();
-    width: 32px;
-    height: 32px;
+    width: root.box;
+    height: root.box;
+    border-radius: self.height / 2;
+    background: ta.has-hover ? Theme.raised : transparent;
+    animate background { duration: Theme.fast; }
     ta := TouchArea {
         clicked => { root.clicked(); }
         mouse-cursor: pointer;
@@ -32,11 +36,14 @@ export component IconButton inherits Rectangle {
 export component PillButton inherits Rectangle {
     in property <string> text;
     in property <image> icon;
+    in property <bool> has-icon: true;
     in property <bool> primary;
+    in property <bool> compact;
     callback clicked();
     height: 38px;
+    min-width: self.height;
     border-radius: self.height / 2;
-    background: primary ? (ta.pressed ? Theme.accent.darker(10%) : Theme.accent) : (ta.has-hover ? Theme.surface : transparent);
+    background: primary ? (ta.pressed ? Theme.accent.darker(10%) : ta.has-hover ? Theme.accent.brighter(6%) : Theme.accent) : (ta.has-hover ? Theme.raised : transparent);
     border-width: primary ? 0 : 1px;
     border-color: Theme.line;
     animate background { duration: Theme.fast; }
@@ -45,21 +52,20 @@ export component PillButton inherits Rectangle {
         mouse-cursor: pointer;
     }
     HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 18px;
+        padding-left: root.compact ? 0 : 18px;
+        padding-right: root.compact ? 0 : 18px;
         spacing: 8px;
         alignment: center;
-        Icon {
+        if root.has-icon: Icon {
             source: root.icon;
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             y: (parent.height - self.height) / 2;
             tint: root.primary ? Theme.accent-ink : Theme.text;
         }
-        Text {
+        if !root.compact: Text {
             text: root.text;
             vertical-alignment: center;
-            font-family: Theme.sans;
             font-weight: 600;
             font-size: 14px;
             color: root.primary ? Theme.accent-ink : Theme.text;
@@ -71,9 +77,9 @@ export component PillButton inherits Rectangle {
 export component Slider inherits Rectangle {
     in property <float> value;
     in property <color> fill: Theme.accent;
-    in property <length> track: 3px;
+    in property <length> track: 4px;
     callback changed(float);
-    height: 16px;
+    height: 18px;
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.changed(clamp(self.mouse-x / root.width, 0, 1)); }
@@ -94,9 +100,51 @@ export component Slider inherits Rectangle {
     if ta.has-hover: Rectangle {
         x: root.width * clamp(root.value, 0, 1) - self.width / 2;
         y: (parent.height - self.height) / 2;
-        width: 10px;
-        height: 10px;
-        border-radius: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
         background: Theme.text;
+    }
+}
+
+// On/off switch for settings.
+export component Switch inherits Rectangle {
+    in property <bool> on;
+    callback toggled();
+    width: 40px;
+    height: 22px;
+    border-radius: 11px;
+    background: root.on ? Theme.accent : Theme.line;
+    animate background { duration: Theme.fast; }
+    TouchArea { mouse-cursor: pointer; clicked => { root.toggled(); } }
+    Rectangle {
+        x: root.on ? parent.width - self.width - 3px : 3px;
+        y: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.on ? Theme.accent-ink : Theme.muted;
+        animate x { duration: Theme.medium; easing: ease-in-out; }
+    }
+}
+
+// Small rounded tab ("chip") used for sub-sections.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    callback clicked();
+    height: 32px;
+    width: label.preferred-width + 28px;
+    border-radius: 16px;
+    background: root.active ? Theme.text : (ta.has-hover ? Theme.raised : Theme.surface);
+    animate background { duration: Theme.fast; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    label := Text {
+        text: root.text;
+        font-size: 13px;
+        font-weight: 600;
+        color: root.active ? Theme.bg : Theme.text;
+        vertical-alignment: center;
+        horizontal-alignment: center;
     }
 }

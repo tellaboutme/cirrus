@@ -4,6 +4,7 @@ export global Theme {
     out property <color> bg: #0e0d10;
     out property <color> surface: #151418;
     out property <color> raised: #1c1a20;
+    out property <color> hover: #1f1d24;
     out property <color> line: #25232a;
     out property <color> text: #ebe8ef;
     out property <color> muted: #8f8a97;
@@ -12,18 +13,17 @@ export global Theme {
     out property <color> accent-ink: #120f15;
     out property <color> danger: #e07a6e;
 
-    out property <string> serif: "Noto Serif Display";
-    out property <string> sans: "Inter";
-    out property <string> mono: "FiraCode Nerd Font";
+    // One family everywhere (SoundCloud/BetterSoundCloud use Inter-like grotesques); weight does the work.
+    out property <string> font: "Inter";
 
     out property <length> pad: 28px;
-    out property <length> topbar-h: 56px;
-    out property <length> player-h: 76px;
-    out property <length> row-h: 72px;
+    out property <length> topbar-h: 60px;
+    out property <length> player-h: 84px;
+    out property <length> row-h: 68px;
     out property <length> divider-h: 28px;
-    out property <length> cover: 56px;
-    out property <length> radius: 12px;
-    out property <length> cover-radius: 8px;
+    out property <length> cover: 52px;
+    out property <length> radius: 10px;
+    out property <length> cover-radius: 6px;
 
     out property <duration> fast: 120ms;
     out property <duration> medium: 180ms;

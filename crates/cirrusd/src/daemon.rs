@@ -19,6 +19,8 @@ use tokio::sync::{broadcast, mpsc};
 /// Signed stream URLs live ~2 h; reuse for at most this long.
 const URL_TTL: Duration = Duration::from_secs(90 * 60);
 const MAX_SKIPS: u32 = 8;
+/// A track that has not started playing this long after we asked is re-resolved once, then skipped.
+const LOAD_TIMEOUT: Duration = Duration::from_secs(12);
 
 pub enum Msg {
     Req(Request),
@@ -30,6 +32,8 @@ pub enum Msg {
     Skip(String),
     /// An IPC client that had sent RegisterUi disconnected.
     UiGone,
+    /// The track of this generation did not start in time.
+    LoadTimeout(u64),
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -209,6 +213,21 @@ impl Daemon {
             }
             Msg::Skip(why) => self.skip(&why).await,
             Msg::UiGone => self.ui_clients = self.ui_clients.saturating_sub(1),
+            Msg::LoadTimeout(generation) => {
+                if generation == self.generation && (!self.loaded || self.status.buffering) && self.status.playing {
+                    let id = self.queue.current().map(|t| t.id);
+                    tracing::warn!("track {id:?} did not start within {LOAD_TIMEOUT:?}");
+                    match id {
+                        Some(id) if self.retried != Some(id) => {
+                            self.retried = Some(id);
+                            self.urls.remove(&id);
+                            let pos = self.status.position_ms;
+                            self.play_current(pos, false).await;
+                        }
+                        _ => self.skip("the stream did not start").await,
+                    }
+                }
+            }
             Msg::Prefetched { id, url } => {
                 self.urls.insert(id, (url, Instant::now()));
             }
@@ -239,7 +258,9 @@ impl Daemon {
 
     async fn request(&mut self, r: Request) {
         match r {
-            Request::Play { tracks, start, context } => {
+            Request::Play { tracks, start, context, shuffle } => {
+                self.queue.shuffle = shuffle;
+                self.status.shuffle = shuffle;
                 self.queue.replace(tracks, start, context);
                 self.publish_queue();
                 self.skips = 0;
@@ -404,6 +425,13 @@ impl Daemon {
         self.status.position_ms = start_ms;
         self.publish(false).await;
         self.save();
+        if !paused {
+            let (tx, generation) = (self.tx.clone(), self.generation);
+            tokio::task::spawn_local(async move {
+                tokio::time::sleep(LOAD_TIMEOUT).await;
+                let _ = tx.send(Msg::LoadTimeout(generation));
+            });
+        }
         if let Some((u, at)) = self.urls.get(&t.id)
             && at.elapsed() < URL_TTL
         {
@@ -569,9 +597,11 @@ impl Daemon {
 }
 
 async fn resolve(api: &Api, id: u64) -> Result<String, String> {
-    let t = api.track(id).await.map_err(|e| e.to_string())?;
+    let mut t = api.track(id).await.map_err(|e| e.to_string())?;
     if t.playability() != Playability::Playable {
-        return Err("not available".into());
+        // DRM-only or blocked here: play another open upload of the same recording, if there is one.
+        t = api.find_alternative(&t).await.ok().flatten().ok_or("not available")?;
+        tracing::info!("track {id}: playing open upload {}", t.id);
     }
     let tr = t.best_transcoding().ok_or("no stream")?;
     api.stream_url(&t, tr).await.map_err(|e| e.to_string())

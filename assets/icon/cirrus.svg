@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1b22"/>
+      <stop offset="1" stop-color="#0e0d10"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdbcdc"/>
+      <stop offset="1" stop-color="#a48cba"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#tile)"/>
+  <!-- cloud: three lobes over a flat, fully rounded base -->
+  <g fill="url(#mark)">
+    <circle cx="196" cy="252" r="70"/>
+    <circle cx="290" cy="224" r="92"/>
+    <circle cx="370" cy="280" r="52"/>
+    <rect x="96" y="262" width="326" height="104" rx="52"/>
+  </g>
+  <!-- sound: bars cut out of the cloud -->
+  <g fill="#141317">
+    <rect x="166" y="282" width="22" height="46" rx="11"/>
+    <rect x="206" y="256" width="22" height="98" rx="11"/>
+    <rect x="246" y="230" width="22" height="124" rx="11"/>
+    <rect x="286" y="250" width="22" height="104" rx="11"/>
+    <rect x="326" y="276" width="22" height="52" rx="11"/>
+  </g>
+</svg>

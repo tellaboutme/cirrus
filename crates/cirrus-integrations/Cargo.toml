@@ -9,7 +9,6 @@ workspace = true
 
 [dependencies]
 cirrus-proto = { version = "0.1.0", path = "../cirrus-proto" }
-discord-rich-presence = "1.1.0"
 ksni = "0.3.8"
 mpris-server = { version = "0.11.0", features = ["tokio"] }
 notify-rust = { version = "4.19.0", default-features = false, features = ["z-with-tokio"] }

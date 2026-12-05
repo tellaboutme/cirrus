@@ -31,7 +31,8 @@ pub enum Repeat {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Request {
     /// Replace the queue and start at `start`. `context` is a label (e.g. "likes") for "playing from".
-    Play { tracks: Vec<TrackRef>, start: usize, context: String },
+    /// `shuffle` sets the mode: false plays the list in order, true in a fresh random order.
+    Play { tracks: Vec<TrackRef>, start: usize, context: String, shuffle: bool },
     PlayNext(Vec<TrackRef>),
     Enqueue(Vec<TrackRef>),
     /// Jump to a position in the current queue order.
@@ -187,7 +188,7 @@ mod tests {
     #[test]
     fn frames_roundtrip_and_partial() {
         let a = encode(&Request::SeekTo { ms: 42 }).unwrap();
-        let b = encode(&Request::Play { tracks: vec![], start: 0, context: "likes".into() }).unwrap();
+        let b = encode(&Request::Play { tracks: vec![], start: 0, context: "likes".into(), shuffle: false }).unwrap();
         let mut buf = [a.clone(), b[..3].to_vec()].concat();
         let got: Vec<Request> = decode_frames(&mut buf).unwrap();
         assert!(matches!(got[..], [Request::SeekTo { ms: 42 }]));

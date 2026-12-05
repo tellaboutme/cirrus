@@ -10,5 +10,6 @@ workspace = true
 [dependencies]
 cirrus-proto = { version = "0.1.0", path = "../cirrus-proto" }
 libmpv2 = "7.0.1"
+libmpv2-sys = "4.0.1"
 tokio = { version = "1.54.1", features = ["sync"] }
 tracing = "0.1.44"

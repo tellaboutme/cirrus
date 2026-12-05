@@ -237,7 +237,7 @@ async fn ctl(args: &[&str]) -> cirrus_core::Result<()> {
             let n = tracks.len();
             let shuffle = rest.contains(&"--shuffle");
             let start = if shuffle { (unix_ms() as usize) % n.max(1) } else { 0 };
-            let reqs = [Request::SetShuffle(shuffle), Request::Play { tracks, start, context: "likes".into() }];
+            let reqs = [Request::Play { tracks, start, context: "likes".into(), shuffle }];
             ipc::call(&reqs, |e| matches!(e, Event::Queue(_))).await.map_err(io)?;
             println!("playing {n} liked tracks{}", if shuffle { " (shuffled)" } else { "" });
         }
