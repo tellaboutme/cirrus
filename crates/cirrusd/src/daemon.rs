@@ -79,6 +79,8 @@ pub struct Daemon {
     mpris: Option<Rc<Mpris>>,
     settings: Settings,
     discord: Option<mpsc::UnboundedSender<discord::Cmd>>,
+    /// Track whose Discord facts were last fetched.
+    meta_for: u64,
     tray: Option<Handle<Tray>>,
     tray_shown: (Option<u64>, bool),
     t_req: Instant,
@@ -135,6 +137,7 @@ impl Daemon {
             mpris: None,
             settings,
             discord: None,
+            meta_for: 0,
             tray: None,
             tray_shown: (None, false),
             t_req: Instant::now(),
@@ -581,7 +584,22 @@ impl Daemon {
         }
         let track = self.queue.current().cloned();
         if let Some(d) = &self.discord {
-            let _ = d.send(discord::Cmd::Update(discord::now_playing(track.as_ref(), &self.status)));
+            let np = discord::now_playing(track.as_ref(), &self.status).map(|mut n| {
+                n.queue = self.queue.place();
+                n.context = self.queue.context.clone();
+                n
+            });
+            let _ = d.send(discord::Cmd::Update(np));
+            // Track facts for the card (avatar, plays, likes, genre, year): once per track.
+            if let Some(id) = track.as_ref().map(|t| t.id).filter(|id| *id != self.meta_for) {
+                self.meta_for = id;
+                let (api, d) = (self.api.clone(), d.clone());
+                tokio::task::spawn_local(async move {
+                    if let Ok(t) = api.track(id).await {
+                        let _ = d.send(discord::Cmd::Meta(discord_meta(&t)));
+                    }
+                });
+            }
         }
         let key = (track.as_ref().map(|t| t.id), self.status.playing);
         if key != self.tray_shown
@@ -632,6 +650,23 @@ impl Daemon {
                 let _ = std::fs::rename(tmp, p);
             }
         }
+    }
+}
+
+fn discord_meta(t: &cirrus_core::models::Track) -> discord::Meta {
+    let u = t.user.as_ref();
+    discord::Meta {
+        id: t.id,
+        artist_url: u.map(|u| u.permalink_url.clone()).unwrap_or_default(),
+        avatar: u
+            .and_then(|u| u.avatar_url.as_deref())
+            .filter(|a| !a.contains("default_avatar"))
+            .map(|a| cirrus_core::models::art_url(a, cirrus_core::models::ArtSize::S500))
+            .unwrap_or_default(),
+        plays: t.playback_count.unwrap_or(0),
+        likes: t.likes_count.unwrap_or(0),
+        genre: t.genre.clone().unwrap_or_default(),
+        year: t.created_at.as_deref().and_then(|d| d.get(..4)).unwrap_or_default().to_string(),
     }
 }
 

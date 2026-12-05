@@ -160,6 +160,11 @@ impl Queue {
         self.items.iter().map(|t| t.id)
     }
 
+    /// Current place in play order and the queue length.
+    pub fn place(&self) -> Option<(usize, usize)> {
+        self.pos.map(|p| (p, self.order.len()))
+    }
+
     pub fn view(&self) -> QueueView {
         QueueView {
             tracks: self.order.iter().map(|&i| self.items[i].clone()).collect(),

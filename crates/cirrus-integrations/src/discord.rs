@@ -22,6 +22,24 @@ pub struct NowPlaying {
     pub track: TrackRef,
     pub playing: bool,
     pub position_ms: u64,
+    /// Place in the queue (index, length) and what the queue was started from.
+    pub queue: Option<(usize, usize)>,
+    pub context: String,
+    /// Extra facts about the track, fetched once per track by the daemon.
+    pub meta: Option<Meta>,
+}
+
+/// What SoundCloud knows about the track beyond the queue entry.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Meta {
+    pub id: u64,
+    pub artist_url: String,
+    /// Artist avatar (500 px), empty for SoundCloud's grey default.
+    pub avatar: String,
+    pub plays: u64,
+    pub likes: u64,
+    pub genre: String,
+    pub year: String,
 }
 
 #[derive(Debug, Clone)]
@@ -29,11 +47,19 @@ pub enum Cmd {
     Enable(bool),
     ShowWhenPaused(bool),
     Update(Option<NowPlaying>),
+    Meta(Meta),
 }
 
 /// "Playing" for Discord means audio is actually coming out (not loading, not buffering).
 pub fn now_playing(track: Option<&TrackRef>, s: &Status) -> Option<NowPlaying> {
-    Some(NowPlaying { track: track?.clone(), playing: s.playing && !s.buffering, position_ms: s.position_now(unix_ms()) })
+    Some(NowPlaying {
+        track: track?.clone(),
+        playing: s.playing && !s.buffering,
+        position_ms: s.position_now(unix_ms()),
+        queue: None,
+        context: String::new(),
+        meta: None,
+    })
 }
 
 fn fit(s: &str) -> String {
@@ -48,7 +74,49 @@ fn fit(s: &str) -> String {
     out
 }
 
+/// 1234 → "1.2k", 3_400_000 → "3.4M".
+fn compact(n: u64) -> String {
+    let f = |v: f64, u: &str| {
+        let t = format!("{v:.1}");
+        format!("{}{u}", t.strip_suffix(".0").unwrap_or(&t))
+    };
+    match n {
+        0..1000 => n.to_string(),
+        1000..1_000_000 => f(n as f64 / 1e3, "k"),
+        _ => f(n as f64 / 1e6, "M"),
+    }
+}
+
+/// Where the queue came from, as a short line for the cover's hover text.
+fn context_line(ctx: &str, ru: bool) -> Option<String> {
+    let c = ctx.trim();
+    Some(match c {
+        "" | "cli" => return None,
+        "likes" => (if ru { "из моих лайков" } else { "from my likes" }).into(),
+        "feed" => (if ru { "из ленты" } else { "from my feed" }).into(),
+        "autoplay" => (if ru { "автоплей: похожие треки" } else { "autoplay: similar tracks" }).into(),
+        _ => match (c.strip_prefix("station: "), c.strip_prefix("search: ")) {
+            (Some(t), _) => if ru { format!("станция «{t}»") } else { format!("station “{t}”") },
+            (_, Some(q)) => if ru { format!("поиск «{q}»") } else { format!("search “{q}”") },
+            _ => if ru { format!("из «{c}»") } else { format!("from “{c}”") },
+        },
+    })
+}
+
+fn label(s: &str) -> String {
+    let mut out: String = s.chars().take(31).collect();
+    if s.chars().count() > 31 {
+        out.push('…');
+    }
+    out
+}
+
 /// The activity JSON, or None to clear.
+///
+/// Uses everything Discord's Listening card can show: clickable title (track page) and artist
+/// (profile), the cover with the artist's avatar as the small badge, hover texts with where it
+/// is playing from and the track's numbers, "(3 of 12)" for the place in the queue, a progress
+/// bar, and two buttons.
 pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, now_ms: u64) -> Option<Value> {
     let np = np?;
     // Discord has no "paused" state: any listening activity shows a running timer. So a paused
@@ -57,26 +125,84 @@ pub fn build_activity(np: Option<&NowPlaying>, show_paused: bool, lang: &str, no
     if !np.playing {
         return None;
     }
+    let ru = lang == "ru";
     let t = &np.track;
-    let paused = if lang == "ru" { "Пауза" } else { "Paused" };
-    let state = if np.playing { t.artist.clone() } else if t.artist.is_empty() { paused.into() } else { format!("{} · {paused}", t.artist) };
+    let meta = np.meta.as_ref().filter(|m| m.id == t.id);
+    let web = |u: &str| u.starts_with("https://").then(|| u.to_string());
+    let track_url = web(&t.permalink_url);
+    let artist_url = meta.and_then(|m| web(&m.artist_url));
     let mut a = json!({
         "type": 2,
         "status_display_type": 2,
         "details": fit(&t.title),
-        "state": fit(&state),
+        "state": fit(&t.artist),
         "instance": false,
     });
-    if !t.artwork.is_empty() {
-        a["assets"] = json!({ "large_image": t.artwork, "large_text": fit(&t.title) });
+    if let Some(u) = &track_url {
+        a["details_url"] = json!(u);
     }
-    if np.playing {
-        let start = now_ms as i64 - np.position_ms as i64;
-        a["timestamps"] = if t.duration_ms > 0 { json!({"start": start, "end": start + t.duration_ms as i64}) } else { json!({"start": start}) };
+    if let Some(u) = &artist_url {
+        a["state_url"] = json!(u);
     }
-    if t.permalink_url.starts_with("https://") {
-        let label = if lang == "ru" { "Слушать на SoundCloud" } else { "Listen on SoundCloud" };
-        a["buttons"] = json!([{ "label": label, "url": t.permalink_url }]);
+
+    // numbers line: "▶ 1.2M · ♥ 34k · #phonk · 2024"
+    let mut facts = vec![];
+    if let Some(m) = meta {
+        if m.plays > 0 {
+            facts.push(format!("▶ {}", compact(m.plays)));
+        }
+        if m.likes > 0 {
+            facts.push(format!("♥ {}", compact(m.likes)));
+        }
+        let g = m.genre.trim();
+        if !g.is_empty() && g.chars().count() <= 24 {
+            facts.push(format!("#{}", g.to_lowercase().replace(' ', "")));
+        }
+        if !m.year.is_empty() {
+            facts.push(m.year.clone());
+        }
+    }
+    let facts = facts.join(" · ");
+    let avatar = meta.map(|m| m.avatar.clone()).filter(|u| u.starts_with("https://"));
+    let cover = if t.artwork.starts_with("https://") { Some(t.artwork.clone()) } else { avatar.clone() };
+    if let Some(cover) = cover {
+        let ctx = context_line(&np.context, ru);
+        let large_text = match (&ctx, facts.is_empty()) {
+            (Some(c), _) => c.clone(),
+            (None, false) => facts.clone(),
+            (None, true) => t.title.clone(),
+        };
+        let mut assets = json!({ "large_image": cover, "large_text": fit(&large_text) });
+        if let Some(u) = &track_url {
+            assets["large_url"] = json!(u);
+        }
+        // the artist's face as the small round badge on the cover (not when it IS the cover)
+        if let Some(av) = avatar.filter(|av| t.artwork.starts_with("https://") && *av != t.artwork) {
+            assets["small_image"] = json!(av);
+            let small = if ctx.is_some() && !facts.is_empty() { format!("{} · {facts}", t.artist) } else { t.artist.clone() };
+            assets["small_text"] = json!(fit(&small));
+            if let Some(u) = &artist_url {
+                assets["small_url"] = json!(u);
+            }
+        }
+        a["assets"] = assets;
+    }
+    let start = now_ms as i64 - np.position_ms as i64;
+    a["timestamps"] = if t.duration_ms > 0 { json!({"start": start, "end": start + t.duration_ms as i64}) } else { json!({"start": start}) };
+    // "(3 of 12)" after the artist
+    if let Some((i, n)) = np.queue.filter(|(_, n)| *n > 1) {
+        a["party"] = json!({ "id": format!("cirrus-{}", t.id), "size": [i + 1, n] });
+    }
+    let mut buttons = vec![];
+    if let Some(u) = &track_url {
+        buttons.push(json!({ "label": if ru { "Слушать на SoundCloud" } else { "Listen on SoundCloud" }, "url": u }));
+    }
+    if let Some(u) = &artist_url {
+        let l = if ru { format!("Ещё от {}", t.artist) } else { format!("More by {}", t.artist) };
+        buttons.push(json!({ "label": label(&l), "url": u }));
+    }
+    if !buttons.is_empty() {
+        a["buttons"] = json!(buttons);
     }
     Some(a)
 }
@@ -174,6 +300,7 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
     let mut enabled = false;
     let mut show_paused = true;
     let mut np: Option<NowPlaying> = None;
+    let mut meta: Option<Meta> = None;
     let mut np_at = unix_ms();
     let mut sock: Option<UnixStream> = None;
     let mut shown: Option<Value> = None;
@@ -199,6 +326,7 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                     }
                     Cmd::ShowWhenPaused(p) => show_paused = p,
                     Cmd::Update(n) => { np = n; np_at = unix_ms(); }
+                    Cmd::Meta(m) => meta = Some(m),
                 }
                 if enabled && sock.is_some() && send_at.is_none() {
                     let now = tokio::time::Instant::now();
@@ -210,6 +338,13 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
             }
             // Discord may send PING frames or close; drain so we notice a dead socket.
             r = async { match sock.as_mut() { Some(s) => s.read(&mut buf).await, None => std::future::pending().await } } => {
+                if let Ok(n) = r && n > 8 {
+                    // Rejected activities come back as an ERROR event: say why.
+                    let body = String::from_utf8_lossy(&buf[8..n]);
+                    if body.contains("\"evt\":\"ERROR\"") {
+                        tracing::warn!("discord rejected the activity: {}", body.chars().take(300).collect::<String>());
+                    }
+                }
                 if matches!(r, Ok(0) | Err(_)) {
                     sock = None; shown = None;
                     if enabled { retry_at = Some(tokio::time::Instant::now() + Duration::from_secs(RECONNECT[0])); }
@@ -232,7 +367,11 @@ pub async fn run(mut rx: mpsc::UnboundedReceiver<Cmd>, lang: &'static str) {
                 if send_at.is_some_and(|s| s <= now) {
                     send_at = None;
                     // Re-extrapolate the position to "now" so timestamps stay right.
-                    let cur = np.clone().map(|mut n| { if n.playing { n.position_ms += unix_ms().saturating_sub(np_at); } n });
+                    let cur = np.clone().map(|mut n| {
+                        if n.playing { n.position_ms += unix_ms().saturating_sub(np_at); }
+                        n.meta = meta.clone();
+                        n
+                    });
                     let want = build_activity(cur.as_ref(), show_paused, lang, unix_ms());
                     if !same_activity(&want, &shown) && let Some(s) = sock.as_mut() {
                         nonce += 1;
@@ -266,6 +405,17 @@ mod tests {
             },
             playing,
             position_ms: 10_000,
+            queue: Some((2, 12)),
+            context: "likes".into(),
+            meta: Some(Meta {
+                id: 1,
+                artist_url: "https://soundcloud.com/k".into(),
+                avatar: "https://i1.sndcdn.com/avatars-x-t500x500.jpg".into(),
+                plays: 1_234_567,
+                likes: 34_000,
+                genre: "Hip-hop".into(),
+                year: "2024".into(),
+            }),
         }
     }
 
@@ -278,6 +428,19 @@ mod tests {
         assert_eq!(a["timestamps"]["start"], 990_000);
         assert_eq!(a["timestamps"]["end"], 1_190_000);
         assert_eq!(a["buttons"][0]["label"], "Слушать на SoundCloud");
+        assert_eq!(a["buttons"][1]["label"], "Ещё от Kaeru");
+        assert_eq!(a["state_url"], "https://soundcloud.com/k");
+        assert_eq!(a["party"]["size"], json!([3, 12]));
+        assert_eq!(a["assets"]["large_text"], "из моих лайков");
+        assert_eq!(a["assets"]["small_text"], "Kaeru · ▶ 1.2M · ♥ 34k · #hip-hop · 2024");
+    }
+
+    #[test]
+    fn compact_numbers() {
+        assert_eq!(compact(999), "999");
+        assert_eq!(compact(1000), "1k");
+        assert_eq!(compact(34_567), "34.6k");
+        assert_eq!(compact(3_400_000), "3.4M");
     }
 
     #[test]
