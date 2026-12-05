@@ -106,7 +106,7 @@ fn view(s: &State) -> Element<'_, Msg> {
         container(row![
             cover,
             column![
-                text(format!("Track title number {i} (extended mix)")).size(15),
+                text(format!("Сквозь туман {i} — 夜の街 (extended mix) ëß")).size(15),
                 text(format!("Artist {}", i % 37)).size(12).color(Color::from_rgb8(0x9a, 0x9a, 0xa8)),
             ].spacing(2).width(Length::Fill),
             text(format!("{}:{:02}", secs / 60, secs % 60)).color(Color::from_rgb8(0x9a, 0x9a, 0xa8)),

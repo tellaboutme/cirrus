@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>cirrus mockup</title>
+<style>
+:root{ /* overridden per direction by script */
+  --bg:#0c0c0d; --surface:#131315; --raised:#1a1a1d; --line:#232327; --text:#ececee; --muted:#8b8b92; --faint:#56565c;
+  --accent:#e0563b; --accent-ink:#0c0c0d; --head:"Inter Display"; --body:"Inter"; --mono:"Inter"; --head-w:600; --head-track:-0.02em; --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:800px;background:var(--bg);color:var(--text);font:14px/1.4 var(--body),sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;font-feature-settings:"cv11","ss01"}
+.app{display:grid;grid-template-rows:56px 1fr 76px;height:800px}
+/* top nav */
+.top{display:flex;align-items:center;gap:28px;padding:0 28px;border-bottom:1px solid var(--line)}
+.logo{font:var(--head-w) 17px var(--head);letter-spacing:var(--head-track);display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
+.tabs{display:flex;gap:22px;color:var(--muted);font-weight:500}
+.tabs .on{color:var(--text);position:relative}
+.tabs .on:after{content:"";position:absolute;left:0;right:0;bottom:-19px;height:2px;background:var(--accent);border-radius:2px}
+.search{margin-left:auto;width:300px;height:34px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--faint)}
+.ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#5b4b6e,#2c3e50)}
+/* content */
+.main{overflow:hidden;padding:30px 28px 0}
+.hero{display:flex;align-items:flex-end;gap:22px;margin-bottom:22px}
+.hero h1{font:var(--head-w) 44px/1 var(--head);letter-spacing:var(--head-track)}
+.hero .meta{color:var(--muted);margin-top:8px}
+.hero .meta b{color:var(--text);font-weight:500;font-family:var(--mono)}
+.actions{margin-left:auto;display:flex;gap:10px}
+.btn{height:38px;padding:0 18px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:600;border:1px solid var(--line);color:var(--text)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border:0}
+.list{border-top:1px solid var(--line)}
+.row{height:72px;display:grid;grid-template-columns:28px 56px 1fr 220px 64px 52px;align-items:center;gap:16px;padding:0 10px;border-radius:var(--r)}
+.row:hover,.row.hov{background:var(--surface)}
+.idx{color:var(--faint);font:12px var(--mono);text-align:right}
+.cov{width:56px;height:56px;border-radius:calc(var(--r) - 4px)}
+.tt{min-width:0}.tt .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .a{color:var(--muted);font-size:13px;margin-top:2px}
+.wave{display:flex;align-items:center;gap:2px;height:28px}
+.wave span{width:3px;border-radius:2px;background:var(--faint);opacity:.55}
+.row.play .wave span.done{background:var(--accent);opacity:1}
+.likes{color:var(--muted);font:12px var(--mono);text-align:right}
+.dur{color:var(--muted);font:13px var(--mono);text-align:right}
+.row.play .t{color:var(--accent)}
+.row.play .idx{color:var(--accent)}
+.row.drm{opacity:.42}
+.tag{font:600 10px var(--body);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);border-radius:4px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+/* player */
+.player{display:grid;grid-template-columns:320px 1fr 320px;align-items:center;padding:0 22px;border-top:1px solid var(--line);background:var(--surface);position:relative}
+.prog{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--line)}
+.prog i{display:block;height:2px;width:38%;background:var(--accent)}
+.now{display:flex;gap:12px;align-items:center;min-width:0}
+.now .cov{width:48px;height:48px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px;color:var(--muted)}
+.pp{width:40px;height:40px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center}
+.ctl .time{font:12px var(--mono);color:var(--faint);width:44px;text-align:center}
+.right{display:flex;justify-content:flex-end;align-items:center;gap:16px;color:var(--muted)}
+.vol{width:90px;height:3px;background:var(--line);border-radius:2px}.vol i{display:block;width:62%;height:3px;background:var(--muted);border-radius:2px}
+svg{display:block}
+.heart{color:var(--accent)}
+</style></head>
+<body><div class="app">
+<header class="top">
+  <div class="logo"><i></i>cirrus</div>
+  <nav class="tabs"><span>Лента</span><span class="on">Лайки</span><span>Плейлисты</span><span>Профиль</span></nav>
+  <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Треки, люди, плейлисты</div>
+  <div class="ava"></div>
+</header>
+<main class="main">
+  <div class="hero">
+    <div><h1>Лайки</h1><div class="meta">rmmqq231 · <b>644</b> трека · <b>38 ч 12 мин</b></div></div>
+    <div class="actions">
+      <div class="btn pri"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Слушать</div>
+      <div class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Перемешать</div>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+<footer class="player">
+  <div class="prog"><i></i></div>
+  <div class="now"><div class="cov" id="nowcov"></div><div class="tt"><div class="t">Night Drive (Slowed)</div><div class="a">Kaeru Sound</div></div></div>
+  <div class="ctl">
+    <span class="time">1:24</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+    <div class="pp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+    <span class="time">3:41</span>
+  </div>
+  <div class="right">
+    <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg>
+    <div class="vol"><i></i></div>
+  </div>
+</footer>
+</div>
+<script>
+const D={
+ graphite:{bg:"#0c0c0d",surface:"#131315",raised:"#1a1a1d",line:"#222226",text:"#ececee",muted:"#8b8b92",faint:"#55555b",accent:"#e0563b","accent-ink":"#0c0c0d",
+   head:'"Inter Display"',body:'"Inter"',mono:'"Inter"',"head-w":"650","head-track":"-0.025em",r:"8px"},
+ lilac:{bg:"#0e0d10",surface:"#151418",raised:"#1c1a20",line:"#25232a",text:"#ebe8ef",muted:"#8f8a97",faint:"#5a5661",accent:"#b5a0c8","accent-ink":"#120f15",
+   head:'"Fraunces"',body:'"Inter"',mono:'"FiraCode Nerd Font"',"head-w":"500","head-track":"-0.01em",r:"12px"},
+ amber:{bg:"#0b0b0a",surface:"#141412",raised:"#1b1b18",line:"#24241f",text:"#eeece6",muted:"#8d8b83",faint:"#57564f",accent:"#e8b04b","accent-ink":"#0b0b0a",
+   head:'"Inter Display"',body:'"Inter"',mono:'"FiraCode Nerd Font"',"head-w":"800","head-track":"-0.04em",r:"4px"},
+};
+const k=(location.hash.slice(1)||"graphite"); const t=D[k];
+for(const [n,v] of Object.entries(t)) document.documentElement.style.setProperty("--"+n,v);
+const tracks=[["Night Drive (Slowed)","Kaeru Sound","12k","3:41"],["Glass Hours","Mira Okon","3.1k","2:58"],["Basement Tape 04","lowkey.prod","842","4:10"],
+ ["Сквозь туман","Ветер","27k","3:05"],["Halogen","Dust Choir","1.9k","5:22"],["Paper Lanterns","Sō & Hikari","61k","2:47"],
+ ["Static Bloom","Vantablack FM","9.4k","3:33"],["Late Bus Home","kiri","410","1:58"]];
+const g=[["#2b2d42","#8d99ae"],["#3d1f2b","#c96f53"],["#1f2a24","#7fa88c"],["#2a2240","#9b8ac4"],["#402a1c","#d0a36a"],["#1c2b3a","#6aa3c8"],["#26262b","#a9a9b3"],["#3a1f1f","#d17b7b"]];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const L=document.getElementById("list");
+tracks.forEach((tr,i)=>{const cls=i===0?"play":i===4?"drm":i===2?"hov":"";
+ let w="";for(let j=0;j<48;j++){const h=6+Math.round(22*Math.abs(Math.sin(j*.37+i)*.7+rnd()*.3));w+=`<span class="${i===0&&j<18?"done":""}" style="height:${h}px"></span>`;}
+ L.insertAdjacentHTML("beforeend",`<div class="row ${cls}"><div class="idx">${i===0?"▶":i+1}</div><div class="cov" style="background:linear-gradient(135deg,${g[i][0]},${g[i][1]})"></div>
+ <div class="tt"><div class="t">${tr[0]}${i===4?'<span class="tag">DRM · в браузере</span>':''}</div><div class="a">${tr[1]}</div></div><div class="wave">${w}</div>
+ <div class="likes">♡ ${tr[2]}</div><div class="dur">${tr[3]}</div></div>`);});
+document.getElementById("nowcov").style.background=`linear-gradient(135deg,${g[0][0]},${g[0][1]})`;
+</script></body></html>

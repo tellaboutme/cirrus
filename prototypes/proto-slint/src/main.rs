@@ -59,7 +59,7 @@ fn main() {
     let model: Rc<VecModel<Track>> = Rc::new(VecModel::from(
         (0..500).map(|i| {
             let s = 90 + (i * 7) % 300;
-            Track { idx: i as i32, title: SharedString::from(format!("Track title number {i} (extended mix)")),
+            Track { idx: i as i32, title: SharedString::from(format!("Сквозь туман {i} — 夜の街 (extended mix) ëß")),
                 artist: SharedString::from(format!("Artist {}", i % 37)),
                 dur: SharedString::from(format!("{}:{:02}", s / 60, s % 60)),
                 cover: Default::default(), loaded: false }
