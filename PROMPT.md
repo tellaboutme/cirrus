@@ -34,7 +34,7 @@ BetterSoundCloud (Electron 43, по сути полный Chromium) ел ~30 % �
 2. Исходники BetterSoundCloud 0.9.0 (MIT, github.com/AlirezaKJ/BetterSoundCloud): AppImage
    `~/.local/opt/BetterSoundCloud/BetterSoundCloud.AppImage`, данные в `~/.config/BetterSoundCloud/`.
    Распаковать asar: смонтируй/распакуй AppImage (`--appimage-extract` в scratchpad), затем
-   `python3 -I ~/Projects/sc-client/refs/asarx.py <app.asar> <пустая папка>` (npx/asar-cli не нужен).
+   `python3 -I ~/Projects/cirrus/refs/asarx.py <app.asar> <пустая папка>` (npx/asar-cli не нужен).
    Что уже известно: главный код в `out/main/index.js`, Discord RPC сделан руками по IPC-сокету
    (SET_ACTIVITY с pid, троттлинг и дифф активности), состояние плеера читается MutationObserver'ом
    с `.playControls` страницы. Возьми оттуда список фич, UX-решения и логику RPC, но не архитектуру
@@ -72,7 +72,7 @@ BetterSoundCloud (Electron 43, по сути полный Chromium) ел ~30 % �
 Модели для субагентов выбирай по задаче: ресёрч, поиск и сравнение на sonnet, прототипы и замеры
 на sonnet, архитектура и сложные решения у тебя. Каждому агенту давай самодостаточный промпт
 (контекст, точная цель, формат отчёта, куда сохранить файл). Отчёты складывай в
-`~/Projects/sc-client/research/`.
+`~/Projects/cirrus/research/`.
 
 ## Функциональность (MVP → дальше)
 
@@ -151,7 +151,7 @@ MVP:
 
 ## Правила
 
-- Проект в `~/Projects/sc-client/` (переименуй, если придумаем имя), локальный git, коммиты по фазам.
+- Проект в `~/Projects/cirrus/` (переименуй, если придумаем имя), локальный git, коммиты по фазам.
   На GitHub ничего не пушить и репозиторий не создавать без моего «да».
 - Не трогай работающий `scplay`, Dota, Steam и мои системные конфиги без спроса. Ничего не ставь через
   pacman/yay без согласования: только cargo-зависимости проекта.
