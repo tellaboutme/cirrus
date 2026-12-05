@@ -1433,10 +1433,13 @@ export component AppWindow inherits Window {
                                             }
                                         }
                                     }
-                                    if root.view == 0: ListView {
+                                    if root.view == 0: list := ListView {
                                         x: -8px;
                                         y: root.list-entered ? 0px : 12px;
-                                        width: parent.width + 16px;
+                                        // rows bleed 8 px each side; the scroll bar gets its own lane to the
+                                        // right of them instead of covering the durations
+                                        property <length> lane: root.narrow ? 6px : 14px;
+                                        width: parent.width + 16px + self.lane;
                                         height: parent.height;
                                         changed viewport-y => { root.list-scroll = -self.viewport-y; }
                                         changed viewport-height => { root.list-long = self.viewport-height > self.height + 420px; }
@@ -1444,10 +1447,14 @@ export component AppWindow inherits Window {
                                         for row[i] in root.rows: Rectangle {
                                             height: row.kind == 1 ? Theme.divider-h : Theme.row-h;
                                             if row.kind == 1: DividerRow {
+                                                x: 0;
+                                                width: parent.width - list.lane;
                                                 item: row;
                                                 clicked => { root.row-clicked(i); root.refocus(); }
                                             }
                                             if row.kind != 1: TrackRow {
+                                                x: 0;
+                                                width: parent.width - list.lane;
                                                 item: row;
                                                 progress: Player.progress;
                                                 clicked => { root.row-clicked(i); root.refocus(); }
