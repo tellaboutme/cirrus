@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=cirrus
+GenericName=SoundCloud player
+GenericName[ru]=Плеер SoundCloud
+Comment=Lightweight SoundCloud player
+Comment[ru]=Лёгкий плеер SoundCloud
+Exec=cirrus
+Icon=cirrus
+StartupWMClass=cirrus
+Categories=AudioVideo;Audio;Player;
+Keywords=soundcloud;music;player;
+Terminal=false

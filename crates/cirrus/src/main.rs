@@ -309,6 +309,8 @@ fn main() {
         eprintln!("cirrus: {e}");
         std::process::exit(1);
     }
+    // Wayland app_id: matches cirrus.desktop and lets Hyprland rules target the window.
+    let _ = slint::set_xdg_app_id("cirrus");
     let settings = cirrus_core::settings::load();
     let lang = settings.lang();
     let _ = slint::select_bundled_translation(lang);
