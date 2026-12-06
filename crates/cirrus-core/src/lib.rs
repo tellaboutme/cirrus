@@ -1,6 +1,7 @@
 //! cirrus-core: SoundCloud api-v2 client, models, login (keyring, BetterSoundCloud import).
 
 pub mod api;
+pub mod auth;
 pub mod bsc_import;
 pub mod client_id;
 pub mod keystore;

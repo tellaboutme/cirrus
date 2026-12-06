@@ -8,6 +8,8 @@ const ATTR_APP: &str = "application";
 const APP: &str = "cirrus";
 const ATTR_KIND: &str = "kind";
 const KIND_TOKEN: &str = "soundcloud-oauth";
+/// The refresh token that renews the login (see `auth`).
+pub const KIND_REFRESH: &str = "soundcloud-refresh";
 
 async fn service() -> Result<SecretService<'static>> {
     SecretService::connect(EncryptionType::Dh)
@@ -64,7 +66,13 @@ pub async fn store(kind: &str, label: &str, secret: &Secret) -> Result<()> {
     Ok(())
 }
 
+pub async fn store_refresh(token: &Secret) -> Result<()> {
+    store(KIND_REFRESH, "cirrus: SoundCloud refresh token", token).await
+}
+
+/// Signs out: the access token and the refresh token that would renew it.
 pub async fn delete_token() -> Result<()> {
+    delete(KIND_REFRESH).await?;
     delete(KIND_TOKEN).await
 }
 

@@ -47,6 +47,8 @@ impl Engine {
                 ("config", "no"),
                 ("idle", "yes"),
                 ("cache", "yes"),
+                // A stalled stream request fails in 10 s (default 60) so our retry can run.
+                ("network-timeout", "10"),
                 ("demuxer-max-bytes", "4MiB"),
                 ("demuxer-max-back-bytes", "1MiB"),
                 ("demuxer-readahead-secs", "20"),
@@ -144,6 +146,26 @@ fn event_loop(mpv: &Mpv, tx: &UnboundedSender<EngineEvent>) {
         let ev = match mpv.wait_event(-1.0) {
             None => continue,
             Some(Ok(e)) => e,
+            // libmpv2 hands a file that ended with an error (403 on an expired URL, a dropped
+            // connection, an unreadable file) out as an Err, not as EndFile: unmapped, a failed
+            // start waited for the daemon's watchdog instead of being retried at once.
+            Some(Err(libmpv2::Error::Raw(code)))
+                if [
+                    libmpv2::mpv_error::LoadingFailed,
+                    libmpv2::mpv_error::NothingToPlay,
+                    libmpv2::mpv_error::UnknownFormat,
+                    libmpv2::mpv_error::Unsupported,
+                    libmpv2::mpv_error::AoInitFailed,
+                    libmpv2::mpv_error::Generic,
+                ]
+                .contains(&code) =>
+            {
+                tracing::info!("mpv: the file failed ({code})");
+                if tx.send(EngineEvent::Ended(EndReason::Error)).is_err() {
+                    return;
+                }
+                continue;
+            }
             Some(Err(e)) => {
                 tracing::debug!("mpv event error: {e}");
                 continue;

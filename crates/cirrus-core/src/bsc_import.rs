@@ -100,6 +100,13 @@ pub async fn import_bsc_token(db: &Path) -> Result<Secret> {
     import_bsc_cookie(db, "oauth_token").await
 }
 
+/// The login and the refresh token that renews it (absent in old cookie stores).
+pub async fn import_bsc_login(db: &Path) -> Result<(Secret, Option<Secret>)> {
+    let access = import_bsc_cookie(db, "oauth_token").await?;
+    let refresh = import_bsc_cookie(db, "oauth_refresh_token").await.ok();
+    Ok((access, refresh))
+}
+
 /// Decrypted value of one BetterSoundCloud soundcloud.com cookie.
 pub async fn import_bsc_cookie(db: &Path, name: &str) -> Result<Secret> {
     let c = read_cookie(db, name)?.ok_or_else(|| Error::Import(format!("no {name} cookie in BetterSoundCloud")))?;

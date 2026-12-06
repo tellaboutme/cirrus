@@ -55,6 +55,7 @@ fn http() -> &'static reqwest::Client {
     C.get_or_init(|| {
         reqwest::Client::builder()
             .timeout(Duration::from_secs(15))
+            .read_timeout(Duration::from_secs(6))
             .connect_timeout(Duration::from_secs(5))
             .build()
             .unwrap_or_default()
@@ -194,6 +195,9 @@ fn media_http() -> &'static reqwest::Client {
     C.get_or_init(|| {
         reqwest::Client::builder()
             .http1_only()
+            // A range that stops arriving is retried on a new connection after 3 s of silence
+            // (one stalled range held the whole track start for up to 15 s).
+            .read_timeout(Duration::from_secs(3))
             .timeout(Duration::from_secs(15))
             .connect_timeout(Duration::from_secs(5))
             .pool_max_idle_per_host(8)
@@ -210,7 +214,7 @@ async fn fetch(url: &str, len: u64) -> Option<Vec<u8>> {
         let end = (start + CHUNK).min(len) - 1;
         let url = url.to_string();
         set.spawn(async move {
-            for _ in 0..2 {
+            for _ in 0..3 {
                 if let Ok(r) = media_http().get(&url).header("Range", format!("bytes={start}-{end}")).send().await
                     && r.status().as_u16() == 206
                     && let Ok(b) = r.bytes().await

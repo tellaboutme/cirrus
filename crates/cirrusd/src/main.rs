@@ -19,8 +19,17 @@ fn usage() -> ! {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).with_writer(std::io::stderr).init();
-    if std::env::args().len() == 1 {
+    let daemon = std::env::args().len() == 1;
+    match daemon.then(log_file).flatten() {
+        // Started by the window, stderr goes nowhere: keep a log (a few lines per track) so a
+        // slow start or a skipped track can be looked at afterwards.
+        Some(f) => {
+            let filter = tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,zbus=warn".into());
+            tracing_subscriber::fmt().with_env_filter(filter).with_ansi(false).with_writer(std::sync::Mutex::new(f)).init();
+        }
+        None => tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).with_writer(std::io::stderr).init(),
+    }
+    if daemon {
         return tokio::task::LocalSet::new().run_until(run_daemon()).await;
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -57,24 +66,49 @@ async fn main() {
     }
 }
 
-async fn verify_and_store(token: Secret) -> cirrus_core::Result<()> {
+/// ~/.local/state/cirrus/cirrusd.log, unless stderr is a terminal (run by hand). The previous
+/// log is kept as cirrusd.log.old once it passes 1 MiB.
+fn log_file() -> Option<std::fs::File> {
+    use std::io::IsTerminal;
+    if std::io::stderr().is_terminal() {
+        return None;
+    }
+    let dir = std::env::var_os("XDG_STATE_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/state")))?
+        .join("cirrus");
+    std::fs::create_dir_all(&dir).ok()?;
+    let p = dir.join("cirrusd.log");
+    if std::fs::metadata(&p).is_ok_and(|m| m.len() > 1 << 20) {
+        let _ = std::fs::rename(&p, dir.join("cirrusd.log.old"));
+    }
+    std::fs::File::options().create(true).append(true).open(p).ok()
+}
+
+async fn verify_and_store(token: Secret, refresh: Option<Secret>) -> cirrus_core::Result<()> {
+    // Stored first: a token that has already expired is renewed (from the keyring) by `me`.
+    keystore::store_token(&token).await?;
+    match &refresh {
+        Some(r) => keystore::store_refresh(r).await?,
+        None => keystore::delete(keystore::KIND_REFRESH).await?,
+    }
     let api = Api::new();
     api.set_token(Some(token.clone())).await;
     let me = api.me().await?;
-    keystore::store_token(&token).await?;
     println!("signed in as {} — token saved in the keyring", me.username);
     Ok(())
 }
 
 async fn login_bsc() -> cirrus_core::Result<()> {
     let db = bsc_import::default_cookie_db().ok_or_else(|| cirrus_core::Error::Import("~/.config/BetterSoundCloud/Cookies not found".into()))?;
-    verify_and_store(bsc_import::import_bsc_token(&db).await?).await
+    let (token, refresh) = bsc_import::import_bsc_login(&db).await?;
+    verify_and_store(token, refresh).await
 }
 
 async fn login_paste() -> cirrus_core::Result<()> {
     let mut s = String::new();
     std::io::stdin().read_to_string(&mut s).map_err(|e| cirrus_core::Error::Import(e.to_string()))?;
-    verify_and_store(Secret::new(s.trim())).await
+    verify_and_store(Secret::new(s.trim()), None).await
 }
 
 async fn signed_in() -> cirrus_core::Result<Api> {
@@ -231,6 +265,7 @@ async fn ctl(args: &[&str]) -> cirrus_core::Result<()> {
         ["next"] => simple(Request::Next).await.map_err(io)?,
         ["prev"] => simple(Request::Prev).await.map_err(io)?,
         ["quit"] => ipc::call(&[Request::Quit], |_| false).await.map_err(io)?,
+        ["volume", v] => simple(Request::SetVolume(v.parse().map_err(|_| io(std::io::Error::other("bad volume")))?)).await.map_err(io)?,
         ["repeat", m] => simple(Request::SetRepeat(match *m { "one" => Repeat::One, "all" => Repeat::All, _ => Repeat::Off })).await.map_err(io)?,
         ["status"] => ipc::call(&[], |e| {
             if let Event::Snapshot { status, queue } = e {

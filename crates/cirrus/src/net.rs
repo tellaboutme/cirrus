@@ -672,7 +672,13 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                     tokio::task::spawn_local(async move {
                         let r = async {
                             let db = bsc_import::default_cookie_db().ok_or_else(|| cirrus_core::Error::Import("BetterSoundCloud cookies not found".into()))?;
-                            let t = bsc_import::import_bsc_token(&db).await?;
+                            let (t, refresh) = bsc_import::import_bsc_login(&db).await?;
+                            // Stored first: an already expired token is renewed from the keyring.
+                            keystore::store_token(&t).await?;
+                            match &refresh {
+                                Some(r) => keystore::store_refresh(r).await?,
+                                None => keystore::delete(keystore::KIND_REFRESH).await?,
+                            }
                             n.api.set_token(Some(t.clone())).await;
                             *n.me.borrow_mut() = None;
                             *n.likes.borrow_mut() = None;
@@ -680,8 +686,7 @@ pub fn run(mut rx: mpsc::UnboundedReceiver<NetCmd>, post: impl Fn(UiMsg) + 'stat
                             *n.library.borrow_mut() = None;
                             *n.me.borrow_mut() = None;
                             let _ = dtx.send(Request::ReloadToken);
-                            n.me().await?;
-                            keystore::store_token(&t).await
+                            n.me().await.map(|_| ())
                         }
                         .await;
                         match r {

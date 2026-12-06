@@ -19,6 +19,8 @@ pub struct Api {
     token: Arc<RwLock<Option<Secret>>>,
     limit: Arc<Semaphore>,
     official: Arc<RwLock<Option<Arc<crate::official::Official>>>>,
+    /// One login renewal at a time; when the last one failed (not retried for a minute).
+    renewing: Arc<tokio::sync::Mutex<Option<std::time::Instant>>>,
 }
 
 /// Adds or replaces `client_id` in a URL (`next_href` comes back without it).
@@ -64,7 +66,10 @@ impl Api {
         let http = reqwest::Client::builder()
             .user_agent(UA)
             .default_headers(h)
-            .connect_timeout(Duration::from_secs(10))
+            .connect_timeout(Duration::from_secs(6))
+            // A connection that went silent (mobile networks drop them) fails after 8 s of no
+            // data and is retried, instead of holding a track start for the whole 30 s.
+            .read_timeout(Duration::from_secs(8))
             .timeout(Duration::from_secs(30))
             .pool_max_idle_per_host(2)
             .build()
@@ -74,6 +79,7 @@ impl Api {
             client_id: Arc::new(RwLock::new(client_id::load_cached())),
             token: Arc::new(RwLock::new(None)),
             official: Arc::new(RwLock::new(None)),
+            renewing: Arc::new(tokio::sync::Mutex::new(None)),
             limit: Arc::new(Semaphore::new(4)),
         }
     }
@@ -90,6 +96,41 @@ impl Api {
         self.token.read().await.is_some()
     }
 
+    /// The token for the next request, renewed first when it is about to run out (the web login
+    /// lives 24 h): renewing ahead costs one request instead of a rejected call and a retry.
+    async fn current_token(&self) -> Option<Secret> {
+        let t = self.token.read().await.clone()?;
+        if !crate::auth::expiring(&t) {
+            return Some(t);
+        }
+        Some(self.renew(&t).await.unwrap_or(t))
+    }
+
+    /// Renews the login in place of `stale` (once, even when many requests notice together).
+    pub async fn renew(&self, stale: &Secret) -> Result<Secret> {
+        let mut failed = self.renewing.lock().await;
+        if let Some(cur) = self.token.read().await.clone()
+            && cur != *stale
+        {
+            return Ok(cur);
+        }
+        if failed.is_some_and(|at| at.elapsed() < Duration::from_secs(60)) {
+            return Err(Error::TokenRejected);
+        }
+        match crate::auth::renew(&self.http, stale).await {
+            Ok(t) => {
+                *failed = None;
+                *self.token.write().await = Some(t.clone());
+                Ok(t)
+            }
+            Err(e) => {
+                tracing::warn!("login renewal failed: {e}");
+                *failed = Some(std::time::Instant::now());
+                Err(e)
+            }
+        }
+    }
+
     async fn client_id(&self, refresh: bool) -> Result<String> {
         if !refresh && let Some(id) = self.client_id.read().await.clone() {
             return Ok(id);
@@ -104,12 +145,14 @@ impl Api {
         let url = if path_or_url.starts_with("https://") { path_or_url.to_string() } else { format!("{API}{path_or_url}") };
         let _permit = self.limit.acquire().await.map_err(|_| Error::Closed)?;
         let mut refreshed = false;
+        let mut renewed = false;
         let mut attempt = 0;
         loop {
             attempt += 1;
             let id = self.client_id(false).await?;
             let mut rq = self.http.get(with_client_id(&url, &id));
-            if let Some(t) = self.token.read().await.as_ref() {
+            let token = self.current_token().await;
+            if let Some(t) = &token {
                 rq = rq.header(header::AUTHORIZATION, format!("OAuth {}", t.expose()));
             }
             let resp = match rq.send().await {
@@ -126,11 +169,17 @@ impl Api {
                 return serde_json::from_slice(&bytes).map_err(|e| Error::Parse(format!("{}: {e}", strip_query(&url))));
             }
             match status {
-                StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN if !refreshed => {
-                    // Most often a rotated client_id. Refresh once, then judge the token.
+                StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN if !refreshed && !token.as_ref().is_some_and(crate::auth::expiring) => {
+                    // Most often a rotated client_id (an expired login skips this: renewed below).
                     refreshed = true;
                     tracing::info!("api {status}: refreshing client_id");
                     self.client_id(true).await?;
+                }
+                StatusCode::UNAUTHORIZED if !renewed && let Some(t) = &token => {
+                    // Not the client_id: the login itself (expired early or revoked). Renew once.
+                    renewed = true;
+                    tracing::info!("api {status}: renewing the login");
+                    self.renew(t).await?;
                 }
                 StatusCode::UNAUTHORIZED => {
                     return Err(if self.has_token().await { Error::TokenRejected } else { Error::Http(status.as_u16()) });

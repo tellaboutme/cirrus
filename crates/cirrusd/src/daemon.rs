@@ -16,13 +16,19 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 use tokio::sync::{broadcast, mpsc};
 
-/// Signed stream URLs live ~2 h; reuse for at most this long.
+/// Longest reuse of a resolved stream URL; the URL's own deadline usually ends it much earlier.
 const URL_TTL: Duration = Duration::from_secs(90 * 60);
+/// Reuse of a URL whose deadline cannot be read.
+const URL_TTL_UNKNOWN: Duration = Duration::from_secs(4 * 60);
+/// A URL must have this long left to be handed to mpv.
+const URL_MARGIN: u64 = 60;
 const MAX_SKIPS: u32 = 8;
 /// A track that has not started playing this long after we asked is re-resolved once, then skipped.
 /// How long a paused stream keeps the audio device awake.
 const AUDIO_GRACE: Duration = Duration::from_secs(45);
-const LOAD_TIMEOUT: Duration = Duration::from_secs(12);
+const LOAD_TIMEOUT: Duration = Duration::from_secs(8);
+/// A start slower than this is logged with where the time went.
+const SLOW_START: Duration = Duration::from_millis(1500);
 
 pub enum Msg {
     Req(Request),
@@ -91,6 +97,10 @@ pub struct Daemon {
     tray: Option<Handle<Tray>>,
     tray_shown: (Option<u64>, bool),
     t_req: Instant,
+    /// How long resolving the current track took (none: the URL was cached).
+    t_resolve: Option<Duration>,
+    /// The current track has not made a sound yet.
+    starting: bool,
     pause_serial: u64,
     keep_alive: bool,
     ui_clients: u32,
@@ -151,6 +161,8 @@ impl Daemon {
             tray: None,
             tray_shown: (None, false),
             t_req: Instant::now(),
+            t_resolve: None,
+            starting: false,
             pause_serial: 0,
             keep_alive: true,
             ui_clients: 0,
@@ -238,6 +250,7 @@ impl Daemon {
                 match url {
                     Ok(u) => {
                         tracing::info!("resolved after {:?}", self.t_req.elapsed());
+                        self.t_resolve = Some(self.t_req.elapsed());
                         self.load_url(&u, self.start_ms, !self.status.playing);
                     }
                     Err(e) => self.skip(&e).await,
@@ -497,6 +510,8 @@ impl Daemon {
         }
         self.generation += 1;
         self.t_req = Instant::now();
+        self.t_resolve = None;
+        self.starting = true;
         tracing::info!("play {} «{}»", t.id, t.title);
         self.start_ms = start_ms;
         self.loaded = false;
@@ -506,7 +521,13 @@ impl Daemon {
         self.status.position_ms = start_ms;
         // Network first (the slow part), then tell everyone.
         match self.urls.get(&t.id).filter(|(u, at)| url_fresh(u, *at)).map(|(u, _)| u.clone()) {
-            Some(u) => self.load_url(&u, start_ms, paused),
+            Some(u) => {
+                // A track clicked before this one may still be resolving: its result is dropped
+                // (older generation), so the flag must not wait for it. Left set, it disabled the
+                // "did not start" watchdog until the next uncached track.
+                self.resolving = false;
+                self.load_url(&u, start_ms, paused);
+            }
             None => {
                 // The previous file must not keep playing under this title: pause it (stopping
                 // would close the audio device, and reopening it clicks). Its events are ignored
@@ -579,6 +600,12 @@ impl Daemon {
     }
 
     async fn engine_event(&mut self, e: EngineEvent) {
+        // While the current track resolves, mpv holds only the previous file (paused): its late
+        // events (loaded, playing, ended, failed) are not this track's. Taken for it, they marked
+        // a track as loaded that was not, and play then resumed the old file under the new title.
+        if self.resolving && !matches!(e, EngineEvent::Shutdown | EngineEvent::Paused(_)) {
+            return;
+        }
         match e {
             EngineEvent::Loaded => {
                 tracing::info!("loaded after {:?}", self.t_req.elapsed());
@@ -590,7 +617,15 @@ impl Daemon {
                 self.prefetch_next();
             }
             EngineEvent::Restarted => {
-                tracing::info!("audio after {:?}", self.t_req.elapsed());
+                let took = self.t_req.elapsed();
+                if std::mem::take(&mut self.starting) {
+                    if took > SLOW_START {
+                        let net = self.t_resolve.map(|d| format!("{d:.1?} resolving (network)")).unwrap_or_else(|| "URL was cached".into());
+                        tracing::warn!("slow start: audio after {took:.1?}: {net}, the rest opening the stream in mpv");
+                    } else {
+                        tracing::info!("audio after {took:?}");
+                    }
+                }
                 self.status.buffering = false;
                 // It plays: a later URL expiry on this track may be retried again.
                 if !self.seeking {
@@ -759,10 +794,47 @@ fn discord_meta(t: &cirrus_core::models::Track) -> discord::Meta {
 /// A resolved source is still usable: stream URLs expire, cached files may have been pruned.
 fn url_fresh(u: &str, at: Instant) -> bool {
     if u.starts_with('/') {
-        std::path::Path::new(u).exists()
-    } else {
-        at.elapsed() < URL_TTL
+        return std::path::Path::new(u).exists();
     }
+    match url_deadline(u) {
+        Some(deadline) => unix_ms() / 1000 + URL_MARGIN < deadline && at.elapsed() < URL_TTL,
+        None => at.elapsed() < URL_TTL_UNKNOWN,
+    }
+}
+
+/// When a signed stream URL stops working (unix seconds). SoundCloud's carry two dates: the
+/// `expires=` parameter (~2 h) and the CloudFront policy (`DateLessThan`, only ~5-7 min), and
+/// the policy is the one enforced (403 after it). YouTube's say `expire=`.
+fn url_deadline(u: &str) -> Option<u64> {
+    let url = url::Url::parse(u).ok()?;
+    let mut deadline: Option<u64> = None;
+    let mut earliest = |t: u64| deadline = Some(deadline.map_or(t, |d| d.min(t)));
+    for (k, v) in url.query_pairs() {
+        match &*k {
+            "expires" | "expire" => {
+                if let Ok(t) = v.parse() {
+                    earliest(t);
+                }
+            }
+            "Policy" => {
+                // CloudFront's URL-safe base64: '-' for '+', '_' for '=', '~' for '/'.
+                let b64: String = v.chars().map(|c| match c {
+                    '-' => '+',
+                    '_' => '=',
+                    '~' => '/',
+                    c => c,
+                }).collect();
+                let policy: Option<u64> = cirrus_core::auth::base64url(&b64)
+                    .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+                    .and_then(|j| j.pointer("/Statement/0/Condition/DateLessThan/AWS:EpochTime")?.as_u64());
+                if let Some(t) = policy {
+                    earliest(t);
+                }
+            }
+            _ => {}
+        }
+    }
+    deadline
 }
 
 /// Track facts for the Discord card, sent as a by-product of resolving (no second request).
@@ -802,4 +874,19 @@ async fn resolve(api: &Api, id: u64, youtube: bool, meta: MetaSink) -> Result<St
     }
     let tr = t.best_transcoding().ok_or("no stream")?;
     api.stream_url(&t, tr).await.map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::url_deadline;
+
+    #[test]
+    fn soundcloud_policy_beats_expires() {
+        // A real URL (signature cut): expires= says 06:00:40, the policy 04:02:40, which is what
+        // CloudFront enforced (403 at 05:01).
+        let u = "https://playback.media-streaming.soundcloud.cloud/DwyEeO4vyIbG/aac_160k/x/playlist.m3u8?expires=1796536840&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wbGF5YmFjay5tZWRpYS1zdHJlYW1pbmcuc291bmRjbG91ZC5jbG91ZC9Ed3lFZU80dnlJYkcvYWFjXzE2MGsvZGFkM2Q5YmYtOTQ0My00ZGRhLTkwZGMtMzdmMzE2YmUzZTU0L3BsYXlsaXN0Lm0zdTg~ZXhwaXJlcz0xNzk2NTM2ODQwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk2NTI5NzYwfX19XX0_&Signature=abc&Key-Pair-Id=K";
+        assert_eq!(url_deadline(u), Some(1796529760));
+        assert_eq!(url_deadline("https://rr1.googlevideo.com/videoplayback?expire=1796550000&itag=251"), Some(1796550000));
+        assert_eq!(url_deadline("https://example.com/a.mp3"), None);
+    }
 }
