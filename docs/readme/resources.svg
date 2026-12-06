@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+  <style>
+    .t{font-size:15px;font-weight:600;fill:#8b8796}
+    .l{font-size:13px;fill:#8b8796}
+    .v{font-size:13px;font-weight:600;fill:#8b8796}
+  </style>
+  <!-- RAM: scale 1500 MB = 420 px -->
+  <text class="t" x="0" y="20">Memory while playing (RSS, MB)</text>
+  <text class="l" x="0" y="52">cirrus, window closed</text>
+  <rect x="200" y="38" width="25" height="20" rx="4" fill="#b5a0c8"/>
+  <text class="v" x="233" y="53">89</text>
+  <text class="l" x="0" y="82">cirrus, window open</text>
+  <rect x="200" y="68" width="38" height="20" rx="4" fill="#b5a0c8"/>
+  <text class="v" x="246" y="83">136</text>
+  <text class="l" x="0" y="112">BetterSoundCloud</text>
+  <rect x="200" y="98" width="420" height="20" rx="4" fill="#6b6776"/>
+  <text class="v" x="628" y="113">~1500</text>
+  <!-- CPU: scale 30 % = 420 px -->
+  <text class="t" x="0" y="170">CPU while playing (% of one core)</text>
+  <text class="l" x="0" y="202">cirrus, window closed</text>
+  <rect x="200" y="188" width="33" height="20" rx="4" fill="#b5a0c8"/>
+  <text class="v" x="241" y="203">2.4</text>
+  <text class="l" x="0" y="232">cirrus, window open</text>
+  <rect x="200" y="218" width="36" height="20" rx="4" fill="#b5a0c8"/>
+  <text class="v" x="244" y="233">2.6</text>
+  <text class="l" x="0" y="262">BetterSoundCloud</text>
+  <rect x="200" y="248" width="420" height="20" rx="4" fill="#6b6776"/>
+  <text class="v" x="628" y="263">~30</text>
+  <text class="l" x="0" y="294" font-size="11">Ryzen 5 4600H, Arch Linux, PipeWire. Paused: cirrus uses 0 % CPU.</text>
+</svg>
